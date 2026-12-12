@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#623426">
+  <meta name="description" content="四技二專、二技90–115年國文題目索引，區分閱讀理解與語文知識，透過議題、新奇、生活、朝代、人名、書名六類熱門主題查找，直接閱讀原題與逐題詳解，下載教學文字檔。">
+  <link rel="canonical" href="https://tvet-chinese-reading-index.audreychien.chatgpt.site/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="assets/index-style.8cbca6fedbd4.css">
+  <title>技職國文選文索引｜四技二專・二技</title>
+</head>
+<body>
+  <a class="skip" href="#filters">跳到查詢條件</a>
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">四技二專・二技 <span>90–115 年</span></p>
+        <h1>技職國文選文索引</h1>
+        <p class="intro">閱讀理解與語文知識，連結生活、專業與世界。</p>
+        <p class="credit">臺中市長億高中　簡鈺珣作品</p>
+      </div>
+      <div class="hero-side">
+        <p class="visitor-counter" title="自 2026 年 12 月 8 日起累計。同一帳號或瀏覽器重複瀏覽不重複計算；不同裝置、清除瀏覽資料可能視為新訪客。">
+          <span>累計瀏覽人數</span><strong id="visitor-count" role="status" aria-live="polite">載入中</strong><span id="visitor-unit" hidden>人</span>
+        </p>
+      <nav class="hero-links" aria-label="網站導覽">
+        <div class="hero-actions">
+          <button type="button" id="help-open">使用說明</button>
+          <button type="button" id="sources-open">收錄與來源</button>
+        </div>
+        <div class="index-links">
+          <a href="https://cap-chinese-reading-index.audreychien.chatgpt.site/" target="_blank" rel="noopener">會考選文索引</a>
+          <a href="https://bct-cap-chinese-reading-index-90.audreychien.chatgpt.site/" target="_blank" rel="noopener">基測與會考國文選文索引</a>
+        </div>
+      </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <aside class="sidebar" aria-label="題型分類">
+      <details class="topic-disclosure" open>
+        <summary><strong id="topic-heading">閱讀理解／語文知識</strong><span id="sidebar-total">載入中</span></summary>
+        <div class="topic-content">
+          <nav id="topics" aria-label="題型與小類型">
+            <section class="question-branch">
+              <h2><button class="branch-button" type="button" data-type="reading" aria-pressed="true">閱讀理解題 <span id="type-count-reading">—</span></button></h2>
+              <div class="branch-children" id="reading-subtypes" role="group" aria-label="閱讀理解小類型"></div>
+            </section>
+            <section class="question-branch">
+              <h2><button class="branch-button" type="button" data-type="knowledge" aria-pressed="false">語文知識題 <span id="type-count-knowledge">—</span></button></h2>
+              <div class="branch-children" id="knowledge-subtypes" role="group" aria-label="語文知識小類型"></div>
+            </section>
+          </nav>
+          <p class="sidebar-note" id="sidebar-note"></p>
+          <button type="button" class="text-button category-guide-button" id="topic-guide-open">查看分類說明</button>
+        </div>
+      </details>
+    </aside>
+
+    <section class="main-content" aria-label="查詢與題目">
+      <div class="exam-row">
+        <div class="exam-switch" role="group" aria-label="考試別">
+          <button type="button" data-exam="all" aria-pressed="true">全部考試</button>
+          <button type="button" data-exam="4y" aria-pressed="false">四技二專</button>
+          <button type="button" data-exam="2y" aria-pressed="false">二技</button>
+        </div>
+        <button class="saved-filter" type="button" id="saved-filter" aria-pressed="false"><span aria-hidden="true">♡</span> 我的收藏 <span id="saved-count">0</span></button>
+      </div>
+
+      <section class="filter-panel" id="filters" aria-label="查詢條件" tabindex="-1">
+        <form id="search-form" class="controls" role="search">
+          <label class="field year-field">考試年度<select id="year" aria-label="考試年度"><option value="all">所有年度</option></select></label>
+          <label class="field search-field">搜尋題目<div class="search-entry"><input type="search" id="search" placeholder="篇名、考點、原題或標籤" autocomplete="off"><button type="submit" class="search-button" aria-label="搜尋"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></div></label>
+          <label class="field sort-field">索引方式<select id="sort" aria-label="索引方式"><option value="newest">最新年度</option><option value="oldest">最早年度</option><option value="topic">依主題／考點</option><option value="author">依照作者</option></select></label>
+        </form>
+        <section class="advanced" id="advanced" aria-labelledby="advanced-title">
+          <h2 class="advanced-heading" id="advanced-title">進階搜尋 <span>語體、文本形式與搜尋欄位</span></h2>
+          <div class="advanced-fields">
+            <label class="field">語體<select id="language" aria-label="語體"><option value="all">所有語體</option><option value="白話">白話</option><option value="文言">文言</option><option value="文白對讀">文白對讀</option></select></label>
+            <label class="field">文本形式<select id="form" aria-label="文本形式"><option value="all">所有形式</option></select></label>
+            <label class="field">搜尋欄位<select id="search-scope" aria-label="搜尋欄位"><option value="all">全部欄位</option><option value="title">選文標題</option><option value="author">作者與出處</option><option value="summary">內容摘要</option><option value="text">原題文字</option><option value="tags">標籤</option></select></label>
+            <label class="field">題號<input id="question" type="number" min="1" max="100" inputmode="numeric" placeholder="例如 28"></label>
+          </div>
+        </section>
+      </section>
+
+      <section class="curriculum-popular" aria-labelledby="curriculum-popular-title">
+        <div class="issue-section-heading"><h2 id="curriculum-popular-title">熱門主題</h2><a href="課綱19議題題目索引.csv" download>下載議題索引</a></div>
+        <div class="popular-group" role="group" aria-labelledby="popular-issues-heading">
+          <h3 id="popular-issues-heading">議題</h3>
+          <div><div id="issue-tags" class="tag-list" aria-label="議題篩選"></div></div>
+        </div>
+        <div id="popular-groups"></div>
+        <p class="issue-source-note">同一題組計一筆，筆數依目前查詢條件更新。同類主題可複選，不同類交叉篩選。<button class="text-button" type="button" id="popular-guide-open">查看收錄方式</button></p>
+      </section>
+      <div class="active-filters" id="active-filters" aria-label="已套用條件"></div>
+      <div class="results-bar">
+        <div><h2 id="results-heading">題目索引</h2><p id="results-status" role="status" aria-live="polite">正在讀取題目資料…</p></div>
+        <div class="result-actions">
+          <button type="button" class="text-button" id="clear-filters">清除條件</button>
+          <button type="button" class="text-button" id="share-filter">複製查詢連結</button>
+          <button type="button" class="text-button" id="export-txt">下載題目 TXT</button>
+          <button type="button" class="text-button" id="export-solutions">下載詳解 TXT</button>
+          <button type="button" class="text-button" id="export-csv">匯出索引</button>
+          <div class="view-switch" role="group" aria-label="呈現方式"><button type="button" data-view="cards" aria-pressed="true" aria-label="原題與摘要" title="原題與摘要"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="16" height="6" rx="1"/><rect x="2" y="12" width="16" height="6" rx="1"/></svg></button><button type="button" data-view="compact" aria-pressed="false" aria-label="精簡列表" title="精簡列表"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button></div>
+        </div>
+      </div>
+      <div class="results" id="results" aria-labelledby="results-heading"></div>
+      <nav class="pagination" id="pagination" aria-label="結果分頁" hidden><button type="button" id="previous">上一頁</button><label>第 <select id="page-select" aria-label="結果頁碼"></select> 頁 <span id="page-total"></span></label><button type="button" id="next">下一頁</button></nav>
+
+      <section class="source-strip">
+        <span class="source-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5c3-1 6-1 9 1 3-2 6-2 9-1v15c-3-1-6-1-9 1-3-2-6-2-9-1zM12 5.5v15"/></svg></span>
+        <div><h2>原題文字，隨查隨用</h2><p>直接閱讀、複製或下載原題文字。標題可為索引擬題，摘要由索引撰寫。</p></div>
+        <button type="button" class="text-button" id="archives-open">歷屆原卷</button>
+      </section>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap"><span>技職國文選文索引</span><p>資料來源：財團法人技專校院入學測驗中心基金會<br>分類作為閱讀與教學索引，題目及標準答案以官方公告為準。</p><span id="updated">資料整理：2026 年 12 月</span></div></footer>
+  <dialog id="info-dialog" class="info-dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title"></h2><button type="button" id="dialog-close" aria-label="關閉視窗">關閉</button></header><div id="dialog-body"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="wrap">請啟用 JavaScript 使用索引搜尋。亦可直接前往<a href="https://www.tcte.edu.tw/index.php?mod=TVETest/down_exam4y">四技二專官方歷屆試題</a>或<a href="https://www.tcte.edu.tw/index.php?mod=TVETest/down_exam2y">二技官方歷屆試題</a>。</p></noscript>
+  <script src="assets/index-app.87741d123446.js" defer></script>
+</body>
+</html>

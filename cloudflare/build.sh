@@ -14,4 +14,6 @@ sed '/^<link rel="canonical" href=/d' "$root/index.html" > "$output/index.html"
 cp -R "$root/exam" "$output/"
 if [[ "$target" == pages ]]; then
   cp "$root/cloudflare/_routes.json" "$output/"
+else
+  node "$root/cloudflare/build-related.mjs" "$root" "$output"
 fi
