@@ -1,5 +1,25 @@
 const visitCountFormat = new Intl.NumberFormat('zh-TW');
 
+async function recordVisit(db) {
+  const increment = db.prepare(`
+    INSERT INTO site_visits (id, total) VALUES (1, 1)
+    ON CONFLICT (id) DO UPDATE SET total = total + 1
+    RETURNING total
+  `);
+  try {
+    return await increment.first('total');
+  } catch (error) {
+    if (!/no such table: (?:main\.)?site_visits\b/i.test(String(error))) throw error;
+    await db.prepare(`
+      CREATE TABLE IF NOT EXISTS site_visits (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        total INTEGER NOT NULL CHECK (total >= 0)
+      )
+    `).run();
+    return increment.first('total');
+  }
+}
+
 export async function onRequest({request, env, next}) {
   const response = await next();
   if (request.method !== 'GET' || response.status !== 200 ||
@@ -12,11 +32,7 @@ export async function onRequest({request, env, next}) {
   for (const key of ['content-length', 'etag', 'last-modified']) page.headers.delete(key);
 
   try {
-    const total = await env.DB.prepare(`
-      INSERT INTO site_visits (id, total) VALUES (1, 1)
-      ON CONFLICT (id) DO UPDATE SET total = total + 1
-      RETURNING total
-    `).first('total');
+    const total = await recordVisit(env.DB);
     return new HTMLRewriter()
       .on('#visit-count', {element: element => element.removeAttribute('hidden')})
       .on('#visit-total', {element: element => element.setInnerContent(visitCountFormat.format(total))})

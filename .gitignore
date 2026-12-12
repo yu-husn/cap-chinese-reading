@@ -1,1 +1,3 @@
 /.cloudflare-pages/
+/.cloudflare-workers/
+/.wrangler/

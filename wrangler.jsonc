@@ -1,0 +1,14 @@
+{
+  "name": "cap-chinese-reading",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2025-10-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": ".cloudflare-workers",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/index.html"]
+  },
+  "d1_databases": [
+    {"binding": "DB", "database_name": "cap-chinese-reading-visits"}
+  ]
+}
