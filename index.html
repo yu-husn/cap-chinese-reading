@@ -126,18 +126,17 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .exam-explanation-source, .exam-explanation-missing { font-size: .83rem; color: var(--muted); }
 .study-dialog { box-sizing: border-box; width: min(54rem, calc(100% - 28px)); max-height: min(85vh, 52rem); padding: clamp(14px, 4vw, 26px); border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); }
 .study-dialog::backdrop { background: #14231bb0; }
-.study-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.study-dialog[open] { display: flex; flex-direction: column; }
+.study-dialog header { display: flex; flex: none; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.study-dialog header button { white-space: nowrap; }
 .study-dialog h2 { font: 700 1.55rem/1.3 var(--serif); }
-.help-guide { margin: 0; }
+.help-guide { margin: 12px 0 0; }
 .help-guide dt { font-weight: 700; color: var(--green); }
 .help-guide dd { margin: 2px 0 12px; }
 .help-guide dd:last-child { margin-bottom: 0; }
 .techniques-dialog, .vocab-dialog { width: min(73rem, calc(100% - 28px)); }
-.techniques-dialog[open], .vocab-dialog[open] { display: flex; flex-direction: column; }
-:is(.techniques-dialog, .vocab-dialog) header { flex: none; }
-:is(.techniques-dialog, .vocab-dialog) header button { white-space: nowrap; }
-.techniques-body { min-height: 0; overflow: auto; padding-inline-end: 6px; }
-.techniques-body:focus-visible { outline-offset: -3px; }
+:is(.help-body, .techniques-body) { min-height: 0; overflow: auto; padding-inline-end: 6px; }
+:is(.help-body, .techniques-body):focus-visible { outline-offset: -3px; }
 :is(.techniques-table, .vocab-table) { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .techniques-table { margin-top: 12px; }
 .techniques-table col:nth-child(1) { width: 19%; }
@@ -440,18 +439,23 @@ footer p + p { margin-top: 5px; }
     <h2 id="help-title">請先讀使用說明</h2>
     <form method="dialog"><button class="action-button" type="submit" autofocus>關閉</button></form>
   </header>
-  <dl class="help-guide">
-    <dt>按主題找選文</dt>
-    <dd>在左側「閱讀理解題」選「10種選文」，再點主題。每筆結果保留選文和同一題組的考題。</dd>
-    <dt>按考點挑題目</dt>
-    <dd>在「閱讀理解題」選「6種命題」，可按擷取訊息、詞句理解等方向逐題查詢。也可點題目旁的命題方向標籤，開啟同一方向的全部考題。「語文知識題」在下方，可直接選字音字形、詞語成語等分類。</dd>
-    <dt>查題號與內文字詞</dt>
-    <dd>輸入「114/6」可直接開啟 114 年第 6 題。輸入字詞可搜尋原卷選文、題幹和選項，命中文字會反白。也可用會考年度、通過率和文本體裁縮小範圍。</dd>
-    <dt>看原題、答案與解析</dt>
-    <dd>呈現方式可選「直接顯示」或「點選查看」。點「查看答案」可核對心測中心公布的答案，再讀【翰林】、【康軒】、【南一】的解析。閱讀理解題可另展開下方的「解題技巧」。先看原講義的技巧名稱，再依提示圈出關鍵詞並回原文找依據。</dd>
-    <dt>找指定題材與文言用例</dt>
-    <dd>從「選文熱門主題」可查議題、朝代、人名和書名，同一題組計一次。用頁首的「高頻文言字詞檢索」可查「之」「其」「於」等字詞，點例句旁的題號即可開啟原題。</dd>
-  </dl>
+  <div class="help-body" tabindex="0" role="region" aria-label="網站使用步驟">
+    <p>本站收錄 103～115 年正式會考國文科試題，分為閱讀理解題和語文知識題。</p>
+    <dl class="help-guide">
+      <dt>查題號或原文</dt>
+      <dd>在「字詞直接搜尋」輸入「114/6」，可開啟 114 年第 6 題。只記得部分文字時，輸入字詞可查選文、題幹及選項，符合的文字會反白。可用會考年度、通過率和文本體裁縮小範圍。</dd>
+      <dt>按主題找選文</dt>
+      <dd>在「題目分類」的「閱讀理解題」下，點「10種選文」再選主題，例如「品格處世」。每筆結果會收錄選文和整組考題。想找笑話、朝代、人名或書名，可點「選文熱門主題」的標籤。</dd>
+      <dt>按考點練習</dt>
+      <dd>閱讀理解題可選「6種命題」，集中練習「推論判斷」等題型，也可直接點考題旁的命題方向標籤。要練字音字形或詞語成語，可到「語文知識題」選分類。</dd>
+      <dt>核對答案與依據</dt>
+      <dd>「呈現方式」可選「直接顯示」或「點選查看」。點「查看答案」可核對心測中心公布的答案及出版社解析。閱讀理解題下方還可展開「解題技巧」，看這一題要圈什麼、回原文哪裡找依據。</dd>
+      <dt>用例題練解題技巧</dt>
+      <dd>頁首的「六種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回六種命題解題技巧」回到原本的位置。</dd>
+      <dt>查文言字詞</dt>
+      <dd>點「高頻文言字詞檢索」，可輸入「之」「其」「於」，也可用詞性或意思查找。點例句題號可看原題，再按「返回會考文言字詞索引」回到原本的搜尋結果。</dd>
+    </dl>
+  </div>
 </dialog>
 <dialog class="study-dialog techniques-dialog" id="techniques-dialog" aria-labelledby="techniques-title">
   <header>
