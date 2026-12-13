@@ -109,6 +109,18 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .active-filters button:hover { background: #d9e7d7; }
 .action-button { padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--green); font-size: .86rem; }
 .action-button:disabled, .text-button:disabled { opacity: .52; cursor: default; }
+.worksheet-toolbar { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); font-size: .88rem; }
+.worksheet-actions, .worksheet-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.worksheet-actions p { font-weight: 700; }
+.worksheet-toolbar details, .worksheet-message { margin-top: 8px; }
+.worksheet-toolbar summary { cursor: pointer; color: var(--green); }
+.worksheet-title { display: block; margin-top: 8px; }
+.worksheet-title input { display: block; width: min(100%, 24rem); margin-top: 3px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); }
+.worksheet-items { display: flex; flex-wrap: wrap; gap: 4px 14px; max-height: 12rem; overflow: auto; margin: 4px 0 0; padding: 4px; list-style: none; }
+.worksheet-items li { display: flex; align-items: baseline; gap: 6px; }
+.worksheet-choices { margin-bottom: 8px; }
+.worksheet-choice { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: .85rem; cursor: pointer; }
+.worksheet-choice input { margin: 0; accent-color: var(--green); }
 .exam-answers { margin-top: 12px; }
 .exam-answers > details + details { margin-top: 5px; }
 .exam-answers > details > summary { cursor: pointer; color: var(--green); font-size: .9rem; }
@@ -413,6 +425,21 @@ footer p + p { margin-top: 5px; }
       <h2 id="heading" tabindex="-1">10種選文</h2>
       <p id="count" role="status"></p>
     </div>
+    <section class="worksheet-toolbar" aria-label="Word 學習單">
+      <div class="worksheet-actions">
+        <p id="worksheet-count" role="status" tabindex="-1">Word 學習單 · 已選 0 題</p>
+        <button type="button" class="action-button" id="worksheet-select-page" disabled>選取本頁</button>
+        <button type="button" class="action-button" data-worksheet-export="student" disabled>下載學生版 DOCX</button>
+        <button type="button" class="action-button" data-worksheet-export="teacher" disabled>下載教師版 DOCX</button>
+        <button type="button" class="text-button" id="worksheet-clear" disabled>清空選題</button>
+      </div>
+      <details id="worksheet-selection" hidden>
+        <summary>檢視已選題目</summary>
+        <label class="worksheet-title">學習單名稱<input id="worksheet-title" type="text" placeholder="會考國文學習單" maxlength="80"></label>
+        <ul class="worksheet-items" id="worksheet-items"></ul>
+      </details>
+      <p id="worksheet-message" class="worksheet-message" role="status" hidden></p>
+    </section>
     <div id="results" class="results"></div>
     <nav id="pagination" class="pagination" aria-label="結果分頁" hidden>
       <button id="previous" type="button">上一頁</button><span id="page-count"></span><button id="next" type="button">下一頁</button>
@@ -454,6 +481,8 @@ footer p + p { margin-top: 5px; }
       <dd>頁首的「六種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回六種命題解題技巧」回到原本的位置。</dd>
       <dt>查文言字詞</dt>
       <dd>點「高頻文言字詞檢索」，可輸入「之」「其」「於」，也可用詞性或意思查找。點例句題號可看原題，再按「返回會考文言字詞索引」回到原本的搜尋結果。</dd>
+      <dt>製作 Word 學習單</dt>
+      <dd>搜尋主題或人名後，勾選所需題目，再從結果上方下載學生版或教師版 DOCX。題組會保留作答所需的共用選文，教師版另附官方答案和詳解。</dd>
     </dl>
   </div>
 </dialog>
@@ -1862,6 +1891,16 @@ const questionIndexes = {
 const passRateBands = {easy: [70, 100], medium: [50, 69], hard: [0, 49]};
 const results = byId('results');
 const heading = byId('heading');
+const worksheetKey = 'cap-chinese-reading-docx-worksheet';
+const worksheetQuestions = new Set();
+const worksheetItems = byId('worksheet-items');
+let preparingWorksheet = false;
+try {
+  const savedQuestions = JSON.parse(localStorage.getItem(worksheetKey) || '[]');
+  if (Array.isArray(savedQuestions)) {
+    for (const key of savedQuestions) if (questionsByKey.has(key)) worksheetQuestions.add(key);
+  }
+} catch {}
 const pageSize = 18;
 const escape = value => String(value).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -2391,6 +2430,16 @@ function entryMaterials(year, numbers, indexContent) {
   return `${index}${excerpt}<details class="exam-details"><summary>查看題目</summary>${original}</details>`;
 }
 
+function worksheetChoices(year, numbers) {
+  const choice = (selected, label) => {
+    const keys = selected.map(number => `${year}-${number}`).join(' ');
+    return `<label class="worksheet-choice"><input type="checkbox" data-worksheet-questions="${keys}" aria-label="${label}，${year} 年第 ${selected.join('、')} 題">${label}</label>`;
+  };
+  const controls = numbers.length === 1 ? choice(numbers, '選入學習單') :
+    choice(numbers, '選入整組') + numbers.map(number => choice([number], `第 ${number} 題`)).join('');
+  return `<div class="worksheet-choices" role="group" aria-label="選入學習單">${controls}</div>`;
+}
+
 function articleRow(entry) {
   const {year, ref, parts} = entry;
   const numbers = questionNumbers(ref);
@@ -2398,6 +2447,7 @@ function articleRow(entry) {
   const summary = parts.map(article => reading(article, parts.length > 1)).join('');
   return `<article class="entry">
     ${entryHeader(year, ref, numbers, topics)}
+    ${worksheetChoices(year, numbers)}
     ${entryMaterials(year, numbers, summary)}
     ${examReview(year, numbers)}
   </article>`;
@@ -2416,9 +2466,100 @@ function questionRow(question) {
   `;
   return `<article class="entry">
     ${entryHeader(year, number, numbers, topics, status, categoryLabel, skill)}
+    ${worksheetChoices(year, numbers)}
     ${entryMaterials(year, numbers, summary)}
     ${examReview(year, numbers)}
   </article>`;
+}
+
+function currentWorksheetKeys() {
+  return new Set([...results.querySelectorAll('[data-worksheet-questions]')]
+    .flatMap(checkbox => checkbox.dataset.worksheetQuestions.split(' ')));
+}
+
+function syncWorksheetChoices() {
+  for (const checkbox of results.querySelectorAll('[data-worksheet-questions]')) {
+    const keys = checkbox.dataset.worksheetQuestions.split(' ');
+    const selectedCount = keys.filter(key => worksheetQuestions.has(key)).length;
+    checkbox.checked = selectedCount === keys.length;
+    checkbox.indeterminate = selectedCount > 0 && selectedCount < keys.length;
+  }
+  const pageKeys = [...currentWorksheetKeys()];
+  byId('worksheet-select-page').disabled = pageKeys.every(key => worksheetQuestions.has(key));
+}
+
+function selectedWorksheetQuestions() {
+  return [...worksheetQuestions].map(key => questionsByKey.get(key))
+    .sort((a, b) => a.year - b.year || a.number - b.number);
+}
+
+function renderWorksheetSelection() {
+  const selected = selectedWorksheetQuestions();
+  byId('worksheet-count').textContent = `Word 學習單 · 已選 ${selected.length} 題`;
+  for (const button of document.querySelectorAll('[data-worksheet-export]')) {
+    button.disabled = !selected.length || preparingWorksheet;
+  }
+  byId('worksheet-clear').disabled = !selected.length;
+  byId('worksheet-selection').hidden = !selected.length;
+  worksheetItems.innerHTML = selected.map(({year, number}) =>
+    `<li>${year} 年第 ${number} 題 <button type="button" class="text-button" data-remove-worksheet="${year}-${number}" aria-label="移除 ${year} 年第 ${number} 題">移除</button></li>`
+  ).join('');
+}
+
+function updateWorksheetSelection() {
+  try { localStorage.setItem(worksheetKey, JSON.stringify([...worksheetQuestions])); } catch {}
+  syncWorksheetChoices();
+  renderWorksheetSelection();
+}
+
+function worksheetSections(selected, teacher) {
+  const groups = new Map();
+  for (const {year, number} of selected) {
+    const group = examGroups[year]?.[number];
+    const key = `${year}-${group?.[0] ?? number}`;
+    if (!groups.has(key)) groups.set(key, {year, numbers: []});
+    groups.get(key).numbers.push(number);
+  }
+  return [...groups.values()].map(({year, numbers}) => ({
+    label: `${year} 年第 ${numbers.join('、')} 題`,
+    html: originalMaterials(year, numbers),
+    solutions: teacher ? numbers.map(number => ({
+      label: `${year} 年第 ${number} 題`,
+      html: examReview(year, [number])
+    })) : []
+  }));
+}
+
+async function downloadWorksheet(teacher) {
+  const selected = selectedWorksheetQuestions();
+  if (!selected.length || preparingWorksheet) return;
+  const message = byId('worksheet-message');
+  const version = teacher ? '教師版' : '學生版';
+  const title = byId('worksheet-title').value.trim() || '會考國文學習單';
+  preparingWorksheet = true;
+  message.textContent = `正在製作${version} DOCX…`;
+  message.hidden = false;
+  renderWorksheetSelection();
+  try {
+    const {createWorksheet} = await import('./worksheet-docx.mjs');
+    const blob = await createWorksheet({title, teacher, questionCount: selected.length, sections: worksheetSections(selected, teacher)});
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = `${title.replace(/[<>:"/\\|?*]/g, '＿')}_${version}.docx`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 30000);
+    message.textContent = `已產生${version} DOCX。`;
+  } catch (error) {
+    console.error('Could not create the DOCX worksheet', error);
+    message.textContent = error?.message?.startsWith('無法嵌入試題圖片')
+      ? error.message : '學習單製作失敗，請稍後再試。';
+  } finally {
+    preparingWorksheet = false;
+    renderWorksheetSelection();
+  }
 }
 
 function matchesPassRateAndFormat(year, number, band, format) {
@@ -2601,6 +2742,7 @@ function render() {
     : `共 ${entries.length} ${unit}`;
   results.innerHTML = entries.length ? entries.slice(start, start + pageSize).map(isQuestion ? questionRow : articleRow).join('')
     : '<p class="empty">找不到符合條件的結果。可以清除篩選或換一個關鍵字。</p>';
+  syncWorksheetChoices();
   if (terms.length && !popular && !questionQuery.test(query) && !yearQuery.test(query)) {
     const alternatives = terms.filter(Boolean).sort((a, b) => b.length - a.length)
       .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -2753,6 +2895,36 @@ window.addEventListener('popstate', () => {
   restoreQuestionIndex();
 });
 
+results.addEventListener('change', event => {
+  const checkbox = event.target.closest('[data-worksheet-questions]');
+  if (!checkbox) return;
+  for (const key of checkbox.dataset.worksheetQuestions.split(' ')) {
+    if (checkbox.checked) worksheetQuestions.add(key);
+    else worksheetQuestions.delete(key);
+  }
+  updateWorksheetSelection();
+});
+byId('worksheet-select-page').addEventListener('click', () => {
+  for (const key of currentWorksheetKeys()) worksheetQuestions.add(key);
+  updateWorksheetSelection();
+  byId('worksheet-count').focus();
+});
+worksheetItems.addEventListener('click', event => {
+  const button = event.target.closest('[data-remove-worksheet]');
+  if (!button) return;
+  worksheetQuestions.delete(button.dataset.removeWorksheet);
+  updateWorksheetSelection();
+  (worksheetItems.querySelector('button') ?? byId('worksheet-count')).focus();
+});
+byId('worksheet-clear').addEventListener('click', () => {
+  worksheetQuestions.clear();
+  updateWorksheetSelection();
+  byId('worksheet-count').focus();
+});
+for (const button of document.querySelectorAll('[data-worksheet-export]')) {
+  button.addEventListener('click', () => downloadWorksheet(button.dataset.worksheetExport === 'teacher'));
+}
+
 results.addEventListener('click', event => {
   const skill = event.target.closest('[data-skill-link]')?.dataset.skillLink;
   if (skill) {
@@ -2765,6 +2937,7 @@ results.addEventListener('click', event => {
 });
 
 render();
+renderWorksheetSelection();
 restoreQuestionIndex();
 
 </script>
