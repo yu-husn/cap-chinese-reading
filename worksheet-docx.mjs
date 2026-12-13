@@ -1,5 +1,5 @@
 import {
-  AlignmentType, Document, HeadingLevel, ImageRun, Packer, Paragraph,
+  AlignmentType, Document, HeadingLevel, ImageRun, LineRuleType, Packer, Paragraph,
   Table, TableCell, TableLayoutType, TableRow, TextRun, UnderlineType, WidthType
 } from './vendor/docx.mjs';
 
@@ -7,6 +7,7 @@ const page = {width: 11906, height: 16838};
 const margin = {top: 1008, right: 1008, bottom: 1008, left: 1008};
 const pageContentWidth = Math.floor((page.width - margin.left - margin.right) / 15);
 const font = {ascii: 'Arial', hAnsi: 'Arial', eastAsia: 'Microsoft JhengHei'};
+const questionSpacing = {line: 276, lineRule: LineRuleType.AUTO, after: 60};
 const blockSelector = 'article, aside, blockquote, dd, details, div, dl, dt, figure, figcaption, h1, h2, h3, h4, h5, h6, img, ol, p, section, table, ul';
 const skipped = '.pdf-page, .source-note, summary, script, style, template, button, form';
 
@@ -132,6 +133,7 @@ async function convertList(node, context) {
     const runs = await inlineRuns(content, {...context, width: context.width - 26, preserveLines: true});
     paragraphs.push(new Paragraph({
       indent: {left: 430, hanging: 430},
+      spacing: context.spacing,
       children: [new TextRun({text: label + '　', bold: true, font}), ...runs],
     }));
   }
@@ -177,7 +179,7 @@ async function paragraphNode(node, context) {
   return [new Paragraph({
     children: runs,
     keepNext: heading,
-    spacing: heading ? {before: 110, after: 70} : undefined,
+    spacing: heading ? {before: 110, after: 70} : pictures ? undefined : context.spacing,
     alignment: pictures ? AlignmentType.CENTER : undefined,
   })];
 }
@@ -188,7 +190,7 @@ async function toBlocks(container, context) {
   async function flushInline() {
     if (inline.some(node => node.textContent.trim() || (isElement(node) && (node.matches('br') || node.querySelector('img,br'))))) {
       const children = await inlineRuns(inline, context);
-      if (children.length) result.push(new Paragraph({children}));
+      if (children.length) result.push(new Paragraph({children, spacing: context.spacing}));
     }
     inline = [];
   }
@@ -200,14 +202,15 @@ async function toBlocks(container, context) {
       continue;
     }
     await flushInline();
-    if (node.matches('table')) result.push(await convertTable(node, context));
+    if (node.matches('table')) result.push(await convertTable(node, {...context, spacing: undefined}));
     else if (node.matches('ol,ul')) result.push(...await convertList(node, context));
     else if (node.matches('img')) {
       result.push(new Paragraph({alignment: AlignmentType.CENTER, children: [await imageRun(node, context)]}));
     } else if (node.matches('.exam-lines,.exam-image-row,p,figcaption,h1,h2,h3,h4,h5,h6,dt,dd')) {
       result.push(...await paragraphNode(node, context));
     } else {
-      result.push(...await toBlocks(node, context));
+      const childContext = node.matches('.exam-question,.exam-single') ? {...context, spacing: questionSpacing} : context;
+      result.push(...await toBlocks(node, childContext));
     }
   }
   await flushInline();
