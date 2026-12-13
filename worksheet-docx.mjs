@@ -6,8 +6,9 @@ import {
 const page = {width: 11906, height: 16838};
 const margin = {top: 1008, right: 1008, bottom: 1008, left: 1008};
 const pageContentWidth = Math.floor((page.width - margin.left - margin.right) / 15);
-const font = {ascii: 'Arial', hAnsi: 'Arial', eastAsia: 'Microsoft JhengHei'};
-const questionSpacing = {line: 276, lineRule: LineRuleType.AUTO, after: 60};
+const font = {ascii: 'DFKai-SB', hAnsi: 'DFKai-SB', eastAsia: 'DFKai-SB', cs: 'DFKai-SB'};
+const fontSize = 26;
+const singleLine = {line: 240, lineRule: LineRuleType.AUTO};
 const blockSelector = 'article, aside, blockquote, dd, details, div, dl, dt, figure, figcaption, h1, h2, h3, h4, h5, h6, img, ol, p, section, table, ul';
 const skipped = '.pdf-page, .source-note, summary, script, style, template, button, form';
 
@@ -133,7 +134,6 @@ async function convertList(node, context) {
     const runs = await inlineRuns(content, {...context, width: context.width - 26, preserveLines: true});
     paragraphs.push(new Paragraph({
       indent: {left: 430, hanging: 430},
-      spacing: context.spacing,
       children: [new TextRun({text: label + '　', bold: true, font}), ...runs],
     }));
   }
@@ -179,7 +179,7 @@ async function paragraphNode(node, context) {
   return [new Paragraph({
     children: runs,
     keepNext: heading,
-    spacing: heading ? {before: 110, after: 70} : pictures ? undefined : context.spacing,
+    spacing: heading ? {...singleLine, before: 110, after: 70} : undefined,
     alignment: pictures ? AlignmentType.CENTER : undefined,
   })];
 }
@@ -190,7 +190,7 @@ async function toBlocks(container, context) {
   async function flushInline() {
     if (inline.some(node => node.textContent.trim() || (isElement(node) && (node.matches('br') || node.querySelector('img,br'))))) {
       const children = await inlineRuns(inline, context);
-      if (children.length) result.push(new Paragraph({children, spacing: context.spacing}));
+      if (children.length) result.push(new Paragraph({children}));
     }
     inline = [];
   }
@@ -202,58 +202,69 @@ async function toBlocks(container, context) {
       continue;
     }
     await flushInline();
-    if (node.matches('table')) result.push(await convertTable(node, {...context, spacing: undefined}));
+    if (node.matches('table')) result.push(await convertTable(node, context));
     else if (node.matches('ol,ul')) result.push(...await convertList(node, context));
     else if (node.matches('img')) {
       result.push(new Paragraph({alignment: AlignmentType.CENTER, children: [await imageRun(node, context)]}));
     } else if (node.matches('.exam-lines,.exam-image-row,p,figcaption,h1,h2,h3,h4,h5,h6,dt,dd')) {
       result.push(...await paragraphNode(node, context));
     } else {
-      const childContext = node.matches('.exam-question,.exam-single') ? {...context, spacing: questionSpacing} : context;
-      result.push(...await toBlocks(node, childContext));
+      result.push(...await toBlocks(node, context));
     }
   }
   await flushInline();
   return result;
 }
 
-async function convertHtml(html, context) {
+async function convertHtml(html, context, solutions) {
   const template = document.createElement('template');
   template.innerHTML = html;
-  return toBlocks(template.content, context);
+  if (!solutions) return toBlocks(template.content, context);
+
+  const figures = template.content.querySelectorAll('.original > figure');
+  const questions = template.content.querySelectorAll('.original > .exam-question, .original > .exam-single');
+  if (questions.length !== solutions.length) throw new Error('題目與詳解數量不符。');
+  const paragraphs = [];
+  let questionIndex = 0;
+  for (const figure of figures) {
+    paragraphs.push(...await toBlocks(figure, context));
+    if (!figure.matches('.exam-question,.exam-single')) continue;
+    const solution = solutions[questionIndex++];
+    paragraphs.push(new Paragraph({
+      children: [new TextRun({text: `${solution.label} 答案與詳解`, bold: true, font})],
+      keepNext: true,
+      spacing: {...singleLine, before: 100, after: 60},
+    }));
+    paragraphs.push(...await convertHtml(solution.html, {...context, mode: 'solution'}));
+  }
+  return paragraphs;
 }
 
 export async function createWorksheet({title, teacher, questionCount, sections}) {
   const children = [
-    new Paragraph({text: title, heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER}),
+    new Paragraph({text: title, heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, keepNext: true}),
     new Paragraph({
-      text: `共 ${questionCount} 題　班級＿＿＿＿　座號＿＿＿＿　姓名＿＿＿＿＿＿`,
-      spacing: {after: 200},
+      text: '班級＿＿＿＿　座號＿＿＿＿　姓名＿＿＿＿＿＿　成績＿＿＿＿',
+      keepNext: true,
+    }),
+    new Paragraph({
+      text: `共 ${questionCount} 題${teacher ? '　教師版' : ''}`,
+      spacing: {...singleLine, after: 110},
+      keepNext: true,
     }),
   ];
   const context = {images: new Map(), width: pageContentWidth, mode: 'question'};
   for (const section of sections) {
     children.push(new Paragraph({text: section.label, heading: HeadingLevel.HEADING_1, keepNext: true}));
-    children.push(...await convertHtml(section.html, context));
-  }
-  if (teacher) {
-    children.push(new Paragraph({
-      text: '教師版答案及解析', heading: HeadingLevel.TITLE, pageBreakBefore: true, keepNext: true,
-    }));
-    for (const section of sections) {
-      for (const solution of section.solutions) {
-        children.push(new Paragraph({text: solution.label, heading: HeadingLevel.HEADING_1, keepNext: true}));
-        children.push(...await convertHtml(solution.html, {...context, mode: 'solution'}));
-      }
-    }
+    children.push(...await convertHtml(section.html, context, teacher ? section.solutions : undefined));
   }
   const file = new Document({
     title,
     styles: {
       default: {
-        document: {run: {font, size: 22}, paragraph: {spacing: {after: 105, line: 320}}},
-        title: {run: {font, size: 36, bold: true}},
-        heading1: {run: {font, size: 26, bold: true, color: '215845'}, paragraph: {spacing: {before: 180, after: 95}}},
+        document: {run: {font, size: fontSize}, paragraph: {spacing: {...singleLine, after: 60}}},
+        title: {run: {font, size: fontSize, bold: true}, paragraph: {spacing: {...singleLine, after: 60}}},
+        heading1: {run: {font, size: fontSize, bold: true, color: '215845'}, paragraph: {spacing: {...singleLine, before: 180, after: 95}}},
       },
     },
     sections: [{properties: {page: {size: page, margin}}, children}],
