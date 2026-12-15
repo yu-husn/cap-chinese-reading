@@ -10,11 +10,12 @@ esac
 output="$root/.cloudflare-$target"
 
 mkdir -p "$output"
-sed '/^<link rel="canonical" href=/d' "$root/index.html" > "$output/index.html"
+cp "$root/index.html" "$output/"
 cp -R "$root/exam" "$output/"
 cp -R "$root/vendor" "$root/worksheet-docx.mjs" "$output/"
 if [[ "$target" == pages ]]; then
   cp "$root/cloudflare/_routes.json" "$output/"
 else
+  cp "$root/cloudflare/robots.txt" "$root/cloudflare/sitemap.xml" "$root/cloudflare/_headers" "$output/"
   node "$root/cloudflare/build-related.mjs" "$root" "$output"
 fi

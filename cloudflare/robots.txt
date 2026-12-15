@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cap-chinese-reading.appreciate1004.workers.dev/sitemap.xml

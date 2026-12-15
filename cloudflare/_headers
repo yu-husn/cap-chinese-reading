@@ -1,0 +1,5 @@
+/bct-cap/*
+  X-Robots-Tag: noindex, follow
+
+/tvet/*
+  X-Robots-Tag: noindex, follow
