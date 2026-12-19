@@ -3926,18 +3926,19 @@ const distractorGuide = [
 ];
 
 byId('distractors-table').insertAdjacentHTML('beforeend', distractorGuide.map(([group, entries], groupIndex) => {
-  const rows = entries.map(([type, definition, cues, strategy, ref, option]) => {
+  const groupNumber = groupIndex + 1;
+  const rows = entries.map(([type, definition, cues, strategy, ref, option], entryIndex) => {
     const [year, number] = ref.split('-');
     const example = questionLink(year, number, `${ref}（${option}）`, {source: 'distractors', option});
     const [, explanation] = examOptionLogic[ref][option];
     return `<tr role="row" data-distractor-type="${type}">
-      <th role="rowheader" scope="row"><span class="technique-field" aria-hidden="true">定義說明</span><h3>${String(type).padStart(2, '0')} ${escape(optionLogicLabels[type])}</h3><p>${escape(definition)}</p></th>
+      <th role="rowheader" scope="row"><span class="technique-field" aria-hidden="true">定義說明</span><h3>${groupNumber}-${entryIndex + 1} ${escape(optionLogicLabels[type])}</h3><p>${escape(definition)}</p></th>
       <td role="cell"><span class="technique-field" aria-hidden="true">常見字詞</span><p>${escape(cues)}</p></td>
       <td role="cell"><span class="technique-field" aria-hidden="true">對應解題</span><p>${escape(strategy)}</p></td>
       <td role="cell"><span class="technique-field" aria-hidden="true">實際範例</span><ul class="technique-examples"><li>${example}</li></ul><p>${escape(explanation)}</p></td>
     </tr>`;
   }).join('');
-  return `<tbody role="rowgroup"><tr class="distractor-guide-group" role="row"><th scope="rowgroup" colspan="4" aria-colspan="4">${groupIndex + 1}　${escape(group)}</th></tr>${rows}</tbody>`;
+  return `<tbody role="rowgroup"><tr class="distractor-guide-group" role="row"><th scope="rowgroup" colspan="4" aria-colspan="4">${groupNumber}　${escape(group)}</th></tr>${rows}</tbody>`;
 }).join(''));
 
 function renderClassificationNote(knowledge, skill, languageKnowledgeActive) {
