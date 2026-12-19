@@ -11,7 +11,7 @@ output="$root/.cloudflare-$target"
 
 mkdir -p "$output"
 cp "$root/index.html" "$output/"
-cp -R "$root/exam" "$output/"
+cp -R "$root/exam" "$root/assets" "$output/"
 cp -R "$root/vendor" "$root/worksheet-docx.mjs" "$output/"
 if [[ "$target" == pages ]]; then
   cp "$root/cloudflare/_routes.json" "$output/"
