@@ -140,6 +140,8 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .exam-option-logic-item dd { margin: 0; }
 .exam-option-logic-item strong { color: var(--green); }
 .exam-option-logic-item p { margin: 2px 0 0; }
+.exam-option-logic-item.is-selected { padding-inline-start: 8px; background: var(--white); box-shadow: inset 3px 0 var(--green); }
+.exam-option-example { margin-inline-start: .6em; color: var(--green); font-size: .82rem; }
 .exam-publisher-explanation h4 { margin: 0; font-size: 1em; }
 .exam-publisher-explanation p + p { margin-top: 5px; }
 .exam-publisher-explanation + .exam-publisher-explanation { padding-top: 7px; border-top: 1px solid var(--line); }
@@ -173,6 +175,9 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .technique-examples { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none; }
 .technique-examples a { display: block; padding: 2px 4px; border-radius: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .technique-examples a:hover { background: var(--tint); }
+.distractor-guide-table .distractor-guide-group th { background: var(--tint); color: var(--green); }
+.distractor-guide-table th[scope="row"] { font-weight: 400; }
+.distractor-guide-table .technique-examples { margin-bottom: 4px; }
 @media (max-width: 740px) {
   :is(.techniques-table, .vocab-table):not([hidden]), :is(.techniques-table, .vocab-table) :is(tbody, tbody tr, tbody th, td) { display: block; }
   :is(.techniques-table, .vocab-table) colgroup { display: none; }
@@ -181,6 +186,7 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
   :is(.techniques-table, .vocab-table) tbody :is(th, td) { padding: 8px 0; border: 0; }
   :is(.techniques-table, .vocab-table) tbody :is(th, td) + td { border-top: 1px solid var(--line); }
   .technique-field, .vocab-field { display: block; margin-bottom: 3px; color: var(--muted); font-size: .88rem; font-weight: 700; }
+  .distractor-guide-table tbody .distractor-guide-group { background: var(--tint); }
 }
 .vocab-note, .vocab-count { margin: 8px 0; color: var(--muted); font-size: .9rem; }
 .vocab-dialog .vocab-note { margin-top: 0; }
@@ -341,6 +347,7 @@ footer p + p { margin-top: 5px; }
       </div>
       <div class="hero-links-row">
         <button type="button" id="open-techniques" aria-haspopup="dialog" aria-controls="techniques-dialog">六種命題解題技巧</button>
+        <button type="button" id="open-distractors" aria-haspopup="dialog" aria-controls="distractors-dialog">二十種錯答設計方向</button>
         <button type="button" id="open-vocab" aria-haspopup="dialog" aria-controls="vocab-dialog">高頻文言字詞檢索</button>
       </div>
       <div class="hero-links-row">
@@ -428,6 +435,7 @@ footer p + p { margin-top: 5px; }
     <div class="active-filters" id="active-filters" role="group" aria-label="目前的篩選條件" hidden></div>
     <div class="topic-note" id="topic-note" hidden></div>
     <button type="button" class="action-button" id="back-to-techniques" aria-haspopup="dialog" aria-controls="techniques-dialog" hidden><span aria-hidden="true">←</span> 返回六種命題解題技巧</button>
+    <button type="button" class="action-button" id="back-to-distractors" aria-haspopup="dialog" aria-controls="distractors-dialog" hidden><span aria-hidden="true">←</span> 返回二十種錯答設計方向</button>
     <button type="button" class="action-button" id="back-to-vocab" aria-haspopup="dialog" aria-controls="vocab-dialog" hidden><span aria-hidden="true">←</span> 返回會考文言字詞索引</button>
     <div class="result-head">
       <h2 id="heading" tabindex="-1">10種選文</h2>
@@ -488,7 +496,7 @@ footer p + p { margin-top: 5px; }
       <dt>用例題練解題技巧</dt>
       <dd>頁首的「六種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回六種命題解題技巧」回到原本的位置。</dd>
       <dt>看錯答設計</dt>
-      <dd>閱讀理解題的「錯答設計」在「解題技巧」下方。依 A 到 D 顯示，官方答案標為「正確」，其餘選項附上誘答方式與判讀依據。反向題中有原文依據的選項會加以說明。</dd>
+      <dd>頁首的「二十種錯答設計方向」按五類整理錯答特徵、破解方法及歷屆例題。點題號可開啟原題並標示對應選項。閱讀理解題的「錯答設計」在「解題技巧」下方，官方答案標為「正確」，其餘選項附上設計方式與判讀依據。反向題中有原文依據的選項會加以說明。</dd>
       <dt>查文言字詞</dt>
       <dd>點「高頻文言字詞檢索」，可輸入「之」「其」「於」，也可用詞性或意思查找。點例句題號可看原題，再按「返回會考文言字詞索引」回到原本的搜尋結果。</dd>
       <dt>製作 Word 學習單</dt>
@@ -549,6 +557,24 @@ footer p + p { margin-top: 5px; }
         <td role="cell"><span class="technique-field" aria-hidden="true">實際範例</span><ul class="technique-examples" id="technique-examples-writing-analysis"></ul></td>
       </tr>
       </tbody>
+    </table>
+  </div>
+</dialog>
+<dialog class="study-dialog techniques-dialog" id="distractors-dialog" aria-labelledby="distractors-title">
+  <header>
+    <h2 id="distractors-title">二十種錯答設計方向</h2>
+    <form method="dialog"><button class="action-button" type="submit" autofocus>關閉</button></form>
+  </header>
+  <div class="techniques-body" tabindex="0" role="region" aria-label="二十種錯答設計方向的說明">
+    <p>點題號可看 111～115 年會考原題，並展開對應的「錯答設計」。</p>
+    <table id="distractors-table" class="techniques-table distractor-guide-table" role="table" aria-label="二十種錯答設計方向對照表">
+      <colgroup><col><col><col><col></colgroup>
+      <thead role="rowgroup"><tr role="row">
+        <th role="columnheader" scope="col">定義說明</th>
+        <th role="columnheader" scope="col">常見字詞</th>
+        <th role="columnheader" scope="col">對應解題</th>
+        <th role="columnheader" scope="col">實際範例</th>
+      </tr></thead>
     </table>
   </div>
 </dialog>
@@ -2349,8 +2375,10 @@ const vocabDialog = byId('vocab-dialog');
 const vocabSearch = byId('vocab-search');
 const vocabResults = byId('vocab-results');
 const techniquesDialog = byId('techniques-dialog');
+const distractorsDialog = byId('distractors-dialog');
 const questionIndexes = {
   techniques: {dialog: techniquesDialog, scroller: techniquesDialog.querySelector('.techniques-body')},
+  distractors: {dialog: distractorsDialog, scroller: distractorsDialog.querySelector('.techniques-body')},
   vocab: {dialog: vocabDialog, scroller: vocabResults}
 };
 const passRateBands = {easy: [70, 100], medium: [50, 69], hard: [0, 49]};
@@ -2492,6 +2520,9 @@ function readRoute() {
   const source = p.get('from');
   const indexSource = exact && Object.hasOwn(questionIndexes, source) ? source : '';
   const word = p.get('term');
+  const option = p.get('option') ?? '';
+  const indexOption = indexSource === 'distractors' && /^[A-D]$/.test(option) &&
+    examOptionLogic[`${exact.year}-${exact.number}`]?.[option] ? option : '';
   const popular = p.get('scope') === 'popular' ? findPopularSearch(query) : undefined;
   const crossTypeSearch = mode === 'questions' && !requestedStatus && !skill && popular?.references && !popular.readingOnly;
   let status = '0';
@@ -2510,6 +2541,7 @@ function readRoute() {
     query,
     indexSource,
     indexTerm: indexSource === 'vocab' && classicalVocabulary.some(([term]) => term === word) ? word : '',
+    indexOption,
     popular: Boolean(popular),
     page: Math.max(1, Number.parseInt(p.get('p'), 10) || 1)
   };
@@ -2532,11 +2564,13 @@ function writeRoute() {
   if (state.query.trim()) params.set('q', state.query.trim());
   if (state.indexSource) params.set('from', state.indexSource);
   if (state.indexTerm) params.set('term', state.indexTerm);
+  if (state.indexOption) params.set('option', state.indexOption);
   if (state.popular) params.set('scope', 'popular');
   if (state.page > 1) params.set('p', state.page);
   const hash = params.toString();
   const next = hash ? '#' + hash : location.pathname + location.search;
-  history.pushState(state.indexSource ? {openedFromIndex: true} : null, '', next);
+  const origin = history.state?.indexOrigin;
+  history.pushState(origin?.source === state.indexSource ? {indexReturn: origin} : null, '', next);
 }
 
 function setFilters(changes, {focusHeading = false} = {}) {
@@ -2544,7 +2578,7 @@ function setFilters(changes, {focusHeading = false} = {}) {
     state.popular = false;
     search.value = changes.query;
   }
-  Object.assign(state, {page: 1, indexSource: '', indexTerm: ''}, changes);
+  Object.assign(state, {page: 1, indexSource: '', indexTerm: '', indexOption: ''}, changes);
   if (state.mode !== 'questions' || (!state.popular && !state.status)) state.status = '0';
   if (state.status === '1') state.topic = 0;
   if (state.status !== '1') state.knowledge = '';
@@ -2815,20 +2849,23 @@ function examTip(label, [method, cue, evidence]) {
   </details>`;
 }
 
-function examOptionAnalysis(label, answer, byLetter) {
+function examOptionAnalysis(label, answer, byLetter, selected) {
   const rows = ['A', 'B', 'C', 'D'].map(letter => {
     const option = byLetter[letter];
+    const isExample = letter === selected;
+    const exampleLabel = isExample ? '<span class="exam-option-example">範例選項</span>' : '';
     const content = letter === answer ? '<strong>正確</strong>' :
-      `<strong>${escape(optionLogicLabels[option[0]])}</strong><p>${escape(option[1])}</p>`;
-    return `<div class="exam-option-logic-item"><dt>${letter}</dt><dd>${content}</dd></div>`;
+      `<strong>${escape(optionLogicLabels[option[0]])}</strong>${exampleLabel}<p>${escape(option[1])}</p>`;
+    return `<div class="exam-option-logic-item${isExample ? ' is-selected' : ''}"><dt>${letter}</dt><dd>${content}</dd></div>`;
   });
-  return `<details class="exam-option-logic">
+  return `<details class="exam-option-logic"${selected ? ' open' : ''}>
     <summary>${label}</summary>
     <div class="exam-answer-content"><dl class="exam-option-logic-list">${rows.join('')}</dl></div>
   </details>`;
 }
 
 function examReview(year, numbers, includeOptionLogic = true) {
+  const example = state.indexOption ? findQuestion(state.query, state.year) : undefined;
   return `<div class="exam-answers">${numbers.map(number => {
     const label = numbers.length === 1 ? '三家答案' : `三家答案（第 ${number} 題）`;
     const answer = officialAnswer(year, number);
@@ -2838,6 +2875,7 @@ function examReview(year, numbers, includeOptionLogic = true) {
     const tipLabel = numbers.length === 1 ? '解題技巧' : `解題技巧（第 ${number} 題）`;
     const optionLogic = includeOptionLogic && tip ? examOptionLogic[`${year}-${number}`] : undefined;
     const optionLabel = numbers.length === 1 ? '錯答設計' : `錯答設計（第 ${number} 題）`;
+    const selected = Number(year) === example?.year && Number(number) === example.number ? state.indexOption : '';
     return `<details class="exam-answer">
       <summary>${label}</summary>
       <div class="exam-answer-content">
@@ -2845,7 +2883,7 @@ function examReview(year, numbers, includeOptionLogic = true) {
         ${publishers.map((publisher, index) => publisherSection(publisher, notes[index], answer)).join('')}
         ${comparisonNote ? `<p class="exam-explanation-source"><strong>比對註記</strong>　${escape(comparisonNote)}</p>` : ''}
       </div>
-    </details>${tip ? examTip(tipLabel, tip) : ''}${optionLogic ? examOptionAnalysis(optionLabel, answer, optionLogic) : ''}`;
+    </details>${tip ? examTip(tipLabel, tip) : ''}${optionLogic ? examOptionAnalysis(optionLabel, answer, optionLogic, selected) : ''}`;
   }).join('')}</div>`;
 }
 
@@ -3112,13 +3150,15 @@ function renderVocabulary() {
   vocabResults.scrollTop = 0;
 }
 
-function questionLink(year, number, label, {source, term} = {}) {
+function questionLink(year, number, label, {source, term, option} = {}) {
   const ref = `${year}/${number}`;
   const route = new URLSearchParams({view: 'questions', year, q: ref});
   if (source) route.set('from', source);
   if (term) route.set('term', term);
+  if (option) route.set('option', option);
   const termAttribute = term ? ` data-question-term="${escape(term)}"` : '';
-  return `<a href="#${escape(route.toString())}" data-question-ref="${ref}"${termAttribute}>${escape(label)}</a>`;
+  const optionAttribute = option ? ` data-question-option="${escape(option)}"` : '';
+  return `<a href="#${escape(route.toString())}" data-question-ref="${ref}"${termAttribute}${optionAttribute}>${escape(label)}</a>`;
 }
 
 for (const [skill, {byYear}] of readingSkills) {
@@ -3128,6 +3168,94 @@ for (const [skill, {byYear}] of readingSkills) {
   byId(`technique-examples-${skill}`).innerHTML = examples.map(([year, number]) =>
     `<li>${questionLink(year, number, `${year}-${number}`, {source: 'techniques'})}</li>`).join('');
 }
+
+const distractorGuide = [
+  ['人物與背景', [
+    [1, '把動作、發言或評價歸給錯的人。',
+      '人名、官稱、某曰、認為、被。文言文常省略主詞。',
+      '圈出選項的動作或引語。回原文在動詞前補出主詞，逐句核對是誰做、誰說。', '115-21', 'C'],
+    [2, '把代詞、指示詞或稱謂指向錯的人、事、物。',
+      '其、之、彼、此、我、你、他、足下。',
+      '圈出代詞，往前後文找它指的人或事。遇到對話，先確認說者和聽者，再把對象代回原句讀一遍。', '115-21', 'B'],
+    [3, '把文中角色之間的身分、親屬或互動關係接錯。',
+      '父子、兄弟、師徒、主僕、任命、推薦、受託。',
+      '圈出兩個角色與關係詞。畫箭頭標明誰對誰做了什麼，再與選項比對。', '115-40', 'A'],
+    [4, '改動原文的時間、地點、數字等細節，或把細節配到另一件事。',
+      '年月日、地名、數字、單位、在……時、用於。',
+      '圈出細節及單位，回原文把它和相應的人、事一起讀。圖表要連同列名、欄名一起核對。', '115-35', 'D']
+  ]],
+  ['順序與邏輯', [
+    [5, '把事情發生、行動進行或資訊呈現的前後對調。',
+      '起初、先、才、後來、原先、直到、逐漸。',
+      '圈出時間詞，依原文畫出先後箭頭，用它核對選項的起點、過程與結果。', '115-35', 'B'],
+    [6, '把原文的地位高低、主次或優先程度排反。',
+      '最、主要、次要、更、不如、優先。',
+      '圈出比較詞，寫下誰高於誰，或哪一項比較重要。回到選項核對優先次序。', '114-36', 'C'],
+    [7, '把原因和結果對調，或拿另一件事的成因來解釋題目所問的事。',
+      '因、由於、所以、因此、故、導致、為了、才。',
+      '圈出因果詞，畫出「原因 → 結果」。回原文找連接兩件事的依據，核對箭頭的兩端和方向。', '115-22', 'A'],
+    [8, '把結果接到錯的條件，或把有條件的結果說成必然。',
+      '若……則……、只有……才……、只要……就……、除非。',
+      '圈出條件詞，分別標出前提與結果。把選項的情況代入原文規則，檢查條件是否滿足。', '114-25', 'A'],
+    [9, '誤讀取捨的方向，或把必須擇一的做法當成可並行。',
+      '或、或者、二擇一、寧可……也不……、與其……不如……。',
+      '先列出文中供選擇的做法，再圈出表明取捨的詞，確認作者或人物最後選了哪一項。', '111-23', 'D'],
+    [10, '省略轉折後的說法、例外或事態變化，讓先前的情況成為最後的判斷。',
+      '但、然而、卻、反而、只有、除外、原先、後來。',
+      '圈出轉折或例外的訊號，把前後兩句一起讀。補回選項略去的資訊，檢查原判斷是否仍成立。', '115-22', 'D']
+  ]],
+  ['比較與推論', [
+    [11, '把甲的特徵套到乙身上，或把兩者的差異寫成共同點。',
+      '皆、均、同樣、相較之下、不同於、前者、後者。',
+      '把甲、乙排成兩欄，用同一項標準各找一處依據，再逐項核對選項所說的異同。', '114-25', 'C'],
+    [12, '把原文只適用於少數人或部分情況的說法，擴大到整個群體或所有情況。',
+      '部分、多數、少數、都、凡、所有、每次、一律。',
+      '圈出選項涵蓋的對象和範圍，回原文核對人、事、時、地的限定。若把一個案例擴及整類，找找文中有沒有足夠的依據。', '115-2', 'C'],
+    [13, '從文中確有的線索多推一步，補出原文無法支持的動機或結論。',
+      '因此可知、顯然、可見、必定、表示他有意。',
+      '劃開原文明說的事和選項推出的事，用「因為……所以……」補出推論的每一步，再檢查各步是否有原文線索可支持。', '115-18', 'B'],
+    [19, '加入原文沒交代、也找不到線索支持的人事物或情節。',
+      '只在選項裡出現的人物、地點、數字、動機或結果。',
+      '先圈選項新增的細節，再回原文或圖表找直接證據與推論線索。', '115-22', 'B']
+  ]],
+  ['字詞與語氣', [
+    [14, '用熟悉的字義來讀，忽略這個詞在此處的搭配或語境。',
+      '一字多義、常用義、古今義，以及字詞前後的搭配。',
+      '把可能的字義代回原句，接著核對前後文的行動或對話，選出整句讀得通的意思。', '115-35', 'A'],
+    [15, '把說話者的口吻、情緒或態度讀成另一種意思。',
+      '啊、竟、可惜、難道、豈，以及問號、驚嘆號。',
+      '圈出語氣詞與標點。連讀前後句，辨認人物的情緒或說話用意，再核對選項的語氣。', '115-24', 'C'],
+    [16, '把肯定與否定讀反，或將原文表述的方向改成相反的意思。',
+      '不、未、無、非、未必、不能不、增加、減少。',
+      '圈出否定詞和方向詞，標出它管到的範圍。遇到雙重否定時，先用自己的話改寫，再核對選項的意思。', '115-18', 'C']
+  ]],
+  ['寫法、主旨與題意', [
+    [17, '把譬喻的畫面當成真事，或把借來作比方的事物當成文章要說的內容。',
+      '像、如、猶、彷彿，以及字面上不合情境的說法。',
+      '先找出作者用什麼比什麼，再把譬喻改寫成直述句，檢查選項有沒有說到原意。', '115-31', 'B'],
+    [18, '把引入話題或支持觀點的單一例子當成全文重點。',
+      '例如、譬如、以……為例，以及特別突出的個案、人物或數字。',
+      '先讀例子前後，找它引出或說明的觀點。再用一句話概括全文，核對選項是否只停在個案。', '114-26', 'C'],
+    [20, '選項提到的事物可能在文中出現，卻沒回答題幹指定的對象、範圍或問題。',
+      '根據甲文、畫線處、原因、目的、作用、最能。',
+      '先圈題幹限定的對象、範圍和任務。把選項接在問題後讀一遍，檢查它有沒有直接回答。', '115-21', 'A']
+  ]]
+];
+
+byId('distractors-table').insertAdjacentHTML('beforeend', distractorGuide.map(([group, entries], groupIndex) => {
+  const rows = entries.map(([type, definition, cues, strategy, ref, option]) => {
+    const [year, number] = ref.split('-');
+    const example = questionLink(year, number, `${ref}（${option}）`, {source: 'distractors', option});
+    const [, explanation] = examOptionLogic[ref][option];
+    return `<tr role="row" data-distractor-type="${type}">
+      <th role="rowheader" scope="row"><span class="technique-field" aria-hidden="true">定義說明</span><h3>${String(type).padStart(2, '0')} ${escape(optionLogicLabels[type])}</h3><p>${escape(definition)}</p></th>
+      <td role="cell"><span class="technique-field" aria-hidden="true">常見字詞</span><p>${escape(cues)}</p></td>
+      <td role="cell"><span class="technique-field" aria-hidden="true">對應解題</span><p>${escape(strategy)}</p></td>
+      <td role="cell"><span class="technique-field" aria-hidden="true">實際範例</span><ul class="technique-examples"><li>${example}</li></ul><p>${escape(explanation)}</p></td>
+    </tr>`;
+  }).join('');
+  return `<tbody role="rowgroup"><tr class="distractor-guide-group" role="row"><th scope="rowgroup" colspan="4" aria-colspan="4">${groupIndex + 1}　${escape(group)}</th></tr>${rows}</tbody>`;
+}).join(''));
 
 function renderClassificationNote(knowledge, skill, languageKnowledgeActive) {
   const note = byId('topic-note');
@@ -3163,8 +3291,7 @@ function render() {
   presentationSelect.value = state.presentation;
   difficultySelect.value = state.difficulty;
   materialTypeSelect.value = state.format;
-  byId('back-to-techniques').hidden = state.indexSource !== 'techniques';
-  byId('back-to-vocab').hidden = state.indexSource !== 'vocab';
+  for (const source of Object.keys(questionIndexes)) byId(`back-to-${source}`).hidden = state.indexSource !== source;
   byId('result-filter-hint').hidden = isQuestion || !hasRateOrFormat;
   renderActiveFilters(knowledge, skill, popular);
   readingComprehension.setAttribute('aria-pressed', String(state.status === '0'));
@@ -3303,14 +3430,14 @@ activeFilters.addEventListener('click', event => {
 });
 byId('open-help').addEventListener('click', () => byId('help-dialog').showModal());
 vocabSearch.addEventListener('input', renderVocabulary);
-function openQuestion(question, query, {indexSource = '', indexTerm = ''} = {}) {
+function openQuestion(question, query, {indexSource = '', indexTerm = '', indexOption = ''} = {}) {
   setFilters({
     mode: 'questions', presentation: 'direct', year: String(question.year), status: question.status === 1 ? '1' : '0',
-    topic: 0, knowledge: '', skill: '', difficulty: '', format: '', query, indexSource, indexTerm
+    topic: 0, knowledge: '', skill: '', difficulty: '', format: '', query, indexSource, indexTerm, indexOption
   }, {focusHeading: true});
 }
 
-function showQuestionIndex(source, {ref, linkIndex, scrollTop, searchText} = {}) {
+function showQuestionIndex(source, {ref, linkIndex, scrollTop, searchText, option} = {}) {
   const {dialog, scroller} = questionIndexes[source];
   if (source === 'vocab') {
     if (searchText !== undefined) vocabSearch.value = searchText;
@@ -3318,23 +3445,29 @@ function showQuestionIndex(source, {ref, linkIndex, scrollTop, searchText} = {})
   }
   if (!dialog.open) dialog.showModal();
   const links = [...scroller.querySelectorAll('[data-question-ref]')];
-  const link = linkIndex === undefined ? links.find(link => link.dataset.questionRef === ref) : links[linkIndex];
+  const link = linkIndex === undefined
+    ? links.find(link => link.dataset.questionRef === ref && (!option || link.dataset.questionOption === option))
+    : links[linkIndex];
   if (scrollTop !== undefined) scroller.scrollTop = scrollTop;
   else link?.scrollIntoView({block: 'center'});
   link?.focus({preventScroll: true});
 }
 
+let requestedIndexReturn;
 for (const [source, {dialog, scroller}] of Object.entries(questionIndexes)) {
   byId(`open-${source}`).addEventListener('click', () => showQuestionIndex(source));
   byId(`back-to-${source}`).addEventListener('click', () => {
-    if (history.state?.openedFromIndex) {
+    const indexReturn = history.state?.indexReturn;
+    if (indexReturn?.source === source) {
+      requestedIndexReturn = indexReturn;
       history.back();
       return;
     }
     const question = findQuestion(state.query, state.year);
     showQuestionIndex(source, {
       ref: `${question.year}/${question.number}`,
-      searchText: source === 'vocab' ? state.indexTerm : undefined
+      searchText: source === 'vocab' ? state.indexTerm : undefined,
+      option: state.indexOption
     });
   });
   dialog.addEventListener('click', event => {
@@ -3349,7 +3482,11 @@ for (const [source, {dialog, scroller}] of Object.entries(questionIndexes)) {
     if (source === 'vocab') indexOrigin.searchText = vocabSearch.value;
     history.replaceState({...history.state, indexOrigin}, '');
     dialog.close();
-    openQuestion(question, ref, {indexSource: source, indexTerm: link.dataset.questionTerm ?? ''});
+    openQuestion(question, ref, {
+      indexSource: source,
+      indexTerm: link.dataset.questionTerm ?? '',
+      indexOption: link.dataset.questionOption ?? ''
+    });
   });
   dialog.addEventListener('close', () => {
     if (dialog.open || history.state?.indexOrigin?.source !== source) return;
@@ -3359,6 +3496,10 @@ for (const [source, {dialog, scroller}] of Object.entries(questionIndexes)) {
 }
 
 function restoreQuestionIndex() {
+  if (requestedIndexReturn) {
+    history.replaceState({...history.state, indexOrigin: requestedIndexReturn}, '');
+    requestedIndexReturn = undefined;
+  }
   const origin = history.state?.indexOrigin;
   for (const [source, {dialog}] of Object.entries(questionIndexes)) {
     if (source === origin?.source) showQuestionIndex(source, origin);
