@@ -487,8 +487,8 @@ footer p + p { margin-top: 5px; }
       <dd>「呈現方式」可選「直接顯示」或「點選查看」。點「三家答案」可核對心測中心公布的答案及出版社解析。閱讀理解題下方還可展開「解題技巧」，看這一題要圈什麼、回原文哪裡找依據。</dd>
       <dt>用例題練解題技巧</dt>
       <dd>頁首的「六種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回六種命題解題技巧」回到原本的位置。</dd>
-      <dt>看錯答邏輯</dt>
-      <dd>閱讀理解題的「錯答邏輯」在「解題技巧」下方。依 A 到 D 顯示，官方答案標為「正確」，其餘選項附上誘答方式與判讀依據。反向題中有原文依據的選項會加以說明。</dd>
+      <dt>看錯答設計</dt>
+      <dd>閱讀理解題的「錯答設計」在「解題技巧」下方。依 A 到 D 顯示，官方答案標為「正確」，其餘選項附上誘答方式與判讀依據。反向題中有原文依據的選項會加以說明。</dd>
       <dt>查文言字詞</dt>
       <dd>點「高頻文言字詞檢索」，可輸入「之」「其」「於」，也可用詞性或意思查找。點例句題號可看原題，再按「返回會考文言字詞索引」回到原本的搜尋結果。</dd>
       <dt>製作 Word 學習單</dt>
@@ -2837,7 +2837,7 @@ function examReview(year, numbers, includeOptionLogic = true) {
     const tip = examReadingTips[year]?.[number];
     const tipLabel = numbers.length === 1 ? '解題技巧' : `解題技巧（第 ${number} 題）`;
     const optionLogic = includeOptionLogic && tip ? examOptionLogic[`${year}-${number}`] : undefined;
-    const optionLabel = numbers.length === 1 ? '錯答邏輯' : `錯答邏輯（第 ${number} 題）`;
+    const optionLabel = numbers.length === 1 ? '錯答設計' : `錯答設計（第 ${number} 題）`;
     return `<details class="exam-answer">
       <summary>${label}</summary>
       <div class="exam-answer-content">
