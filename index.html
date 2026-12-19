@@ -484,7 +484,7 @@ footer p + p { margin-top: 5px; }
       <dt>按考點練習</dt>
       <dd>閱讀理解題可選「6種命題」，集中練習「推論判斷」等題型，也可直接點考題旁的命題方向標籤。要練字音字形或詞語成語，可到「語文知識題」選分類。</dd>
       <dt>核對答案與依據</dt>
-      <dd>「呈現方式」可選「直接顯示」或「點選查看」。點「查看答案」可核對心測中心公布的答案及出版社解析。閱讀理解題下方還可展開「解題技巧」，看這一題要圈什麼、回原文哪裡找依據。</dd>
+      <dd>「呈現方式」可選「直接顯示」或「點選查看」。點「三家答案」可核對心測中心公布的答案及出版社解析。閱讀理解題下方還可展開「解題技巧」，看這一題要圈什麼、回原文哪裡找依據。</dd>
       <dt>用例題練解題技巧</dt>
       <dd>頁首的「六種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回六種命題解題技巧」回到原本的位置。</dd>
       <dt>看每個選項的設計</dt>
@@ -2830,7 +2830,7 @@ function examOptionAnalysis(label, answer, byLetter) {
 
 function examReview(year, numbers, includeOptionLogic = true) {
   return `<div class="exam-answers">${numbers.map(number => {
-    const label = numbers.length === 1 ? '查看答案' : `查看第 ${number} 題答案`;
+    const label = numbers.length === 1 ? '三家答案' : `三家答案（第 ${number} 題）`;
     const answer = officialAnswer(year, number);
     const comparisonNote = answerComparisonNotes[year]?.[number];
     const notes = publisherExplanations[year]?.[number] ?? [];
