@@ -154,8 +154,12 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .study-dialog header button { white-space: nowrap; }
 .study-dialog h2 { font: 700 1.55rem/1.3 var(--serif); }
 .framework-dialog { width: min(80rem, calc(100% - 28px)); }
-.framework-original { display: inline-block; margin-bottom: 8px; }
-.framework-image { display: block; width: 100%; height: auto; }
+.framework-zoom-controls { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.framework-zoom-level { min-width: 3.4rem; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; text-align: center; }
+.framework-viewport { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.framework-viewport:focus-visible { outline-offset: -3px; }
+.framework-image { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.framework-image.is-zoomed { cursor: zoom-out; }
 .help-guide { margin: 12px 0 0; }
 .help-guide dt { font-weight: 700; color: var(--green); }
 .help-guide dd { margin: 2px 0 12px; }
@@ -504,9 +508,14 @@ footer p + p { margin-top: 5px; }
     <h2 id="framework-title">鈺珣的會考解題系統架構</h2>
     <form method="dialog"><button class="action-button" type="submit" autofocus>關閉</button></form>
   </header>
-  <div class="techniques-body" tabindex="0" role="region" aria-label="會考解題系統架構圖">
-    <a class="framework-original" href="./assets/cap-reading-framework.png" target="_blank" rel="noopener">開啟原圖</a>
-    <img class="framework-image" src="./assets/cap-reading-framework.png" width="4018" height="3392" loading="lazy" decoding="async" alt="鈺珣的會考解題系統架構圖。通過率區分難、中、易。閱讀理解分為上方的文章、中間的考題、下方的選項，整理選文主題、表述方式、文章體裁、6種命題方向與20種錯答設計。語文知識分為11類。">
+  <div class="framework-zoom-controls" role="group" aria-label="圖片縮放">
+    <button type="button" class="action-button" id="framework-zoom-out" aria-controls="framework-viewport" disabled>縮小</button>
+    <output class="framework-zoom-level" id="framework-zoom-level" aria-label="相對於預覽寬度的縮放比例">100%</output>
+    <button type="button" class="action-button" id="framework-zoom-in" aria-controls="framework-viewport">放大</button>
+    <button type="button" class="action-button" id="framework-zoom-reset" aria-controls="framework-viewport" disabled>還原</button>
+  </div>
+  <div class="framework-viewport" id="framework-viewport" tabindex="0" role="region" aria-label="會考解題系統架構圖，可捲動">
+    <img class="framework-image" id="framework-image" src="./assets/cap-reading-framework.png" width="4018" height="3392" loading="lazy" decoding="async" draggable="false" alt="鈺珣的會考解題系統架構圖。通過率區分難、中、易。閱讀理解分為上方的文章、中間的考題、下方的選項，整理選文主題、表述方式、文章體裁、6種命題方向與20種錯答設計。語文知識分為11類。">
   </div>
 </dialog>
 <dialog class="study-dialog" id="help-dialog" aria-labelledby="help-title">
@@ -625,7 +634,7 @@ footer p + p { margin-top: 5px; }
     <h2 id="vocab-title">會考文言字詞索引</h2>
     <form method="dialog"><button class="action-button" type="submit">關閉</button></form>
   </header>
-  <p class="vocab-note">選字參考侯瑞琪老師的高頻字表。例句均摘自 103～115 年正式會考國文科試題，點題號可查看原題。</p>
+  <p class="vocab-note">選字參考侯瑞琪老師的高頻字表並擴增。例句均摘自 103～115 年正式會考國文科試題，點題號可查看原題。</p>
   <label class="field">找字詞、詞性或意思<input id="vocab-search" type="search" placeholder="例如：之、介詞、前往" maxlength="60" autofocus></label>
   <p id="vocab-count" class="vocab-count" role="status"></p>
   <div id="vocab-results" class="vocab-results" role="region" aria-label="文言字詞查詢結果" tabindex="0">
@@ -4109,7 +4118,48 @@ activeFilters.addEventListener('click', event => {
     setFilters({[key]: key === 'topic' ? 0 : ''}, {focusHeading: true});
   }
 });
-byId('open-framework').addEventListener('click', () => byId('framework-dialog').showModal());
+const frameworkDialog = byId('framework-dialog');
+const frameworkViewport = byId('framework-viewport');
+const frameworkImage = byId('framework-image');
+const frameworkZoomOut = byId('framework-zoom-out');
+const frameworkZoomIn = byId('framework-zoom-in');
+const frameworkZoomReset = byId('framework-zoom-reset');
+const frameworkZoomLevels = [1, 1.5, 2, 3, 4, 6];
+let frameworkZoomIndex = 0;
+
+function setFrameworkZoom(index, point) {
+  const viewport = frameworkViewport.getBoundingClientRect();
+  const anchorX = point ? point.clientX - viewport.left : frameworkViewport.clientWidth / 2;
+  const anchorY = point ? point.clientY - viewport.top : frameworkViewport.clientHeight / 2;
+  const oldWidth = frameworkImage.getBoundingClientRect().width;
+  const oldLeft = frameworkViewport.scrollLeft;
+  const oldTop = frameworkViewport.scrollTop;
+  frameworkZoomIndex = Math.max(0, Math.min(index, frameworkZoomLevels.length - 1));
+  const zoomed = frameworkZoomIndex > 0;
+  const percent = `${frameworkZoomLevels[frameworkZoomIndex] * 100}%`;
+  frameworkImage.style.width = percent;
+  frameworkImage.classList.toggle('is-zoomed', zoomed);
+  byId('framework-zoom-level').value = percent;
+  frameworkZoomOut.disabled = !zoomed;
+  frameworkZoomReset.disabled = !zoomed;
+  frameworkZoomIn.disabled = frameworkZoomIndex === frameworkZoomLevels.length - 1;
+
+  if (!zoomed) {
+    frameworkViewport.scrollTo(0, 0);
+    return;
+  }
+  const scale = frameworkImage.getBoundingClientRect().width / oldWidth;
+  frameworkViewport.scrollTo((oldLeft + anchorX) * scale - anchorX, (oldTop + anchorY) * scale - anchorY);
+}
+
+byId('open-framework').addEventListener('click', () => {
+  frameworkDialog.showModal();
+  setFrameworkZoom(0);
+});
+frameworkZoomOut.addEventListener('click', () => setFrameworkZoom(frameworkZoomIndex - 1));
+frameworkZoomIn.addEventListener('click', () => setFrameworkZoom(frameworkZoomIndex + 1));
+frameworkZoomReset.addEventListener('click', () => setFrameworkZoom(0));
+frameworkImage.addEventListener('click', event => setFrameworkZoom(frameworkZoomIndex ? 0 : 2, event));
 byId('open-help').addEventListener('click', () => byId('help-dialog').showModal());
 vocabSearch.addEventListener('input', renderVocabulary);
 function openQuestion(question, query, {indexSource = '', indexTerm = '', indexOption = ''} = {}) {
