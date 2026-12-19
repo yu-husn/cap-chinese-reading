@@ -84,8 +84,9 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .search-submit:hover { background: var(--dark); }
 .search-icon { position: relative; box-sizing: border-box; width: 14px; height: 14px; margin: 0 3px 3px 0; border: 2px solid currentColor; border-radius: 50%; }
 .search-icon::after { position: absolute; right: -6px; bottom: -3px; width: 7px; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(45deg); content: ''; }
-.result-filters { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 10rem); gap: 8px 14px; margin-top: 10px; }
+.result-filters { display: grid; grid-template-columns: minmax(0, 13rem) repeat(2, minmax(0, 10rem)); align-items: start; gap: 8px 14px; margin-top: 10px; }
 .result-filter-hint { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; }
+.text-expression-note { margin-top: 3px; color: var(--muted); font-size: .78rem; }
 .popular { margin: 15px 0 0; padding: 11px 0; border-block: 1px solid var(--line); }
 .popular h2 { margin-bottom: 7px; font-size: .89rem; font-weight: 750; }
 .popular-group { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 4px 12px; align-items: start; }
@@ -156,6 +157,8 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .help-guide dt { font-weight: 700; color: var(--green); }
 .help-guide dd { margin: 2px 0 12px; }
 .help-guide dd:last-child { margin-bottom: 0; }
+.help-guide .expression-definitions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin-top: 6px; }
+.help-guide .expression-definitions dd { margin: 0; }
 .techniques-dialog, .vocab-dialog { width: min(73rem, calc(100% - 28px)); }
 :is(.help-body, .techniques-body) { min-height: 0; overflow: auto; padding-inline-end: 6px; }
 :is(.help-body, .techniques-body):focus-visible { outline-offset: -3px; }
@@ -418,12 +421,25 @@ footer p + p { margin-top: 5px; }
       <label class="field">文本體裁
         <select id="material-type">
           <option value="">不限</option>
-          <option value="classical">文言文</option>
-          <option value="modern">白話文</option>
-          <option value="chart">圖表</option>
-          <option value="multi">多文本</option>
+          <option value="classical-prose">文言散文</option>
+          <option value="classical-verse">文言韻文</option>
+          <option value="modern-prose">白話散文</option>
+          <option value="modern-poetry">白話新詩</option>
+          <option value="modern-chart">白話圖表</option>
         </select>
       </label>
+      <div>
+        <label class="field">文本表述
+          <select id="text-expression" aria-describedby="text-expression-note">
+            <option value="">不限</option>
+            <option value="narrative">記敘</option>
+            <option value="expository">說明</option>
+            <option value="lyrical">抒情</option>
+            <option value="argumentative">議論</option>
+          </select>
+        </label>
+        <p class="text-expression-note" id="text-expression-note" hidden></p>
+      </div>
       <p class="result-filter-hint" id="result-filter-hint" hidden>小題符合條件時，選文索引保留整個題組。</p>
     </div>
     <section class="popular" id="popular" aria-labelledby="popular-heading">
@@ -488,7 +504,17 @@ footer p + p { margin-top: 5px; }
     <p>本站收錄 103～115 年正式會考國文科試題，分為閱讀理解題和語文知識題。</p>
     <dl class="help-guide">
       <dt>查題號或原文</dt>
-      <dd>在「字詞直接搜尋」輸入「114/6」，可開啟 114 年第 6 題。只記得部分文字時，輸入字詞可查選文、題幹及選項，符合的文字會反白。可用會考年度、通過率和文本體裁縮小範圍。</dd>
+      <dd>在「字詞直接搜尋」輸入「114/6」，可開啟 114 年第 6 題。只記得部分文字時，輸入字詞可查選文、題幹及選項，符合的文字會反白。可用會考年度、通過率縮小範圍。</dd>
+      <dt>按文本體裁和表述搜尋</dt>
+      <dd>
+        <p>可同時選擇「文本體裁」與「文本表述」，例如選「文言散文」和「記敘」，會找出使用記敘類文言散文作答的題目。一題可用到多種材料，圖表依原題提供的閱讀材料標記。</p>
+        <dl class="expression-definitions">
+          <dt>記敘</dt><dd id="expression-definition-narrative">寫人、寫事、寫景</dd>
+          <dt>說明</dt><dd id="expression-definition-expository">客觀邏輯介紹事理或事物</dd>
+          <dt>抒情</dt><dd id="expression-definition-lyrical">抒發對人、事、物、景的情感</dd>
+          <dt>議論</dt><dd id="expression-definition-argumentative">用論據證明論點</dd>
+        </dl>
+      </dd>
       <dt>按主題找選文</dt>
       <dd>在「題目分類」的「閱讀理解題」下，點「10種選文」再選主題，例如「品格處世」。每筆結果會收錄選文和整組考題。想找笑話、朝代、人名或書名，可點「選文熱門主題」的標籤。</dd>
       <dt>按考點練習</dt>
@@ -1098,11 +1124,627 @@ footer p + p { margin-top: 5px; }
   "114": [90,95,79,81,88,79,84,80,78,83,72,71,57,55,61,52,51,59,61,51,61,51,43,30,90,86,82,89,64,84,84,81,70,80,75,52,58,62,54,58,50,41],
   "115": [86,93,89,75,78,55,72,75,61,70,66,58,62,57,57,51,56,49,50,42,49,54,46,80,86,71,87,88,81,84,81,51,83,77,71,79,80,73,52,42,68,35]
 }</script>
-<script id="exam-material-types" type="application/json">{
-  "classical": {"103":[17,19,20,23,26,29,30,31,33,34,45,46,47,48],"104":[5,11,12,16,18,23,24,27,29,30,31,45,46,47,48],"105":[10,19,22,24,27,30,31,32,34,35,45,46,47,48],"106":[5,13,15,17,18,23,26,29,32,45,46,47,48],"107":[17,22,24,28,29,30,31,32,33,44,45,46,47,48],"108":[8,15,19,22,23,27,28,29,32,33,34,45,46,47,48],"109":[16,18,22,23,25,27,30,32,33,34,45,46,47,48],"110":[9,17,25,27,28,29,30,31,32,44,45,46,47,48],"111":[8,10,14,16,18,20,22,23,24,39,40,41,42],"112":[12,13,15,16,20,22,23,24,39,40,41,42],"113":[12,14,17,18,19,21,22,24,38,39,40,41,42],"114":[8,10,17,18,20,22,23,24,38,39,40,41,42],"115":[9,12,13,18,20,21,22,23,39,40,41,42]},
-  "modern": {"103":[1,2,6,8,9,10,12,13,14,18,25,27,28,32,35,36,37,38,39,40,41,42,43,44],"104":[3,10,13,15,17,20,21,25,32,34,35,36,37,38,39,40,41,42,43,44],"105":[1,2,3,4,6,8,12,13,15,17,20,21,26,29,33,36,37,38,39,40,41,42,43,44],"106":[1,2,4,6,7,10,11,12,14,16,19,21,22,31,33,35,36,37,38,39,40,41,42,43,44],"107":[1,3,5,7,8,9,10,11,14,16,19,20,21,23,26,34,35,38,39,40,41,42,43],"108":[1,2,3,4,6,11,12,14,15,18,20,26,30,31,34,35,36,37,38,39,40,41,42,43,44],"109":[1,2,3,4,5,7,8,9,11,12,13,14,15,19,24,28,35,36,37,38,39,40,41,42,43,44],"110":[2,3,5,6,7,8,10,12,14,18,19,20,22,24,26,33,34,35,36,37,38,39,40,41,42,43],"111":[2,3,5,7,9,11,13,25,26,27,28,29,30,31,32,33,34,35,36,37,38],"112":[1,3,7,10,17,18,19,21,25,26,27,28,29,30,31,32,33,34,35,36,37,38],"113":[1,5,7,9,13,15,23,25,26,27,28,29,30,31,32,33,34,35,36,37],"114":[1,2,4,6,9,11,12,15,25,26,27,28,29,30,31,32,33,34,35,36,37],"115":[2,3,5,8,11,14,15,16,17,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38]},
-  "chart": {"103":[14],"104":[33,44],"105":[28],"106":[10,22,24],"107":[4,36,37],"108":[20,42],"109":[1,7,35,36],"110":[16,33,38,46,47,48],"111":[1,11,21,25,26,27,34,35,36],"112":[9,17,21,27,28,29,38],"113":[4,11,20,33],"114":[6,7,9,21,23,27,38],"115":[14,36]},
-  "multi": {"106":[47,48],"107":[16,31],"108":[47,48],"109":[5,35,36],"110":[46,47,48],"111":[25,39,40],"112":[15,32,33],"113":[38,39],"114":[1,7,29,30,31],"115":[3,23,26,27,28,29]}
+<script id="exam-text-classifications" type="application/json">{
+  "103": {
+    "1": [["modern-prose","narrative"]],
+    "2": [["modern-prose","lyrical"]],
+    "3": [],
+    "4": [["modern-prose","argumentative"]],
+    "5": [],
+    "6": [["modern-prose","argumentative"]],
+    "7": [],
+    "8": [["modern-prose","argumentative"]],
+    "9": [["modern-prose","argumentative"]],
+    "10": [["modern-prose","expository"]],
+    "11": [],
+    "12": [["modern-poetry","argumentative"]],
+    "13": [["modern-prose","argumentative"]],
+    "14": [["modern-chart","expository"]],
+    "15": [],
+    "16": [],
+    "17": [["classical-prose","narrative"]],
+    "18": [["modern-poetry","lyrical"]],
+    "19": [["classical-prose","argumentative"]],
+    "20": [["classical-prose","argumentative"]],
+    "21": [],
+    "22": [],
+    "23": [["classical-prose","narrative"]],
+    "24": [],
+    "25": [["modern-prose","narrative"]],
+    "26": [],
+    "27": [["modern-prose","narrative"]],
+    "28": [["modern-prose","lyrical"]],
+    "29": [["classical-prose","argumentative"]],
+    "30": [["classical-prose","argumentative"],["classical-verse","lyrical"]],
+    "31": [["classical-prose","argumentative"]],
+    "32": [["modern-prose","argumentative"]],
+    "33": [["classical-prose","lyrical"]],
+    "34": [["classical-prose","narrative"]],
+    "35": [["modern-prose","expository"]],
+    "36": [["modern-prose","narrative"]],
+    "37": [["modern-prose","narrative"]],
+    "38": [["modern-prose","expository"]],
+    "39": [["modern-prose","expository"]],
+    "40": [["modern-prose","narrative"],["modern-poetry","narrative"]],
+    "41": [["modern-prose","narrative"]],
+    "42": [["modern-prose","narrative"]],
+    "43": [["modern-prose","narrative"],["modern-prose","lyrical"]],
+    "44": [["modern-prose","narrative"],["modern-prose","lyrical"]],
+    "45": [["classical-prose","narrative"]],
+    "46": [["classical-prose","narrative"]],
+    "47": [["classical-prose","narrative"]],
+    "48": [["classical-prose","narrative"]]
+  },
+  "104": {
+    "1": [],
+    "2": [],
+    "3": [["modern-prose","expository"]],
+    "4": [],
+    "5": [["classical-prose","argumentative"]],
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [],
+    "10": [["modern-prose","expository"]],
+    "11": [["classical-prose","narrative"]],
+    "12": [["classical-verse","narrative"]],
+    "13": [["modern-prose","argumentative"]],
+    "14": [],
+    "15": [["modern-prose","expository"]],
+    "16": [["classical-prose","argumentative"]],
+    "17": [["modern-prose","expository"]],
+    "18": [["classical-prose","argumentative"]],
+    "19": [],
+    "20": [["modern-prose","narrative"]],
+    "21": [["modern-prose","argumentative"]],
+    "22": [],
+    "23": [["classical-prose","argumentative"]],
+    "24": [["classical-verse","lyrical"]],
+    "25": [["modern-prose","argumentative"]],
+    "26": [],
+    "27": [["classical-prose","argumentative"]],
+    "28": [],
+    "29": [["classical-prose","narrative"]],
+    "30": [["classical-prose","narrative"]],
+    "31": [["classical-prose","narrative"],["classical-prose","expository"]],
+    "32": [["modern-prose","argumentative"]],
+    "33": [["modern-chart","expository"]],
+    "34": [["modern-prose","narrative"]],
+    "35": [["modern-prose","narrative"]],
+    "36": [["modern-prose","narrative"],["modern-prose","lyrical"]],
+    "37": [["modern-prose","narrative"],["modern-prose","lyrical"]],
+    "38": [["modern-poetry","narrative"]],
+    "39": [["modern-poetry","narrative"]],
+    "40": [["modern-prose","expository"]],
+    "41": [["modern-prose","expository"]],
+    "42": [["modern-prose","expository"]],
+    "43": [["modern-prose","expository"]],
+    "44": [["modern-prose","expository"],["modern-chart","expository"]],
+    "45": [["classical-prose","narrative"]],
+    "46": [["classical-prose","narrative"]],
+    "47": [["classical-prose","narrative"]],
+    "48": [["classical-prose","narrative"]]
+  },
+  "105": {
+    "1": [["modern-prose","lyrical"]],
+    "2": [["modern-prose","argumentative"]],
+    "3": [["modern-poetry","lyrical"]],
+    "4": [["modern-prose","argumentative"]],
+    "5": [],
+    "6": [["modern-prose","narrative"]],
+    "7": [],
+    "8": [["modern-prose","argumentative"]],
+    "9": [["modern-prose","expository"]],
+    "10": [["classical-prose","argumentative"]],
+    "11": [],
+    "12": [["modern-prose","narrative"]],
+    "13": [["modern-prose","lyrical"]],
+    "14": [],
+    "15": [["modern-prose","argumentative"]],
+    "16": [],
+    "17": [["modern-prose","narrative"]],
+    "18": [],
+    "19": [["classical-verse","lyrical"]],
+    "20": [["modern-prose","narrative"]],
+    "21": [["modern-prose","narrative"]],
+    "22": [["classical-prose","argumentative"]],
+    "23": [["classical-verse","lyrical"]],
+    "24": [["classical-prose","argumentative"]],
+    "25": [],
+    "26": [["modern-prose","argumentative"]],
+    "27": [["classical-verse","lyrical"]],
+    "28": [["modern-chart","expository"]],
+    "29": [["modern-prose","argumentative"]],
+    "30": [["classical-prose","expository"]],
+    "31": [["classical-prose","argumentative"]],
+    "32": [["classical-prose","narrative"]],
+    "33": [["modern-prose","narrative"]],
+    "34": [["classical-prose","narrative"]],
+    "35": [["classical-verse","lyrical"]],
+    "36": [["modern-prose","narrative"]],
+    "37": [["modern-prose","narrative"]],
+    "38": [["modern-prose","expository"]],
+    "39": [["modern-prose","expository"]],
+    "40": [["modern-prose","argumentative"]],
+    "41": [["modern-prose","argumentative"]],
+    "42": [["modern-prose","narrative"],["modern-prose","lyrical"]],
+    "43": [["modern-prose","narrative"],["modern-prose","lyrical"]],
+    "44": [["modern-prose","narrative"],["modern-prose","lyrical"]],
+    "45": [["classical-prose","narrative"]],
+    "46": [["classical-prose","narrative"]],
+    "47": [["classical-prose","narrative"]],
+    "48": [["classical-prose","narrative"]]
+  },
+  "106": {
+    "1": [["modern-prose","argumentative"]],
+    "2": [["modern-prose","lyrical"]],
+    "3": [],
+    "4": [["modern-prose","narrative"]],
+    "5": [],
+    "6": [["modern-prose","argumentative"]],
+    "7": [["modern-prose","narrative"]],
+    "8": [],
+    "9": [],
+    "10": [["modern-prose","expository"]],
+    "11": [["modern-prose","narrative"]],
+    "12": [["modern-prose","expository"]],
+    "13": [["classical-prose","expository"]],
+    "14": [["modern-prose","argumentative"]],
+    "15": [["classical-verse","lyrical"]],
+    "16": [],
+    "17": [["classical-prose","narrative"]],
+    "18": [["classical-prose","argumentative"]],
+    "19": [["modern-prose","argumentative"]],
+    "20": [],
+    "21": [["modern-prose","argumentative"]],
+    "22": [["modern-prose","expository"]],
+    "23": [["classical-prose","narrative"]],
+    "24": [["modern-chart","expository"]],
+    "25": [],
+    "26": [["classical-prose","argumentative"]],
+    "27": [],
+    "28": [],
+    "29": [],
+    "30": [],
+    "31": [["modern-prose","argumentative"]],
+    "32": [["classical-prose","narrative"]],
+    "33": [["modern-prose","argumentative"]],
+    "34": [],
+    "35": [["modern-prose","argumentative"]],
+    "36": [["modern-prose","argumentative"]],
+    "37": [["modern-prose","narrative"],["modern-prose","expository"]],
+    "38": [["modern-prose","expository"]],
+    "39": [["modern-prose","expository"]],
+    "40": [["modern-prose","expository"]],
+    "41": [["modern-prose","lyrical"]],
+    "42": [["modern-prose","lyrical"]],
+    "43": [["modern-prose","expository"]],
+    "44": [["modern-prose","expository"]],
+    "45": [["classical-prose","narrative"]],
+    "46": [["classical-prose","narrative"]],
+    "47": [["classical-verse","lyrical"]],
+    "48": [["classical-verse","lyrical"]]
+  },
+  "107": {
+    "1": [["modern-prose","lyrical"]],
+    "2": [],
+    "3": [["modern-prose","lyrical"]],
+    "4": [["modern-chart","expository"]],
+    "5": [["modern-prose","argumentative"]],
+    "6": [],
+    "7": [["modern-prose","argumentative"]],
+    "8": [["modern-prose","argumentative"]],
+    "9": [["modern-prose","expository"]],
+    "10": [["classical-prose","expository"]],
+    "11": [["modern-prose","expository"]],
+    "12": [],
+    "13": [],
+    "14": [["modern-prose","expository"]],
+    "15": [],
+    "16": [],
+    "17": [["classical-verse","lyrical"]],
+    "18": [],
+    "19": [["modern-prose","argumentative"]],
+    "20": [["modern-poetry","lyrical"]],
+    "21": [["modern-prose","argumentative"]],
+    "22": [["classical-prose","argumentative"]],
+    "23": [["modern-prose","argumentative"]],
+    "24": [["classical-prose","narrative"]],
+    "25": [],
+    "26": [["modern-prose","expository"]],
+    "27": [],
+    "28": [["classical-prose","narrative"]],
+    "29": [["classical-prose","narrative"]],
+    "30": [["classical-prose","argumentative"]],
+    "31": [["classical-verse","narrative"]],
+    "32": [["classical-prose","narrative"]],
+    "33": [["classical-prose","narrative"]],
+    "34": [["modern-prose","narrative"]],
+    "35": [["modern-prose","narrative"]],
+    "36": [["modern-chart","expository"]],
+    "37": [["modern-chart","expository"]],
+    "38": [["modern-prose","expository"]],
+    "39": [["modern-prose","expository"]],
+    "40": [["modern-prose","expository"]],
+    "41": [["modern-prose","expository"]],
+    "42": [["modern-prose","argumentative"]],
+    "43": [["modern-prose","argumentative"]],
+    "44": [["classical-prose","narrative"]],
+    "45": [["classical-prose","narrative"]],
+    "46": [["classical-prose","narrative"]],
+    "47": [["classical-prose","argumentative"]],
+    "48": [["classical-prose","argumentative"]]
+  },
+  "108": {
+    "1": [["modern-prose","expository"]],
+    "2": [["modern-prose","argumentative"]],
+    "3": [],
+    "4": [["modern-prose","argumentative"]],
+    "5": [],
+    "6": [["modern-prose","expository"]],
+    "7": [],
+    "8": [["classical-prose","lyrical"]],
+    "9": [],
+    "10": [],
+    "11": [["modern-prose","argumentative"]],
+    "12": [["modern-prose","expository"]],
+    "13": [],
+    "14": [["modern-prose","argumentative"]],
+    "15": [["modern-prose","argumentative"]],
+    "16": [],
+    "17": [],
+    "18": [["modern-prose","expository"]],
+    "19": [["classical-prose","expository"]],
+    "20": [["modern-prose","expository"],["modern-chart","expository"]],
+    "21": [],
+    "22": [["classical-prose","argumentative"]],
+    "23": [["classical-prose","narrative"]],
+    "24": [],
+    "25": [],
+    "26": [["modern-prose","expository"]],
+    "27": [["classical-prose","narrative"]],
+    "28": [["classical-prose","argumentative"]],
+    "29": [["classical-prose","argumentative"]],
+    "30": [["modern-prose","expository"]],
+    "31": [["modern-prose","argumentative"]],
+    "32": [["classical-prose","argumentative"]],
+    "33": [["classical-prose","argumentative"]],
+    "34": [["classical-prose","expository"],["modern-prose","expository"]],
+    "35": [["modern-prose","argumentative"],["classical-prose","narrative"]],
+    "36": [["modern-prose","argumentative"]],
+    "37": [["modern-prose","expository"]],
+    "38": [["modern-prose","expository"]],
+    "39": [["modern-prose","expository"]],
+    "40": [["modern-prose","expository"]],
+    "41": [["modern-prose","expository"]],
+    "42": [["modern-prose","expository"],["modern-chart","expository"]],
+    "43": [["modern-poetry","lyrical"]],
+    "44": [["modern-poetry","lyrical"]],
+    "45": [["classical-verse","lyrical"]],
+    "46": [["classical-verse","lyrical"]],
+    "47": [["classical-prose","narrative"]],
+    "48": [["classical-prose","narrative"]]
+  },
+  "109": {
+    "1": [["modern-chart","expository"]],
+    "2": [["modern-prose","argumentative"]],
+    "3": [["modern-prose","argumentative"]],
+    "4": [["modern-prose","expository"]],
+    "5": [["modern-prose","argumentative"]],
+    "6": [],
+    "7": [["modern-prose","expository"]],
+    "8": [["modern-prose","argumentative"]],
+    "9": [["modern-prose","lyrical"]],
+    "10": [],
+    "11": [["classical-verse","lyrical"]],
+    "12": [["modern-prose","lyrical"]],
+    "13": [["modern-prose","argumentative"]],
+    "14": [["modern-prose","expository"]],
+    "15": [["modern-prose","expository"]],
+    "16": [["classical-prose","narrative"]],
+    "17": [],
+    "18": [["classical-prose","argumentative"]],
+    "19": [["modern-prose","expository"]],
+    "20": [],
+    "21": [],
+    "22": [["classical-prose","argumentative"]],
+    "23": [["classical-prose","argumentative"]],
+    "24": [["modern-prose","expository"]],
+    "25": [["classical-prose","expository"]],
+    "26": [],
+    "27": [["classical-verse","lyrical"]],
+    "28": [["modern-prose","argumentative"]],
+    "29": [],
+    "30": [["classical-prose","expository"]],
+    "31": [],
+    "32": [["classical-prose","expository"]],
+    "33": [["classical-prose","narrative"]],
+    "34": [["classical-prose","argumentative"]],
+    "35": [["modern-prose","expository"]],
+    "36": [["modern-prose","expository"],["modern-chart","expository"]],
+    "37": [["modern-prose","narrative"]],
+    "38": [["modern-prose","narrative"],["modern-prose","lyrical"]],
+    "39": [["modern-prose","argumentative"]],
+    "40": [["modern-prose","argumentative"]],
+    "41": [["modern-prose","argumentative"]],
+    "42": [["modern-prose","argumentative"]],
+    "43": [["modern-prose","argumentative"]],
+    "44": [["modern-prose","argumentative"]],
+    "45": [["classical-prose","expository"]],
+    "46": [["classical-prose","expository"]],
+    "47": [["classical-prose","argumentative"]],
+    "48": [["classical-prose","argumentative"]]
+  },
+  "110": {
+    "1": [],
+    "2": [["modern-prose","argumentative"]],
+    "3": [["modern-prose","expository"]],
+    "4": [],
+    "5": [["modern-prose","narrative"]],
+    "6": [["modern-poetry","narrative"]],
+    "7": [["modern-prose","expository"]],
+    "8": [["classical-prose","narrative"]],
+    "9": [["classical-verse","lyrical"]],
+    "10": [["modern-prose","argumentative"]],
+    "11": [],
+    "12": [["modern-prose","narrative"]],
+    "13": [],
+    "14": [["modern-prose","expository"]],
+    "15": [],
+    "16": [["modern-chart","expository"]],
+    "17": [["classical-prose","expository"]],
+    "18": [["modern-prose","expository"]],
+    "19": [["modern-prose","expository"]],
+    "20": [["modern-prose","argumentative"]],
+    "21": [],
+    "22": [["modern-prose","argumentative"]],
+    "23": [],
+    "24": [["modern-prose","argumentative"]],
+    "25": [["classical-verse","lyrical"]],
+    "26": [["modern-prose","narrative"]],
+    "27": [["classical-prose","argumentative"]],
+    "28": [["classical-prose","narrative"]],
+    "29": [["classical-prose","argumentative"]],
+    "30": [["classical-prose","narrative"]],
+    "31": [["classical-prose","argumentative"]],
+    "32": [["classical-prose","expository"]],
+    "33": [["modern-prose","expository"]],
+    "34": [["modern-prose","expository"]],
+    "35": [["modern-prose","lyrical"]],
+    "36": [["modern-prose","lyrical"]],
+    "37": [["modern-prose","expository"]],
+    "38": [["modern-prose","expository"]],
+    "39": [["modern-prose","narrative"]],
+    "40": [["modern-prose","narrative"]],
+    "41": [["modern-prose","narrative"]],
+    "42": [["modern-prose","narrative"]],
+    "43": [["modern-prose","narrative"]],
+    "44": [["classical-prose","argumentative"]],
+    "45": [["classical-prose","argumentative"]],
+    "46": [["classical-prose","narrative"]],
+    "47": [["classical-prose","narrative"]],
+    "48": [["classical-prose","narrative"],["modern-chart","expository"]]
+  },
+  "111": {
+    "1": [["modern-chart","expository"]],
+    "2": [],
+    "3": [["modern-prose","expository"]],
+    "4": [],
+    "5": [["modern-prose","expository"]],
+    "6": [],
+    "7": [["modern-prose","argumentative"]],
+    "8": [["classical-prose","narrative"]],
+    "9": [["modern-prose","argumentative"]],
+    "10": [["classical-prose","argumentative"]],
+    "11": [["modern-prose","expository"]],
+    "12": [],
+    "13": [["modern-prose","argumentative"]],
+    "14": [["classical-prose","argumentative"]],
+    "15": [],
+    "16": [["classical-verse","lyrical"]],
+    "17": [],
+    "18": [["classical-prose","argumentative"]],
+    "19": [],
+    "20": [["classical-verse","lyrical"]],
+    "21": [],
+    "22": [["classical-prose","argumentative"]],
+    "23": [["classical-prose","narrative"]],
+    "24": [["classical-prose","argumentative"]],
+    "25": [["modern-prose","expository"],["modern-chart","expository"]],
+    "26": [["modern-chart","expository"]],
+    "27": [["modern-chart","expository"]],
+    "28": [["modern-prose","lyrical"]],
+    "29": [["modern-prose","lyrical"]],
+    "30": [["modern-prose","narrative"]],
+    "31": [["modern-prose","narrative"]],
+    "32": [["modern-prose","expository"]],
+    "33": [["modern-prose","expository"]],
+    "34": [["modern-prose","argumentative"]],
+    "35": [["modern-prose","argumentative"],["modern-chart","expository"]],
+    "36": [["modern-prose","narrative"],["modern-chart","expository"]],
+    "37": [["modern-prose","narrative"]],
+    "38": [["modern-prose","narrative"]],
+    "39": [["classical-prose","expository"]],
+    "40": [["classical-prose","expository"]],
+    "41": [["classical-prose","narrative"]],
+    "42": [["classical-prose","narrative"]]
+  },
+  "112": {
+    "1": [["modern-prose","expository"]],
+    "2": [],
+    "3": [["modern-prose","lyrical"]],
+    "4": [],
+    "5": [],
+    "6": [["modern-prose","expository"]],
+    "7": [["modern-prose","expository"]],
+    "8": [["modern-prose","expository"]],
+    "9": [],
+    "10": [["classical-prose","narrative"]],
+    "11": [],
+    "12": [["classical-prose","narrative"]],
+    "13": [["classical-prose","argumentative"]],
+    "14": [],
+    "15": [["classical-verse","lyrical"],["classical-verse","narrative"]],
+    "16": [["classical-prose","argumentative"]],
+    "17": [["modern-chart","expository"]],
+    "18": [["modern-prose","expository"]],
+    "19": [["modern-prose","expository"]],
+    "20": [["classical-verse","lyrical"]],
+    "21": [["modern-prose","expository"],["modern-chart","expository"]],
+    "22": [["classical-prose","narrative"]],
+    "23": [["classical-prose","narrative"]],
+    "24": [["classical-prose","narrative"]],
+    "25": [["modern-poetry","lyrical"]],
+    "26": [["modern-poetry","lyrical"]],
+    "27": [["modern-prose","expository"],["modern-chart","expository"]],
+    "28": [["modern-prose","expository"]],
+    "29": [["modern-prose","expository"],["modern-chart","expository"]],
+    "30": [["modern-prose","lyrical"]],
+    "31": [["modern-prose","lyrical"]],
+    "32": [["modern-prose","narrative"],["modern-prose","expository"]],
+    "33": [["modern-prose","narrative"],["modern-prose","expository"]],
+    "34": [["modern-prose","argumentative"]],
+    "35": [["modern-prose","argumentative"]],
+    "36": [["modern-prose","expository"]],
+    "37": [["modern-prose","expository"]],
+    "38": [["modern-prose","expository"],["modern-chart","expository"]],
+    "39": [["classical-prose","narrative"]],
+    "40": [["classical-prose","narrative"]],
+    "41": [["classical-prose","argumentative"]],
+    "42": [["classical-prose","argumentative"]]
+  },
+  "113": {
+    "1": [["modern-prose","expository"]],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [["modern-prose","expository"]],
+    "6": [],
+    "7": [["modern-prose","argumentative"]],
+    "8": [],
+    "9": [["modern-prose","expository"]],
+    "10": [],
+    "11": [],
+    "12": [["classical-verse","lyrical"]],
+    "13": [["modern-prose","argumentative"]],
+    "14": [["classical-verse","lyrical"]],
+    "15": [["modern-prose","expository"]],
+    "16": [],
+    "17": [["classical-prose","argumentative"]],
+    "18": [["classical-prose","narrative"]],
+    "19": [["classical-prose","argumentative"]],
+    "20": [],
+    "21": [["classical-prose","argumentative"]],
+    "22": [["classical-prose","narrative"]],
+    "23": [["modern-prose","expository"]],
+    "24": [["classical-prose","argumentative"]],
+    "25": [["modern-prose","lyrical"]],
+    "26": [["modern-prose","lyrical"]],
+    "27": [["modern-prose","expository"]],
+    "28": [["modern-prose","expository"]],
+    "29": [["modern-prose","expository"]],
+    "30": [["modern-prose","expository"]],
+    "31": [["modern-prose","expository"]],
+    "32": [["modern-prose","expository"],["modern-chart","expository"]],
+    "33": [["modern-prose","expository"]],
+    "34": [["modern-prose","expository"]],
+    "35": [["modern-prose","expository"]],
+    "36": [["modern-prose","narrative"]],
+    "37": [["modern-prose","narrative"]],
+    "38": [["classical-prose","argumentative"]],
+    "39": [["classical-prose","argumentative"]],
+    "40": [["classical-prose","narrative"]],
+    "41": [["classical-prose","narrative"]],
+    "42": [["classical-prose","narrative"]]
+  },
+  "114": {
+    "1": [["modern-prose","expository"]],
+    "2": [["modern-prose","expository"]],
+    "3": [["modern-chart","expository"]],
+    "4": [["modern-poetry","lyrical"]],
+    "5": [],
+    "6": [["modern-chart","expository"],["modern-prose","expository"]],
+    "7": [["modern-chart","expository"]],
+    "8": [["classical-verse","narrative"]],
+    "9": [["modern-prose","expository"]],
+    "10": [["classical-prose","expository"]],
+    "11": [["modern-prose","argumentative"]],
+    "12": [["modern-prose","argumentative"]],
+    "13": [],
+    "14": [],
+    "15": [["modern-prose","expository"]],
+    "16": [],
+    "17": [["classical-verse","lyrical"]],
+    "18": [["classical-verse","narrative"]],
+    "19": [],
+    "20": [["classical-prose","narrative"]],
+    "21": [["modern-chart","expository"]],
+    "22": [["classical-prose","narrative"]],
+    "23": [["classical-prose","argumentative"]],
+    "24": [["classical-prose","argumentative"]],
+    "25": [["modern-prose","narrative"]],
+    "26": [["modern-prose","narrative"]],
+    "27": [["modern-prose","expository"],["modern-chart","expository"]],
+    "28": [["modern-prose","expository"]],
+    "29": [["modern-prose","expository"]],
+    "30": [["modern-prose","narrative"]],
+    "31": [["modern-prose","expository"],["modern-prose","narrative"]],
+    "32": [["modern-prose","argumentative"]],
+    "33": [["modern-prose","argumentative"]],
+    "34": [["modern-prose","expository"]],
+    "35": [["modern-prose","expository"]],
+    "36": [["modern-prose","argumentative"]],
+    "37": [["modern-prose","argumentative"]],
+    "38": [["classical-prose","narrative"]],
+    "39": [["classical-prose","narrative"]],
+    "40": [["classical-prose","narrative"],["classical-prose","lyrical"]],
+    "41": [["classical-prose","narrative"],["classical-prose","lyrical"]],
+    "42": [["classical-prose","narrative"],["classical-prose","lyrical"]]
+  },
+  "115": {
+    "1": [],
+    "2": [["modern-prose","expository"]],
+    "3": [["modern-prose","argumentative"]],
+    "4": [["classical-prose","expository"]],
+    "5": [["modern-prose","argumentative"]],
+    "6": [],
+    "7": [],
+    "8": [["modern-prose","expository"]],
+    "9": [["classical-verse","lyrical"]],
+    "10": [],
+    "11": [["modern-prose","expository"]],
+    "12": [["classical-prose","expository"]],
+    "13": [["classical-prose","narrative"]],
+    "14": [["modern-prose","expository"]],
+    "15": [["modern-prose","expository"]],
+    "16": [],
+    "17": [["modern-prose","expository"]],
+    "18": [["classical-prose","argumentative"]],
+    "19": [],
+    "20": [["classical-prose","narrative"]],
+    "21": [["classical-prose","narrative"]],
+    "22": [["classical-prose","narrative"]],
+    "23": [["classical-verse","lyrical"]],
+    "24": [["modern-poetry","lyrical"]],
+    "25": [["modern-poetry","lyrical"]],
+    "26": [["modern-prose","expository"]],
+    "27": [["modern-prose","expository"]],
+    "28": [["modern-prose","expository"]],
+    "29": [["modern-prose","expository"]],
+    "30": [["modern-prose","lyrical"]],
+    "31": [["modern-prose","lyrical"]],
+    "32": [["modern-prose","lyrical"]],
+    "33": [["modern-prose","expository"]],
+    "34": [["modern-prose","expository"]],
+    "35": [["modern-prose","expository"]],
+    "36": [["modern-prose","expository"],["modern-chart","expository"]],
+    "37": [["modern-prose","expository"]],
+    "38": [["modern-prose","expository"]],
+    "39": [["classical-prose","narrative"]],
+    "40": [["classical-prose","narrative"]],
+    "41": [["classical-prose","narrative"]],
+    "42": [["classical-prose","narrative"]]
+  }
 }</script>
 <script id="standalone-reading-topics" type="application/json">{
   "104": {"5":1,"12":9,"16":5,"43":5,"44":5},
@@ -2313,7 +2955,7 @@ const {sources: publisherSources, entries: publisherExplanations} = JSON.parse(d
 const publishers = ['翰林', '康軒', '南一'];
 const classicalVocabulary = JSON.parse(document.getElementById('classical-vocabulary').textContent);
 const examPersonIndex = JSON.parse(document.getElementById('exam-person-index').textContent);
-const examMaterialTypes = JSON.parse(document.getElementById('exam-material-types').textContent);
+const examTextClassifications = JSON.parse(document.getElementById('exam-text-classifications').textContent);
 const standaloneReadingTopics = JSON.parse(document.getElementById('standalone-reading-topics').textContent);
 const knowledgeCategories = new Map(JSON.parse(document.getElementById('exam-knowledge-categories').textContent)
   .map(([id, label, definition, boundary, byYear]) => [id, {label, definition, boundary, byYear}]));
@@ -2370,6 +3012,10 @@ const skillMenu = byId('reading-skill-categories');
 const knowledgeMenu = byId('knowledge-categories');
 const difficultySelect = byId('difficulty');
 const materialTypeSelect = byId('material-type');
+const textExpressionSelect = byId('text-expression');
+const textExpressionNote = byId('text-expression-note');
+const textFormLabels = new Map(Array.from(materialTypeSelect.options, option => [option.value, option.label]).slice(1));
+const textExpressionLabels = new Map(Array.from(textExpressionSelect.options, option => [option.value, option.label]).slice(1));
 const activeFilters = byId('active-filters');
 const vocabDialog = byId('vocab-dialog');
 const vocabSearch = byId('vocab-search');
@@ -2513,7 +3159,9 @@ function readRoute() {
   const requestedSkill = p.get('skill');
   const skill = readingSkills.has(requestedSkill) ? requestedSkill : '';
   const difficulty = p.get('difficulty') || '';
-  const format = p.get('format') || '';
+  const requestedFormat = p.get('format');
+  const format = requestedFormat === 'chart' ? 'modern-chart' : requestedFormat;
+  const expression = p.get('expression');
   const query = (p.get('q') || '').slice(0, 120);
   const mode = knowledge || skill || requestedStatus === '1' || p.get('view') === 'questions' ? 'questions' : 'articles';
   const exact = mode === 'questions' ? findQuestion(query, year) : undefined;
@@ -2537,7 +3185,8 @@ function readRoute() {
     knowledge,
     skill: mode === 'questions' && status === '0' ? skill : '',
     difficulty: Object.hasOwn(passRateBands, difficulty) ? difficulty : '',
-    format: Object.hasOwn(examMaterialTypes, format) ? format : '',
+    format: textFormLabels.has(format) ? format : '',
+    expression: textExpressionLabels.has(expression) ? expression : '',
     query,
     indexSource,
     indexTerm: indexSource === 'vocab' && classicalVocabulary.some(([term]) => term === word) ? word : '',
@@ -2561,6 +3210,7 @@ function writeRoute() {
   if (state.skill) params.set('skill', state.skill);
   if (state.difficulty) params.set('difficulty', state.difficulty);
   if (state.format) params.set('format', state.format);
+  if (state.expression) params.set('expression', state.expression);
   if (state.query.trim()) params.set('q', state.query.trim());
   if (state.indexSource) params.set('from', state.indexSource);
   if (state.indexTerm) params.set('term', state.indexTerm);
@@ -2921,6 +3571,13 @@ function entryHeader(year, ref, numbers, topics, status, categoryLabel, skill) {
   const categoryTag = skill
     ? `<button class="tag" type="button" data-skill-link="${escape(skill)}">${escape(categoryLabel)}</button>`
     : (categoryLabel ? `<span class="tag">${escape(categoryLabel)}</span>` : '');
+  const classifications = numbers.flatMap(number => examTextClassifications[year][number]);
+  const forms = new Set(classifications.map(([form]) => form));
+  const expressions = new Set(classifications.map(([, expression]) => expression));
+  const formTags = [...textFormLabels].filter(([key]) => forms.has(key))
+    .map(([key, label]) => `<span class="tag" data-text-form="${key}" title="文本體裁">${escape(label)}</span>`).join('');
+  const expressionTags = [...textExpressionLabels].filter(([key]) => expressions.has(key))
+    .map(([key, label]) => `<span class="tag" data-text-expression="${key}" title="文本表述">${escape(label)}</span>`).join('');
   const rates = numbers.map(number => {
     const label = numbers.length > 1 ? `第 ${number} 題 ` : '';
     const rate = examPassRates[year][number - 1];
@@ -2931,7 +3588,7 @@ function entryHeader(year, ref, numbers, topics, status, categoryLabel, skill) {
       <span class="year">${year} 年</span><span class="ref">第 ${escape(ref)} 題</span>
       <span class="question-rates"><span>通過率</span>${rates}</span>
     </h3>
-    <div class="tags">${typeTag}${topics.map(tag).join('')}${categoryTag}</div>
+    <div class="tags">${typeTag}${topics.map(tag).join('')}${categoryTag}${formTags}${expressionTags}</div>
   </header>`;
 }
 
@@ -3080,10 +3737,12 @@ async function downloadWorksheet(teacher) {
   }
 }
 
-function matchesPassRateAndFormat(year, number, band, format) {
+function matchesPassRateAndText(year, number, band, format, expression) {
   const passRate = examPassRates[year][number - 1];
-  return (!band || (passRate >= band[0] && passRate <= band[1])) &&
-    (!format || examMaterialTypes[format][year]?.includes(number));
+  if (band && (passRate < band[0] || passRate > band[1])) return false;
+  if (!format && !expression) return true;
+  return examTextClassifications[year][number].some(([textForm, textExpression]) =>
+    (!format || textForm === format) && (!expression || textExpression === expression));
 }
 
 function renderActiveFilters(knowledge, skill, popular) {
@@ -3093,7 +3752,8 @@ function renderActiveFilters(knowledge, skill, popular) {
     ['skill', '命題方向', skill?.label],
     ['knowledge', '語文知識', knowledge?.label],
     ['difficulty', '通過率', state.difficulty && difficultySelect.selectedOptions[0]?.textContent],
-    ['format', '文本體裁', state.format && materialTypeSelect.selectedOptions[0]?.textContent],
+    ['format', '文本體裁', textFormLabels.get(state.format)],
+    ['expression', '文本表述', textExpressionLabels.get(state.expression)],
     ['query', popular ? '選文熱門主題' : '內文搜尋', popular?.label || state.query.trim()]
   ].filter(([, , value]) => value);
   activeFilters.innerHTML = filters.map(([key, label, value]) =>
@@ -3286,13 +3946,16 @@ function render() {
   const query = normalize(state.query).trim();
   const terms = query ? query.split(/\s+/).map(normalizeSearchText) : [];
   const band = passRateBands[state.difficulty];
-  const hasRateOrFormat = Boolean(band || state.format);
+  const hasRateOrText = Boolean(band || state.format || state.expression);
   yearSelect.value = state.year;
   presentationSelect.value = state.presentation;
   difficultySelect.value = state.difficulty;
   materialTypeSelect.value = state.format;
+  textExpressionSelect.value = state.expression;
+  textExpressionNote.textContent = byId(`expression-definition-${state.expression}`)?.textContent ?? '';
+  textExpressionNote.hidden = !state.expression;
   for (const source of Object.keys(questionIndexes)) byId(`back-to-${source}`).hidden = state.indexSource !== source;
-  byId('result-filter-hint').hidden = isQuestion || !hasRateOrFormat;
+  byId('result-filter-hint').hidden = isQuestion || !hasRateOrText;
   renderActiveFilters(knowledge, skill, popular);
   readingComprehension.setAttribute('aria-pressed', String(state.status === '0'));
   languageKnowledge.setAttribute('aria-pressed', String(languageKnowledgeActive));
@@ -3330,9 +3993,9 @@ function render() {
       if (isQuestion && item.topic !== state.topic) return false;
       if (!isQuestion && !item.parts.some(article => article.topic === state.topic)) return false;
     }
-    if (hasRateOrFormat) {
+    if (hasRateOrText) {
       const numbers = isQuestion ? [item.number] : questionNumbers(item.ref);
-      if (!numbers.some(number => matchesPassRateAndFormat(item.year, number, band, state.format))) return false;
+      if (!numbers.some(number => matchesPassRateAndText(item.year, number, band, state.format, state.expression))) return false;
     }
     return matchQuery(item, query, terms, isQuestion, popular);
   });
@@ -3413,6 +4076,7 @@ yearSelect.addEventListener('change', () => setFilters({year: yearSelect.value})
 presentationSelect.addEventListener('change', () => setFilters({presentation: presentationSelect.value, page: state.page}));
 difficultySelect.addEventListener('change', () => setFilters({difficulty: difficultySelect.value}));
 materialTypeSelect.addEventListener('change', () => setFilters({format: materialTypeSelect.value}));
+textExpressionSelect.addEventListener('change', () => setFilters({expression: textExpressionSelect.value}));
 byId('search-form').addEventListener('submit', event => {
   event.preventDefault();
   const query = search.value.trim().slice(0, 120);
@@ -3420,7 +4084,10 @@ byId('search-form').addEventListener('submit', event => {
   if (question) openQuestion(question, query);
   else setFilters({query});
 });
-byId('clear').addEventListener('click', () => setFilters({year: '', topic: 0, knowledge: '', skill: '', difficulty: '', format: '', query: ''}, {focusHeading: true}));
+byId('clear').addEventListener('click', () => setFilters(
+  {year: '', topic: 0, knowledge: '', skill: '', difficulty: '', format: '', expression: '', query: ''},
+  {focusHeading: true}
+));
 activeFilters.addEventListener('click', event => {
   const chip = event.target.closest('[data-clear-filter]');
   if (chip) {
@@ -3433,7 +4100,7 @@ vocabSearch.addEventListener('input', renderVocabulary);
 function openQuestion(question, query, {indexSource = '', indexTerm = '', indexOption = ''} = {}) {
   setFilters({
     mode: 'questions', presentation: 'direct', year: String(question.year), status: question.status === 1 ? '1' : '0',
-    topic: 0, knowledge: '', skill: '', difficulty: '', format: '', query, indexSource, indexTerm, indexOption
+    topic: 0, knowledge: '', skill: '', difficulty: '', format: '', expression: '', query, indexSource, indexTerm, indexOption
   }, {focusHeading: true});
 }
 
@@ -3549,7 +4216,7 @@ for (const button of document.querySelectorAll('[data-worksheet-export]')) {
 results.addEventListener('click', event => {
   const skill = event.target.closest('[data-skill-link]')?.dataset.skillLink;
   if (skill) {
-    setFilters({mode: 'questions', status: '0', skill, topic: 0, year: '', difficulty: '', format: '', query: ''},
+    setFilters({mode: 'questions', status: '0', skill, topic: 0, year: '', difficulty: '', format: '', expression: '', query: ''},
       {focusHeading: true});
     return;
   }
