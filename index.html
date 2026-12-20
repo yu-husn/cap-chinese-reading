@@ -3667,7 +3667,8 @@ function tag(id) {
 function examImage(year, name) {
   const [width, height] = examSizes[year][name];
   const alt = (examImageTranscripts[year]?.[name] ?? examImageLabels[year][name]).replace(/\s*\n+\s*/g, ' ');
-  return `<img class="exam-art" src="./exam/${year}/${name}.webp" width="${width}" height="${height}"
+  const revision = /^109\/7-[a-d]$/.test(`${year}/${name}`) ? '?v=seating-aligned-1' : '';
+  return `<img class="exam-art" src="./exam/${year}/${name}.webp${revision}" width="${width}" height="${height}"
     style="--art-width:${Math.ceil(width / 1.55)}px" alt="${escape(alt)}" loading="lazy" decoding="async">`;
 }
 
