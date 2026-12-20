@@ -192,24 +192,27 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .expression-guide-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
 .expression-guide-tabs button { min-height: 40px; padding: 6px 3px; border: 1px solid var(--line); border-radius: 5px; background: var(--white); color: var(--green); font-weight: 700; }
 .expression-guide-tabs button[aria-selected="true"] { border-color: var(--green); background: var(--green); color: #fff; }
-.expression-guide-body { flex: 1; }
-.expression-guide-summary { margin: 0 0 14px; font-weight: 700; }
-.expression-guide-columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+.expression-guide-body { flex: 1; padding-inline-end: 1em; overflow-wrap: anywhere; }
+.expression-guide-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .expression-guide-panel h3 { margin: 0 0 6px; color: var(--green); font-size: 1rem; }
-.expression-guide-steps { margin: 0; padding-inline-start: 1.5em; }
+.expression-guide-section { margin-bottom: 18px; }
+.expression-guide-section :is(ul, ol) { margin: 0; padding-inline-start: 1.5em; }
+.expression-guide-section ul li + li { margin-top: 4px; }
+.expression-guide-steps { line-height: 1.7; }
 .expression-guide-steps li + li { margin-top: 8px; }
+.expression-guide-details { margin-top: 4px; }
+.expression-guide-details summary { width: fit-content; color: var(--green); font-weight: 700; cursor: pointer; }
+.expression-guide-details dl { margin: 6px 0 0; }
+.expression-guide-details dl > div { display: grid; grid-template-columns: minmax(6em, 1fr) 5fr; gap: 2px 10px; padding: 5px 0; border-top: 1px solid var(--line); }
+.expression-guide-details dt { font-weight: 700; }
+.expression-guide-details dd { margin: 0; }
 .expression-guide-example { padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); }
-.expression-guide-example p { margin: 0; }
+.expression-guide-example p { margin: 0 0 4px; }
 .expression-guide-example .answer { margin-top: 6px; color: var(--green); font-weight: 700; }
-.expression-guide-methods { margin-top: 18px; }
-.expression-guide-methods dl { margin: 0 0 14px; }
-.expression-guide-methods dl > div { display: grid; grid-template-columns: minmax(10rem, 1fr) 3fr; gap: 8px 14px; padding: 9px 0; border-top: 1px solid var(--line); }
-.expression-guide-methods dt { color: var(--green); font-weight: 700; }
-.expression-guide-methods dd { margin: 0; }
 .expression-guide-panel a { display: inline-block; margin-inline-start: .35em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   .expression-guide-columns { grid-template-columns: minmax(0, 1fr); }
-  .expression-guide-methods dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .expression-guide-details dl > div { grid-template-columns: minmax(0, 1fr); }
 }
 .distractor-guide-table .distractor-guide-group th { background: var(--tint); color: var(--green); }
 .distractor-guide-table th[scope="row"] { font-weight: 400; }
@@ -669,7 +672,7 @@ footer p + p { margin-top: 5px; }
     <h2 id="expressions-title">4種表述解題技巧</h2>
     <form method="dialog"><button class="action-button" type="submit" autofocus>關閉</button></form>
   </header>
-  <p class="expression-guide-intro">按考題，思解題 → 依文體，拆結構 → 看選項，找對應</p>
+  <p class="expression-guide-intro">依簡鈺珣《15 志學－四大文體 完整解題大補帖》最後版整理</p>
   <div class="expression-guide-tabs" id="expression-guide-tabs" role="tablist" aria-label="文本表述"></div>
   <div class="techniques-body expression-guide-body" id="expression-guide-body" tabindex="0" role="region" aria-label="4種表述的解題步驟與例題"></div>
 </dialog>
@@ -3901,61 +3904,134 @@ function questionLink(year, number, label, {source, term, option} = {}) {
 
 const expressionGuide = {
   narrative: {
-    summary: '從人、時、地、物、事切入，整理人物言行、事件經過和作者著力描寫的景物。',
-    steps: [
-      ['找出角色', '讀題圈出要查的人、事、景或物。讀文確認誰在說話、誰在行動，寫景或寫物時圈出色彩、形狀、聲音和動作。'],
-      ['理解情節', '抓背景、開始、發展、結局。前後因果順承時，用「因為……所以……」串起情節。'],
-      ['找中間轉折', '前後有變化時，用「雖然……但是……所以……」找關鍵事件。圈選項關鍵詞，回原文核對人物、先後和細節。']
+    articleTitle: '找人、時、地、物、事',
+    article: [
+      '類型有「寫人寫事—因果順承型」「寫人寫事—前後轉折型」與「寫物寫景文」。',
+      '找出人物、時間、地點和物或景。寫事時，整理「（背景）→開始→發展→（高潮）→結局」，再想事件的啟示寓意。'
     ],
-    example: ['107-24', '圈「或為中期說秦王」和「秦王因不罪」。有人指出，若換作桀、紂，中期早就被殺。秦王聽了才不怪罪中期，可推知他不願被比作暴君。'],
-    methods: [
-      ['1-1 寫人', '115-40', '從「遂哭，將從余，余止之」分清僮遂的心意與主人的決定。'],
-      ['1-2 寫事', '109-45', '抓住「稚子數請所出」，串起小室取名、孩子追問和作者引用《漢書》的經過。'],
-      ['1-3 寫景', '114-8', '用「菊花」「金風」「桂枝」呼應篇題「秋」，看景物如何點明季節。'],
-      ['1-4 寫物', '114-41', '從「天質圓瑩，非刻非繪」看石月屏的形貌，回扣作者喜愛它的原因。']
+    focus: [
+      '辨識情節。因果順承型留意先後順序及因果關係，前後轉折型找變化關鍵。',
+      '從人物言行推論人格特質，從情節推論主旨寓意，或分析事件描寫的寫作技巧。',
+      '寫物讀細節，寫景看寫作技巧，也要留意畫線語句的排序。'
+    ],
+    steps: [
+      ['找出角色', '從句首主語、動作或說話的主體、專名號、官職或工作詞，以及「或」「者」「其人」等代稱找出人物。接著辨別主角與角色關係，例如君臣、仇敵、競爭或利益關係。專名號也可能標示地名或朝代。'],
+      ['按時間先後整理事件', '從開始一路讀到結局，找出事件如何發展。背景和高潮可依原文有無列入。'],
+      ['釐清每句是誰做了什麼事', '逐句確認動作或言語屬於誰，再把各句事件串起來。'],
+      ['前後一致，套用「因為……所以……」', '分清誰是因、誰是果，再核對哪件事先發生。'],
+      ['前後不一致，套用「雖然……但是……所以……」', '比較開頭和結尾，回到文章中間偏後找使結局改變的事件。'],
+      ['留意因果順序詞', '白話可圈「起初、接著、然後、最後」，文言可圈「初、遂、乃、後、既、即、因、故、是以、是故」。辨別前後句在交代時間先後，還是原因與結果。'],
+      ['看考題、選項圈名詞', '找文章對應句或段，用原文判斷選項對錯。']
+    ],
+    examples: [
+      ['107-24', '前後轉折型', '秦王起初「大怒」，結尾卻「因不罪」。轉折在「或為中期說秦王」，是有人出面替中期說話。那人拿桀、紂作對照，可推知秦王有意避免被比作暴君。']
     ]
   },
   expository: {
-    summary: '先找說明主題，再依文章結構查定義、特徵、用途、成因或影響。',
-    steps: [
-      ['用標題或首句找主題', '先圈專有名詞，再圈題幹問的層面，例如特徵、用途或成因。'],
-      ['依文體，拆結構', '總分結構分層找資料，順敘按先後或因果讀，比較結構把不同對象放在同一個項目下對照。'],
-      ['看選項，找對應', '圈選項關鍵詞，回原句核對。遇到圖表，先看標題，再找橫縱軸、欄列與單位，最後查數值或趨勢。']
+    articleTitle: '找主題及分析結構',
+    article: [
+      '圈出主題的專有名詞，辨別文句在介紹定義、特性、功能、分類、組成、成因或影響。',
+      '總分結構先總說再列細節，可以分塊讀。順敘結構依時間或因果串起上下文。比較結構則在同一大主題下，對照兩個以上子主題的異同。'
     ],
-    example: ['114-27', '先圈題幹「遷徙路線」，回原文找「春季」與「北遷」。文中分列兩條北上路線，其中一條經蘭嶼、琉球。對照圖（二），可以找出漏畫的是蘭嶼這條。'],
-    methods: [
-      ['2-1 具體事物', '109-32', '逐項核對採茶時間、茶芽等級與處理方式，「烏蒂不去害茶色」說明烏蒂影響茶色。'],
-      ['2-2 抽象事理', '114-10', '把「北方乾燥」與「南方卑溼」對照，看乾溼條件如何影響穴蜜分布。']
+    focus: [
+      '單一主題辨識細節，雙重主題比較異同，也可能要雙文對讀做推論。',
+      '上圖表下文字，用文字敘述核對圖表資訊。上文字下圖表，將文字資訊轉為圖像。'
+    ],
+    steps: [
+      ['從標題或首句掌握主題', '先圈出要介紹的專有名詞。'],
+      ['從文章邏輯詞拆解脈絡', '圈出提示詞，再分辨前後文句的關係。', '11類邏輯詞', [
+        ['目的詞', '「為了 A」指出目的。'],
+        ['因果詞', '「由於 A，所以 B」指出 A 是原因、B 是結果。也可圈「使得、導致」。'],
+        ['轉折詞', '「但是、卻、不過、可是、然而」之後，留意作者轉向的重點。'],
+        ['順序詞', '「首先、接著、最後」可提示時間先後或優先順序。'],
+        ['條件詞', '「如果、假如、若、只要」引出條件，再看條件成立時會有什麼結果。'],
+        ['否定詞', '圈「不、不是、而非」，確認否定的範圍。'],
+        ['強調詞', '「尤其是、甚至、更何況、更重要的是」提示作者特別強調的內容。'],
+        ['補充詞', '遇到「此外、除此之外」，看前後各補充了什麼資訊。'],
+        ['排除詞', '「除了……之外」要連讀後句，辨別後文是在排除，還是補充其他項目。'],
+        ['對比詞', '「一方面……另一方面、相對地、反之、相較之下」常提示兩者的對照。'],
+        ['選擇詞', '「不是 A 而是 B」「與其 A 不如 B」都指向 B，「寧可 A 也不 B」取 A。「不是 A 就是 B」要繼續讀，確認能否判定。']
+      ]],
+      ['把文句對應到子主題', '有兩個以上的子主題時，先確認每句寫的是哪一個。'],
+      ['找出子主題相異處', '用同一項目比對，圈出「簡單／繁複」這類表示差異的字詞。'],
+      ['留意例外或特例', '從限制語或例外條件，判斷原文說法適用到哪裡。'],
+      ['看考題、選項圈名詞', '找文章對應句段或圖表位置，再核對對錯。'],
+      ['依序讀圖表', '讀標題 → 看橫縱軸或欄列的項目及單位 → 查最高值、最低值、趨勢和變化最大處。'],
+      ['文字轉圖像，先看四個選項圖的不同處', '找出哪個細節被換掉、漏掉或多畫，再回文字逐一核對。']
+    ],
+    examples: [
+      ['109-32', '單一主題辨識細節', '把題目問的資訊分成採茶時間、茶芽等級與處理方式，回文逐項查對。「烏蒂不去害茶色」說明烏蒂會影響茶色。'],
+      ['114-27', '圖文比對', '先圈文中的「春季」與「北遷」，再將文中兩條路線和圖（二）比對。經過蘭嶼、琉球北上的那條路線，在圖中漏畫了。']
     ]
   },
   lyrical: {
-    summary: '從人、事、物、景找情感起因，再辨情感是直接寫出來，還是寄託在具體描寫中。',
-    steps: [
-      ['What 情感媒介', '讀篇名，圈出引發或承載情感的人、事、物、景。'],
-      ['Why 情感起因', '抓人物的處境或關鍵事件。遇到「忽然」「但」「卻」，對照前後，找心情改變的原因。'],
-      ['How 抒情筆法', '讀末句、末聯或末段，找「快哉」「愁」等情感詞。間接抒情則從物象、情境或動作推知感受，再核對選項。']
+    articleTitle: '起因、媒介、筆法',
+    article: [
+      'Why 情感起因（抽象情意）。先辨正向樂觀或負向悲傷，再看是否和作客他鄉、親友聚散、戰亂離散、命運多舛、年華老去、歷史感慨、生活抒懷或自然感悟有關。',
+      'What 情感媒介（具體物象）。找出作者藉以傳情或因而生情的人、事、物、景。',
+      'How 抒情筆法。直接抒情寫出情感，間接抒情將情感寄託在描寫中，也可能兩種並用。'
     ],
-    example: ['115-9', '圈「復」和「撫摩」，回看上一句「恨死擲去不回顧」。作者先寫把書丟開的懊惱，接著又慢慢撫摸烘焦的書。從這個動作讀出他對書的不捨。'],
-    methods: [
-      ['3-1 因人事物景引發情感', '112-10', '「忽然疾澍澎湃之聲」帶出消暑的大雨，末句「不亦快哉」直接寫出痛快。'],
-      ['3-2 寄託情感於人事物景', '106-47', '甲詩以「一船明月一帆風」想像友人的歸航，將盼友人一路順風的心意寄託在明月與帆風中。']
+    focus: [
+      '白話散文、新詩會考文句詮釋、從具體物象推知抽象情意、辨識作者情感和分析寫作技巧。',
+      '韻文會考各句、各聯或全文的文意，以及時間順敘或倒敘、空間遠近、修辭、詳略、動靜、虛實等寫作技巧。',
+      '韻文也可能考詩風（山水田園、寫實、邊塞等）、格律（押韻、對仗、平仄、字句數）和體裁（古詩、絕句、律詩、詞、曲）。'
+    ],
+    steps: [
+      ['讀篇名', '留意篇名交代的人、事、時、地、物，先推想情感。讀詞曲時，找標示內容的題目。'],
+      ['掌握詩的句型結構', '七言可先試前四後三，五言可先試前二後三，再依語意斷句。'],
+      ['掌握具體物象，推論象徵的情意', '圈出人、事、時、地、物的描寫，再用前後文確認情意。', '人、事、時、地、物的常見線索', [
+        ['人', '知己、故人、友人可呼應喜悅。老、孤、獨、白髮、病翁可呼應悲傷。'],
+        ['事', '笑語、歡聚、賞花可呼應喜悅。送別、未眠、拭淚、羈旅可呼應悲傷。飲酒的情意要依語境判斷。'],
+        ['時', '春、夏、日出可呼應喜悅。秋、冬、長夜、黃昏可呼應悲傷。'],
+        ['地', '家鄉、桃源可呼應喜悅。異鄉、旅店、戰地、邊塞可呼應悲傷。'],
+        ['物與景', '花開、和風、晴空、鳥啼可呼應喜悅。寒風、枯枝、落葉、殘月、孤燈可呼應悲傷。']
+      ]],
+      ['從末句、末聯或末段找情感句', '留意「快哉」「愁」等主觀而濃烈的用詞，核對結尾透露的感受。'],
+      ['讀情感字詞、句段', '先辨正向喜悅或負向悲傷，再推知情感起因。韻文找詩眼、詞眼、曲眼。白話留意反問句和感嘆句。'],
+      ['留意正反對比', '例如他人團聚與自己孤寂、景色優美與朋友離別。從差異看作者凸顯了哪種情感。'],
+      ['找轉折詞或引起情感變化的關鍵事件', '圈「忽然、卻、不如、但、然」，比較轉折前後的情緒，找出變化的原因。'],
+      ['核對選項的文意與情感', '排除與原文不符或偏離情感色彩的選項。']
+    ],
+    examples: [
+      ['112-10', '找情感變化的關鍵事件', '前段寫酷熱、潮溼與蒼蠅擾人。「忽然疾澍澎湃之聲」轉入大雨消暑，末句「不亦快哉」直接寫出心情。'],
+      ['106-47', '從具體物象讀出情意', '甲詩以「一船明月一帆風」想像友人歸航，將盼友人一路順風的心意寄託在明月與帆風中。']
     ]
   },
   argumentative: {
-    summary: '找出作者的論點、提出的論據，再看論據如何支持論點。',
-    steps: [
-      ['用八二法則找論點', '先讀首尾，圈「故」「因此」「是以」「然則」和反問句，再看全文哪一句提出作者的看法。'],
-      ['分清論點與論據', '用「作者認為……」試讀評價句。回頭找用來支持這個判斷的事實、數據、例子或道理。'],
-      ['看論證方式，核對選項', '用自己的話說出論據如何支持主張。遇到比較，先用同一項目看兩邊的異同，再確認作者的取捨。']
+    articleTitle: '找論點及論據',
+    article: [
+      '論點是作者想表達的立場、看法或評價。論據是用來支持論點的事實、數據、案例或道理。',
+      '先找觀點句。論點難懂時，可以先讀具體的論據，再回推作者的立場。'
     ],
-    example: ['113-24', '先圈「身者，繭也」。把蠶繭經加工成錦，對照人經教養成才。選項提到「以繭為喻」與「教化對修身的重要」，手法和作用都能在文中找到依據。'],
-    methods: [
-      ['4-1 舉例論證', '114-24', '引歐陽修《歸田錄》自言不記人過惡，說明「君子之用心當如此也」。'],
-      ['4-2 比較論證', '114-23', '以禦敵效果比較遠卒輪守與募民屯戍。「不如」與「功相萬也」點出作者的取捨。'],
-      ['4-3 比喻論證', '111-18', '以熟酒加水會敗味比喻熟粥添水的結果，支持「故熬前挹水必限以數」。'],
-      ['4-4 因果論證', '113-13', '由遺忘能讓珍貴回憶更突出，推出「因此，遺忘是無須哀悼的」。'],
-      ['4-5 歸納論證', '112-35', '由語音遭錄、兒童資料遭蒐集和住家平面圖可能出售等例子，歸結出數位時代隱私的複雜性。'],
-      ['4-6 演繹論證', '113-21', '先說「事必成，然後舉；身必安，而後行」，再用這項原則評議太子倚賴一劍求功的計畫。']
+    focus: [
+      '詮釋論點意涵，或辨識文句是論點還是論據。',
+      '整合論據歸納論點，留意篇首或篇末的畫線處。也可能考寫作技巧、論點的原因，或用論點理解論據中的詞語。'
+    ],
+    steps: [
+      ['八二法則', '重點常集中在少數文句，先讀篇首和篇末，再辨認總分總（總說、詳解、總結）、分總（例子、總結）或總分（總說、例子）。總分結構可見舉例或演繹論證。'],
+      ['留意邏輯字詞', '透過總結、轉折、條件等關係，找出作者論述著力之處。', '8類邏輯字詞', [
+        ['總結詞', '「因此、所以、總之、由此可知、故、是故、是以、然則」後常接結論，也可能交代論據中的結果。'],
+        ['轉折詞', '「但、卻、然而、然、顧、則不然」後，留意作者是否提出不同看法。'],
+        ['順序詞', '「首先、其次、最後」可提示時間先後或優先次序。'],
+        ['條件詞', '「如果、若」後找成立的條件，再看所推出的結果。'],
+        ['否定詞', '圈「不、不是、而非」，連讀上下文確認作者否定的對象或範圍。'],
+        ['強調詞', '「更何況、尤其是、甚至、更重要的是」提示重點。'],
+        ['補充詞', '「此外、除此之外」前後都要讀，確認作者補了哪一項理由。'],
+        ['選擇詞', '「不是 A 而是 B」「與其 A 不如 B」指向 B，「寧可 A 也不 B」取 A。「不是 A 就是 B」表示二選一，往下找線索。']
+      ]],
+      ['判斷句子性質', '論點常在首尾，語氣帶評價，可加上「作者認為」試讀，留意「最好、應該、值得、有必要」。論據常在中間，可留意「例如、以……為例、根據、調查顯示」。'],
+      ['找問號', '讀篇首、篇末，或「因此」後的問句，判斷反問在強調什麼立場。'],
+      ['用論證做思考', '看論據如何支持論點。', '5種論證讀法', [
+        ['舉例論證', '讀完例子，用一句話說出它支持的論點。'],
+        ['比較論證', '留意眾我、今昔、少多、君子小人的差異，看比較如何凸顯論點。'],
+        ['比喻論證', '先分析喻依的彼此關係或意涵，再推回論點。'],
+        ['歸納論證', '整理論據的共通處或邏輯，據此歸納論點。'],
+        ['因果論證', '用「因為＋論據，所以＋論點」串起理由與主張。']
+      ]]
+    ],
+    examples: [
+      ['113-24', '比喻論證', '圈出「身者，繭也」。從蠶繭經加工成錦，推回人經教養成才，便能看出作者論述教化對修身的重要。'],
+      ['111-22', '歸納論證', '把「取水」與「學」、「分火」與「教」各自對應。容器大小限制取水量，推回學習者應開拓自己的器量。分出去的火不減原有光亮，推回教人者可以大方傳授。']
     ]
   }
 };
@@ -3966,34 +4042,42 @@ expressionGuideTabs.innerHTML = expressionGuideKeys.map((key, index) =>
   `<button type="button" id="expression-tab-${key}" role="tab" aria-selected="${index === 0}" aria-controls="expression-panel-${key}" tabindex="${index === 0 ? 0 : -1}" data-expression-tab="${key}">${escape(textExpressionLabels.get(key))}</button>`
 ).join('');
 
-expressionGuideBody.innerHTML = Object.entries(expressionGuide).map(([key, {summary, steps, example, methods}], index) => {
-  const [ref, explanation] = example;
-  const [year, number] = ref.split('-');
-  return `
+expressionGuideBody.innerHTML = Object.entries(expressionGuide).map(([key, {articleTitle, article, focus, steps, examples}], index) => `
     <section id="expression-panel-${key}" role="tabpanel" aria-labelledby="expression-tab-${key}" data-expression-panel="${key}" class="expression-guide-panel"${index ? ' hidden' : ''}>
-      <p class="expression-guide-summary">${escape(summary)}</p>
-      <div class="expression-guide-columns">
+      <div class="expression-guide-section expression-guide-columns">
         <div>
-          <h3>解題步驟</h3>
-          <ol class="expression-guide-steps">${steps.map(([title, detail]) =>
-            `<li><strong>${escape(title)}</strong>　${escape(detail)}</li>`).join('')}</ol>
+          <h3>文章－${escape(articleTitle)}</h3>
+          <ul>${article.map(detail => `<li>${escape(detail)}</li>`).join('')}</ul>
         </div>
-        <aside class="expression-guide-example">
-          <h3>會考示範 ${questionLink(year, number, ref, {source: 'expressions'})}</h3>
-          <p>${escape(explanation)}</p>
-          <p class="answer">官方答案 ${escape(officialAnswer(year, number))}</p>
-        </aside>
+        <div>
+          <h3>考點－命題方向</h3>
+          <ul>${focus.map(detail => `<li>${escape(detail)}</li>`).join('')}</ul>
+        </div>
       </div>
-      <div class="expression-guide-methods">
-        <h3>細項與例題</h3>
-        <dl>${methods.map(([label, question, clue]) => {
-          const [exampleYear, exampleNumber] = question.split('-');
-          return `<div><dt>${escape(label)}</dt><dd>${escape(clue)} ${questionLink(exampleYear, exampleNumber, question, {source: 'expressions'})}</dd></div>`;
-        }).join('')}</dl>
+      <div class="expression-guide-section">
+        <h3>解題－${steps.length}大絕招</h3>
+        <ol class="expression-guide-steps">${steps.map(([title, detail, detailsTitle, entries]) => `
+          <li><strong>${escape(title)}</strong>　${escape(detail)}
+            ${entries ? `<details class="expression-guide-details">
+              <summary>${escape(detailsTitle)}</summary>
+              <dl>${entries.map(([label, explanation]) =>
+                `<div><dt>${escape(label)}</dt><dd>${escape(explanation)}</dd></div>`).join('')}</dl>
+            </details>` : ''}
+          </li>`).join('')}</ol>
+      </div>
+      <div class="expression-guide-section">
+        <h3>網站例題</h3>
+        <div class="expression-guide-columns">${examples.map(([ref, title, explanation]) => {
+          const [year, number] = ref.split('-');
+          return `<div class="expression-guide-example">
+            <p><strong>${escape(title)}</strong> ${questionLink(year, number, ref, {source: 'expressions'})}</p>
+            <p>${escape(explanation)}</p>
+            <p class="answer">官方答案 ${escape(officialAnswer(year, number))}</p>
+          </div>`;
+        }).join('')}</div>
       </div>
       <button type="button" class="action-button" data-practice-expression="${key}">練習這類考題</button>
-    </section>`;
-}).join('');
+    </section>`).join('');
 
 function selectExpressionGuide(key) {
   for (const tab of expressionGuideTabs.children) {
