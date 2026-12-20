@@ -187,6 +187,30 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .technique-examples { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none; }
 .technique-examples a { display: block; padding: 2px 4px; border-radius: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .technique-examples a:hover { background: var(--tint); }
+.expression-guide-dialog { width: min(59rem, calc(100% - 28px)); height: min(85vh, 48rem); height: min(85dvh, 48rem); }
+.expression-guide-intro { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+.expression-guide-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+.expression-guide-tabs button { min-height: 40px; padding: 6px 3px; border: 1px solid var(--line); border-radius: 5px; background: var(--white); color: var(--green); font-weight: 700; }
+.expression-guide-tabs button[aria-selected="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+.expression-guide-body { flex: 1; }
+.expression-guide-summary { margin: 0 0 14px; font-weight: 700; }
+.expression-guide-columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+.expression-guide-panel h3 { margin: 0 0 6px; color: var(--green); font-size: 1rem; }
+.expression-guide-steps { margin: 0; padding-inline-start: 1.5em; }
+.expression-guide-steps li + li { margin-top: 8px; }
+.expression-guide-example { padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); }
+.expression-guide-example p { margin: 0; }
+.expression-guide-example .answer { margin-top: 6px; color: var(--green); font-weight: 700; }
+.expression-guide-methods { margin-top: 18px; }
+.expression-guide-methods dl { margin: 0 0 14px; }
+.expression-guide-methods dl > div { display: grid; grid-template-columns: minmax(10rem, 1fr) 3fr; gap: 8px 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.expression-guide-methods dt { color: var(--green); font-weight: 700; }
+.expression-guide-methods dd { margin: 0; }
+.expression-guide-panel a { display: inline-block; margin-inline-start: .35em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .expression-guide-columns { grid-template-columns: minmax(0, 1fr); }
+  .expression-guide-methods dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
 .distractor-guide-table .distractor-guide-group th { background: var(--tint); color: var(--green); }
 .distractor-guide-table th[scope="row"] { font-weight: 400; }
 .distractor-guide-table .technique-examples { margin-bottom: 4px; }
@@ -365,8 +389,8 @@ footer p + p { margin-top: 5px; }
         <button type="button" id="open-distractors" aria-haspopup="dialog" aria-controls="distractors-dialog">20種錯答設計方向</button>
       </div>
       <div class="hero-links-row">
+        <button type="button" id="open-expressions" aria-haspopup="dialog" aria-controls="expressions-dialog">四種表述解題技巧</button>
         <button type="button" id="open-vocab" aria-haspopup="dialog" aria-controls="vocab-dialog">72個高頻文言字詞</button>
-        <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener">官方歷屆試題</a>
       </div>
       <div class="hero-links-row">
         <a href="https://bct-cap-chinese-reading-index-90.audreychien.chatgpt.site/" target="_blank" rel="noopener">基測會考國文選文索引</a>
@@ -471,6 +495,7 @@ footer p + p { margin-top: 5px; }
     <div class="topic-note" id="topic-note" hidden></div>
     <button type="button" class="action-button" id="back-to-techniques" aria-haspopup="dialog" aria-controls="techniques-dialog" hidden><span aria-hidden="true">←</span> 返回6種命題解題技巧</button>
     <button type="button" class="action-button" id="back-to-distractors" aria-haspopup="dialog" aria-controls="distractors-dialog" hidden><span aria-hidden="true">←</span> 返回20種錯答設計方向</button>
+    <button type="button" class="action-button" id="back-to-expressions" aria-haspopup="dialog" aria-controls="expressions-dialog" hidden><span aria-hidden="true">←</span> 返回四種表述解題技巧</button>
     <button type="button" class="action-button" id="back-to-vocab" aria-haspopup="dialog" aria-controls="vocab-dialog" hidden><span aria-hidden="true">←</span> 返回會考文言字詞索引</button>
     <div class="result-head">
       <h2 id="heading" tabindex="-1">10種選文</h2>
@@ -540,6 +565,7 @@ footer p + p { margin-top: 5px; }
       <dt>按文本體裁和表述搜尋</dt>
       <dd>
         <p>可同時選擇「文本體裁」與「文本表述」，例如選「文言散文」和「記敘」，會找出使用記敘類文言散文作答的題目。一題可用到多種材料，圖表依原題提供的閱讀材料標記。</p>
+        <p>點「四種表述解題技巧」，可查看記敘、說明、抒情、議論的讀法與例題，再按「練習這類考題」集中練習。</p>
         <dl class="expression-definitions">
           <dt>記敘</dt><dd id="expression-definition-narrative">寫人、寫事、寫景</dd>
           <dt>說明</dt><dd id="expression-definition-expository">客觀邏輯介紹事理或事物</dd>
@@ -637,6 +663,15 @@ footer p + p { margin-top: 5px; }
       </tr></thead>
     </table>
   </div>
+</dialog>
+<dialog class="study-dialog expression-guide-dialog" id="expressions-dialog" aria-labelledby="expressions-title">
+  <header>
+    <h2 id="expressions-title">四種表述解題技巧</h2>
+    <form method="dialog"><button class="action-button" type="submit" autofocus>關閉</button></form>
+  </header>
+  <p class="expression-guide-intro">按考題，思解題 → 依文體，拆結構 → 看選項，找對應</p>
+  <div class="expression-guide-tabs" id="expression-guide-tabs" role="tablist" aria-label="文本表述"></div>
+  <div class="techniques-body expression-guide-body" id="expression-guide-body" tabindex="0" role="region" aria-label="四種表述的解題步驟與例題"></div>
 </dialog>
 <dialog class="study-dialog vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
   <header>
@@ -3057,9 +3092,12 @@ const vocabSearch = byId('vocab-search');
 const vocabResults = byId('vocab-results');
 const techniquesDialog = byId('techniques-dialog');
 const distractorsDialog = byId('distractors-dialog');
+const expressionGuideDialog = byId('expressions-dialog');
+const expressionGuideBody = byId('expression-guide-body');
 const questionIndexes = {
   techniques: {dialog: techniquesDialog, scroller: techniquesDialog.querySelector('.techniques-body')},
   distractors: {dialog: distractorsDialog, scroller: distractorsDialog.querySelector('.techniques-body')},
+  expressions: {dialog: expressionGuideDialog, scroller: expressionGuideBody},
   vocab: {dialog: vocabDialog, scroller: vocabResults}
 };
 const passRateBands = {easy: [70, 100], medium: [50, 69], hard: [0, 49]};
@@ -3861,6 +3899,135 @@ function questionLink(year, number, label, {source, term, option} = {}) {
   return `<a href="#${escape(route.toString())}" data-question-ref="${ref}"${termAttribute}${optionAttribute}>${escape(label)}</a>`;
 }
 
+const expressionGuide = {
+  narrative: {
+    summary: '從人、時、地、物、事切入，整理人物言行、事件經過和作者著力描寫的景物。',
+    steps: [
+      ['找出角色', '讀題圈出要查的人、事、景或物。讀文確認誰在說話、誰在行動，寫景或寫物時圈出色彩、形狀、聲音和動作。'],
+      ['理解情節', '抓背景、開始、發展、結局。前後因果順承時，用「因為……所以……」串起情節。'],
+      ['找中間轉折', '前後有變化時，用「雖然……但是……所以……」找關鍵事件。圈選項關鍵詞，回原文核對人物、先後和細節。']
+    ],
+    example: ['107-24', '圈「或為中期說秦王」和「秦王因不罪」。有人指出，若換作桀、紂，中期早就被殺。秦王聽了才不怪罪中期，可推知他不願被比作暴君。'],
+    methods: [
+      ['1-1 寫人', '115-40', '從「遂哭，將從余，余止之」分清僮遂的心意與主人的決定。'],
+      ['1-2 寫事', '109-45', '抓住「稚子數請所出」，串起小室取名、孩子追問和作者引用《漢書》的經過。'],
+      ['1-3 寫景', '114-8', '用「菊花」「金風」「桂枝」呼應篇題「秋」，看景物如何點明季節。'],
+      ['1-4 寫物', '114-41', '從「天質圓瑩，非刻非繪」看石月屏的形貌，回扣作者喜愛它的原因。']
+    ]
+  },
+  expository: {
+    summary: '先找說明主題，再依文章結構查定義、特徵、用途、成因或影響。',
+    steps: [
+      ['用標題或首句找主題', '先圈專有名詞，再圈題幹問的層面，例如特徵、用途或成因。'],
+      ['依文體，拆結構', '總分結構分層找資料，順敘按先後或因果讀，比較結構把不同對象放在同一個項目下對照。'],
+      ['看選項，找對應', '圈選項關鍵詞，回原句核對。遇到圖表，先看標題，再找橫縱軸、欄列與單位，最後查數值或趨勢。']
+    ],
+    example: ['114-27', '先圈題幹「遷徙路線」，回原文找「春季」與「北遷」。文中分列兩條北上路線，其中一條經蘭嶼、琉球。對照圖（二），可以找出漏畫的是蘭嶼這條。'],
+    methods: [
+      ['2-1 具體事物', '109-32', '逐項核對採茶時間、茶芽等級與處理方式，「烏蒂不去害茶色」說明烏蒂影響茶色。'],
+      ['2-2 抽象事理', '114-10', '把「北方乾燥」與「南方卑溼」對照，看乾溼條件如何影響穴蜜分布。']
+    ]
+  },
+  lyrical: {
+    summary: '從人、事、物、景找情感起因，再辨情感是直接寫出來，還是寄託在具體描寫中。',
+    steps: [
+      ['What 情感媒介', '讀篇名，圈出引發或承載情感的人、事、物、景。'],
+      ['Why 情感起因', '抓人物的處境或關鍵事件。遇到「忽然」「但」「卻」，對照前後，找心情改變的原因。'],
+      ['How 抒情筆法', '讀末句、末聯或末段，找「快哉」「愁」等情感詞。間接抒情則從物象、情境或動作推知感受，再核對選項。']
+    ],
+    example: ['115-9', '圈「復」和「撫摩」，回看上一句「恨死擲去不回顧」。作者先寫把書丟開的懊惱，接著又慢慢撫摸烘焦的書。從這個動作讀出他對書的不捨。'],
+    methods: [
+      ['3-1 因人事物景引發情感', '112-10', '「忽然疾澍澎湃之聲」帶出消暑的大雨，末句「不亦快哉」直接寫出痛快。'],
+      ['3-2 寄託情感於人事物景', '106-47', '甲詩以「一船明月一帆風」想像友人的歸航，將盼友人一路順風的心意寄託在明月與帆風中。']
+    ]
+  },
+  argumentative: {
+    summary: '找出作者的論點、提出的論據，再看論據如何支持論點。',
+    steps: [
+      ['用八二法則找論點', '先讀首尾，圈「故」「因此」「是以」「然則」和反問句，再看全文哪一句提出作者的看法。'],
+      ['分清論點與論據', '用「作者認為……」試讀評價句。回頭找用來支持這個判斷的事實、數據、例子或道理。'],
+      ['看論證方式，核對選項', '用自己的話說出論據如何支持主張。遇到比較，先用同一項目看兩邊的異同，再確認作者的取捨。']
+    ],
+    example: ['113-24', '先圈「身者，繭也」。把蠶繭經加工成錦，對照人經教養成才。選項提到「以繭為喻」與「教化對修身的重要」，手法和作用都能在文中找到依據。'],
+    methods: [
+      ['4-1 舉例論證', '114-24', '引歐陽修《歸田錄》自言不記人過惡，說明「君子之用心當如此也」。'],
+      ['4-2 比較論證', '114-23', '以禦敵效果比較遠卒輪守與募民屯戍。「不如」與「功相萬也」點出作者的取捨。'],
+      ['4-3 比喻論證', '111-18', '以熟酒加水會敗味比喻熟粥添水的結果，支持「故熬前挹水必限以數」。'],
+      ['4-4 因果論證', '113-13', '由遺忘能讓珍貴回憶更突出，推出「因此，遺忘是無須哀悼的」。'],
+      ['4-5 歸納論證', '112-35', '由語音遭錄、兒童資料遭蒐集和住家平面圖可能出售等例子，歸結出數位時代隱私的複雜性。'],
+      ['4-6 演繹論證', '113-21', '先說「事必成，然後舉；身必安，而後行」，再用這項原則評議太子倚賴一劍求功的計畫。']
+    ]
+  }
+};
+
+const expressionGuideTabs = byId('expression-guide-tabs');
+const expressionGuideKeys = Object.keys(expressionGuide);
+expressionGuideTabs.innerHTML = expressionGuideKeys.map((key, index) =>
+  `<button type="button" id="expression-tab-${key}" role="tab" aria-selected="${index === 0}" aria-controls="expression-panel-${key}" tabindex="${index === 0 ? 0 : -1}" data-expression-tab="${key}">${escape(textExpressionLabels.get(key))}</button>`
+).join('');
+
+expressionGuideBody.innerHTML = Object.entries(expressionGuide).map(([key, {summary, steps, example, methods}], index) => {
+  const [ref, explanation] = example;
+  const [year, number] = ref.split('-');
+  return `
+    <section id="expression-panel-${key}" role="tabpanel" aria-labelledby="expression-tab-${key}" data-expression-panel="${key}" class="expression-guide-panel"${index ? ' hidden' : ''}>
+      <p class="expression-guide-summary">${escape(summary)}</p>
+      <div class="expression-guide-columns">
+        <div>
+          <h3>解題步驟</h3>
+          <ol class="expression-guide-steps">${steps.map(([title, detail]) =>
+            `<li><strong>${escape(title)}</strong>　${escape(detail)}</li>`).join('')}</ol>
+        </div>
+        <aside class="expression-guide-example">
+          <h3>會考示範 ${questionLink(year, number, ref, {source: 'expressions'})}</h3>
+          <p>${escape(explanation)}</p>
+          <p class="answer">官方答案 ${escape(officialAnswer(year, number))}</p>
+        </aside>
+      </div>
+      <div class="expression-guide-methods">
+        <h3>細項與例題</h3>
+        <dl>${methods.map(([label, question, clue]) => {
+          const [exampleYear, exampleNumber] = question.split('-');
+          return `<div><dt>${escape(label)}</dt><dd>${escape(clue)} ${questionLink(exampleYear, exampleNumber, question, {source: 'expressions'})}</dd></div>`;
+        }).join('')}</dl>
+      </div>
+      <button type="button" class="action-button" data-practice-expression="${key}">練習這類考題</button>
+    </section>`;
+}).join('');
+
+function selectExpressionGuide(key) {
+  for (const tab of expressionGuideTabs.children) {
+    const active = tab.dataset.expressionTab === key;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+  }
+  for (const panel of expressionGuideBody.children) panel.hidden = panel.dataset.expressionPanel !== key;
+  expressionGuideBody.scrollTop = 0;
+}
+
+expressionGuideTabs.addEventListener('click', event => {
+  const key = event.target.closest('[data-expression-tab]')?.dataset.expressionTab;
+  if (key) selectExpressionGuide(key);
+});
+expressionGuideTabs.addEventListener('keydown', event => {
+  const index = expressionGuideKeys.indexOf(event.target.dataset.expressionTab);
+  const last = expressionGuideKeys.length - 1;
+  const next = {ArrowLeft: (index + last) % (last + 1), ArrowRight: (index + 1) % (last + 1), Home: 0, End: last}[event.key];
+  if (index < 0 || next === undefined) return;
+  event.preventDefault();
+  selectExpressionGuide(expressionGuideKeys[next]);
+  expressionGuideTabs.children[next].focus();
+});
+expressionGuideBody.addEventListener('click', event => {
+  const expression = event.target.closest('[data-practice-expression]')?.dataset.practiceExpression;
+  if (!expression) return;
+  expressionGuideDialog.close();
+  setFilters({
+    mode: 'questions', presentation: 'direct', status: '0', year: '', topic: 0, knowledge: '',
+    skill: '', difficulty: '', format: '', expression, query: ''
+  }, {focusHeading: true});
+});
+
 for (const [skill, {byYear}] of readingSkills) {
   const examples = Object.keys(byYear).sort((a, b) => Number(b) - Number(a))
     .flatMap(year => [...byYear[year]].sort((a, b) => a - b).map(number => [year, number]))
@@ -4197,11 +4364,13 @@ function showQuestionIndex(source, {ref, linkIndex, scrollTop, searchText, optio
     if (searchText !== undefined) vocabSearch.value = searchText;
     renderVocabulary();
   }
-  if (!dialog.open) dialog.showModal();
   const links = [...scroller.querySelectorAll('[data-question-ref]')];
   const link = linkIndex === undefined
     ? links.find(link => link.dataset.questionRef === ref && (!option || link.dataset.questionOption === option))
     : links[linkIndex];
+  const expression = link?.closest('[data-expression-panel]')?.dataset.expressionPanel;
+  if (expression) selectExpressionGuide(expression);
+  if (!dialog.open) dialog.showModal();
   if (scrollTop !== undefined) scroller.scrollTop = scrollTop;
   else link?.scrollIntoView({block: 'center'});
   link?.focus({preventScroll: true});
