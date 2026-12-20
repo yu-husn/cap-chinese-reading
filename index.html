@@ -201,6 +201,9 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
   .distractor-guide-table tbody .distractor-guide-group { background: var(--tint); }
 }
 .vocab-note, .vocab-count { margin: 8px 0; color: var(--muted); font-size: .9rem; }
+.vocab-dialog header { flex-wrap: wrap; }
+.vocab-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.vocab-actions a { text-decoration: none; white-space: nowrap; }
 .vocab-dialog .vocab-note { margin-top: 0; }
 .vocab-results { min-height: 0; overflow: auto; }
 .vocab-results:focus-visible { outline-offset: -3px; }
@@ -634,7 +637,10 @@ footer p + p { margin-top: 5px; }
 <dialog class="study-dialog vocab-dialog" id="vocab-dialog" aria-labelledby="vocab-title">
   <header>
     <h2 id="vocab-title">會考文言字詞索引</h2>
-    <form method="dialog"><button class="action-button" type="submit">關閉</button></form>
+    <form method="dialog" class="vocab-actions">
+      <a class="action-button" href="./assets/cap-classical-vocabulary.docx" download="會考文言字詞索引－72字與試題例句.docx">下載 Word</a>
+      <button class="action-button" type="submit">關閉</button>
+    </form>
   </header>
   <p class="vocab-note">選字參考侯瑞琪老師的高頻字表並擴增。例句均摘自 103～115 年正式會考國文科試題，點題號可查看原題。</p>
   <label class="field">找字詞、詞性或意思<input id="vocab-search" type="search" placeholder="例如：之、介詞、前往" maxlength="60" autofocus></label>
