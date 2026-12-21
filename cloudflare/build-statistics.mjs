@@ -38,6 +38,8 @@ const tabulation = keys => Object.fromEntries(materialGroups.map(key => [
 const articleStats = tabulation([...modeLabels.keys()]);
 const directionStats = tabulation(typeLabels);
 const topicStats = emptyYears(topics.length);
+const questionTypeStats = emptyYears(2);
+const articleFormatStats = emptyYears(2);
 const passRates = Object.fromEntries(years.map(year => [year, []]));
 const optionLabels = [...html.match(/const optionLogicLabels = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)]
   .map(([, label]) => label);
@@ -104,6 +106,7 @@ for (const [year, number, status, , , ids] of [...questions].sort((a, b) => a[0]
   assert(index !== undefined && Number.isFinite(passRate) && passRate >= 0 && passRate <= 100, `${year}-${number}`);
   assert(!passRates[year].some(([question]) => number === question), `${year}-${number}`);
   passRates[year].push([number, passRate, status === 1 ? 'knowledge' : 'reading']);
+  questionTypeStats[index][status === 1 ? 1 : 0]++;
 
   const pairs = textClasses[year][number];
   assert(pairs.every(([form, mode]) => materialOf.has(form) && modeLabels.has(mode)), `${year}-${number}`);
@@ -143,6 +146,9 @@ const primaryMaterial = new Map([
   ['112-21', 'chart'], // Tea export table is the catalogued reading unit.
   ['114-6', 'chart'], // The infographic itself is the catalogued reading unit.
 ]);
+const mainArticleMaterial = new Map([
+  ['108-35-36', 'modern'], // The 白話 selection quotes a 文言 passage.
+]);
 const modeKeys = [...modeLabels.keys()];
 for (const [id, year, , , , topic] of articles) {
   const index = yearIndex.get(year);
@@ -166,12 +172,17 @@ for (const [id, year, , , , topic] of articles) {
     }
   }
   for (const material of materialsForArticle) articleStats[material].totals[index]++;
+  const mainMaterial = mainArticleMaterial.get(id) ?? (materialsForArticle.size === 1 ? [...materialsForArticle][0] : undefined);
+  assert(materialsForArticle.has(mainMaterial), `Missing main material for ${id}`);
+  articleFormatStats[index][mainMaterial === 'classical' ? 1 : 0]++;
 }
 assert.equal(articlePairs.size, articles.length);
 
 writeFileSync(destination, JSON.stringify({
   years,
   passRates,
+  questionTypes: { labels: ['閱讀理解', '語文知識'], counts: questionTypeStats },
+  articleFormats: { labels: ['白話（含圖表）', '文言文'], counts: articleFormatStats },
   articles: { labels: [...modeLabels.values()], groups: articleStats },
   directions: { labels: typeLabels, groups: directionStats },
   distractors: { types: distractorTypes, counts: optionCounts, individualOptions },

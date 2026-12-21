@@ -5,10 +5,11 @@ const plotTitle = byId('plot-title');
 const legend = byId('legend');
 const summary = byId('summary');
 const table = byId('values');
-const palette = [
-  '#357368', '#385c8c', '#8e5128', '#775488', '#93445a',
-  '#386c84', '#5e6d35', '#6f5042', '#4e5287', '#884b70',
-];
+const deepGreen = ['#124537', '#3B7562', '#8CBDA2'];
+const coral = ['#B95064', '#DF8695', '#F3BFC7'];
+const ultramarine = ['#133C85', '#487AAA', '#91B8E4', '#CCDEF4'];
+const palette = [deepGreen[0], coral[0], ultramarine[0], deepGreen[1], coral[1], ultramarine[1]];
+const topicPalette = [...deepGreen, ...coral, ...ultramarine];
 const sum = values => values.reduce((total, value) => total + value, 0);
 const integer = new Intl.NumberFormat('zh-TW');
 const percent = value => value.toFixed(1) + '%';
@@ -39,6 +40,14 @@ function renderTable(headers, rows, { totals, numeric } = {}) {
   else table.deleteTFoot();
 }
 
+function barTextColor(hex) {
+  const [red, green, blue] = hex.slice(1).match(/../g).map(part => {
+    const channel = Number.parseInt(part, 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.179 ? '#000' : '#fff';
+}
+
 function renderBars(rows, series = []) {
   const maximum = Math.max(1, ...rows.map(({ segments }) => sum(segments.map(({ value }) => value))));
   const bars = element('ul', undefined, 'bars');
@@ -52,6 +61,7 @@ function renderBars(rows, series = []) {
       const bar = element('span', labelValue, 'bar-segment');
       bar.style.flexBasis = width + '%';
       bar.style.backgroundColor = color;
+      bar.style.color = barTextColor(color);
       bar.title = category + '　' + value;
       track.append(bar);
     }
@@ -67,6 +77,19 @@ function renderBars(rows, series = []) {
     item.append(swatch, element('span', label));
     return item;
   }));
+}
+
+function renderAnnualCounts(years, series, counts, totals, totalLabel) {
+  renderBars(years.map((year, index) => ({
+    label: year + ' 年',
+    segments: series.map((item, position) => ({ ...item, value: counts[index][position] })),
+  })), series);
+  renderTable(['年度', ...series.map(({ label }) => label), totalLabel], counts.map((row, index) => [
+    years[index] + ' 年', ...row, totals[index],
+  ]), {
+    totals: ['合計', ...series.map((_, index) => sum(counts.map(row => row[index]))), sum(totals)],
+    numeric: Array.from({ length: series.length + 1 }, (_, index) => index + 1),
+  });
 }
 
 function drawLine(points, byQuestion) {
@@ -186,7 +209,8 @@ function initializeCounts(data) {
         ? '圖表範圍為網站索引中以圖表為主的選文。若要看各年圖表題，請在命題方向頁選「圖表」。'
         : '同一篇兼用白話與文言時，各自依對應的表述計入。';
     }
-    const series = positions.map(index => ({ label: source.labels[index], color: palette[index] }));
+    const colors = isTopic ? topicPalette : palette;
+    const series = positions.map(index => ({ label: source.labels[index], color: colors[index] }));
     const label = isTopic ? topicGroup.selectedOptions[0].textContent : material.selectedOptions[0].textContent;
     const unit = isTopic || isExpression ? '篇' : '題';
     plotTitle.textContent = isTopic ? '各年選文主題篇數' : isExpression ? '各年文章表述篇數' : '各年命題方向題數';
@@ -195,20 +219,21 @@ function initializeCounts(data) {
     if (isExpression && incidences !== sum(totals)) {
       summary.textContent += '　｜　' + integer.format(incidences) + ' 次表述標記';
     }
-    renderBars(data.years.map((year, index) => ({
-      label: year + ' 年',
-      segments: series.map((item, position) => ({ ...item, value: counts[index][position] })),
-    })), series);
     const countLabel = isExpression ? '選文篇數' : unit + '數合計';
-    renderTable(['年度', ...series.map(({ label }) => label), countLabel], counts.map((row, index) => [
-      data.years[index] + ' 年', ...row, totals[index],
-    ]), {
-      totals: ['合計', ...positions.map((_, index) => sum(counts.map(row => row[index]))), sum(totals)],
-      numeric: Array.from({ length: positions.length + 1 }, (_, index) => index + 1),
-    });
+    renderAnnualCounts(data.years, series, counts, totals, countLabel);
   }
   (material ?? topicGroup).addEventListener('change', render);
   render();
+}
+
+function initializeTypes(data) {
+  const questions = page === 'question-types';
+  const { labels, counts } = questions ? data.questionTypes : data.articleFormats;
+  const totals = counts.map(sum);
+  const series = labels.map((label, index) => ({ label, color: palette[index] }));
+  plotTitle.textContent = questions ? '各年考題類型題數' : '各年文章體裁篇數';
+  summary.textContent = integer.format(sum(totals)) + (questions ? ' 題' : ' 篇');
+  renderAnnualCounts(data.years, series, counts, totals, questions ? '題數合計' : '篇數合計');
 }
 
 function initializeDistractors({ years, distractors: { types, counts, individualOptions } }) {
@@ -284,6 +309,7 @@ try {
   byId('year-range').textContent = data.years[0] + '–' + data.years.at(-1) + ' 年國中國文';
   if (page === 'pass-rates') initializePassRates(data);
   else if (page === 'distractor-designs') initializeDistractors(data);
+  else if (page === 'question-types' || page === 'article-formats') initializeTypes(data);
   else initializeCounts(data);
 } catch (error) {
   summary.textContent = '統計資料暫時無法載入，請重新整理頁面。';
