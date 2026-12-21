@@ -11,6 +11,7 @@ const embedded = name => {
 
 const { articles, questions, topics } = embedded('data');
 const rates = embedded('exam-pass-rates');
+const examGroups = embedded('exam-groups');
 const textClasses = embedded('exam-text-classifications');
 const skills = embedded('exam-reading-skills');
 const subtypes = embedded('exam-expression-subtypes');
@@ -38,8 +39,14 @@ const tabulation = keys => Object.fromEntries(materialGroups.map(key => [
 const articleStats = tabulation([...modeLabels.keys()]);
 const directionStats = tabulation(typeLabels);
 const topicStats = emptyYears(topics.length);
-const questionTypeStats = emptyYears(2);
 const articleFormatStats = emptyYears(2);
+const mainQuestionFormat = new Map([
+  ['106-5', 'classical'], // The four passages appear in the choices.
+  ['108-3', 'modern'], // The four news excerpts appear in the choices.
+  ['108-34', 'classical'], // The question checks the classical quotations.
+  ['108-35', 'modern'], // The article's main text is modern prose.
+  ['110-48', 'classical'], // Both passages are classical, with a supporting timeline.
+]);
 const passRates = Object.fromEntries(years.map(year => [year, []]));
 const optionLabels = [...html.match(/const optionLogicLabels = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)]
   .map(([, label]) => label);
@@ -106,13 +113,17 @@ for (const [year, number, status, , , ids] of [...questions].sort((a, b) => a[0]
   assert(index !== undefined && Number.isFinite(passRate) && passRate >= 0 && passRate <= 100, `${year}-${number}`);
   assert(!passRates[year].some(([question]) => number === question), `${year}-${number}`);
   passRates[year].push([number, passRate, status === 1 ? 'knowledge' : 'reading']);
-  questionTypeStats[index][status === 1 ? 1 : 0]++;
 
   const pairs = textClasses[year][number];
   assert(pairs.every(([form, mode]) => materialOf.has(form) && modeLabels.has(mode)), `${year}-${number}`);
   if (status !== 1) {
-    const type = questionToSkill.get(`${year}-${number}`);
-    assert(type >= 0, `${year}-${number}`);
+    const ref = `${year}-${number}`;
+    const type = questionToSkill.get(ref);
+    assert(type >= 0, ref);
+    const formats = new Set(pairs.map(([form]) => materialOf.get(form) === 'classical' ? 'classical' : 'modern'));
+    const main = mainQuestionFormat.get(ref) ?? (formats.size === 1 ? [...formats][0] : undefined);
+    assert(main && (!formats.size || formats.has(main)), `Missing main question format: ${ref}`);
+    articleFormatStats[index][main === 'classical' ? 1 : 0]++;
     for (const material of new Set(['all', ...pairs.map(([form]) => materialOf.get(form))])) {
       directionStats[material].counts[index][type]++;
       directionStats[material].totals[index]++;
@@ -140,14 +151,39 @@ for (const [year, number, status, , , ids] of [...questions].sort((a, b) => a[0]
 assert.equal(Object.values(passRates).flat().length, Object.values(rates).flat().length);
 assert.equal(directionStats.all.totals.reduce((a, b) => a + b, 0), questionToSkill.size);
 
+const questionGroups = Object.fromEntries(years.map(year => {
+  const questions = examGroups[year] ?? {};
+  const ranges = [];
+  for (const [number, [start, end]] of Object.entries(questions)) {
+    assert(start <= Number(number) && Number(number) <= end && end <= rates[year].length, `${year}-${number}`);
+    if (Number(number) !== start) continue;
+    for (let member = start; member <= end; member++) {
+      assert(questions[member]?.[0] === start && questions[member]?.[1] === end, `${year}-${member}`);
+    }
+    ranges.push([start, end]);
+  }
+  return [year, ranges];
+}));
+
+// The official structure tables list 語文知識, 文意理解, and 評鑑, in that order.
+const officialQuestions = JSON.parse(readFileSync(new URL('./official-question-types.json', import.meta.url), 'utf8'));
+const questionTypes = { labels: ['閱讀理解', '語文知識'], years: [], counts: [], sources: [] };
+const total = values => values.reduce((sum, value) => sum + value, 0);
+for (const { year, single, grouped, file, page } of officialQuestions) {
+  const groupSize = total(questionGroups[year].map(([start, end]) => end - start + 1));
+  assert.equal(total(grouped), groupSize, `Official grouped total for ${year}`);
+  assert.equal(total(single) + total(grouped), passRates[year].length, `Official book size for ${year}`);
+  const knowledge = single[0] + grouped[0];
+  questionTypes.years.push(String(year));
+  questionTypes.counts.push([passRates[year].length - knowledge, knowledge]);
+  questionTypes.sources.push({ url: `https://drive.google.com/file/d/${file}/view`, page });
+}
+
 // Whole-selection classifications where the item also indexes another medium.
 const primaryMaterial = new Map([
   ['108-34', 'modern'], // The white-prose text frames the classical quotations.
   ['112-21', 'chart'], // Tea export table is the catalogued reading unit.
   ['114-6', 'chart'], // The infographic itself is the catalogued reading unit.
-]);
-const mainArticleMaterial = new Map([
-  ['108-35-36', 'modern'], // The 白話 selection quotes a 文言 passage.
 ]);
 const modeKeys = [...modeLabels.keys()];
 for (const [id, year, , , , topic] of articles) {
@@ -172,16 +208,14 @@ for (const [id, year, , , , topic] of articles) {
     }
   }
   for (const material of materialsForArticle) articleStats[material].totals[index]++;
-  const mainMaterial = mainArticleMaterial.get(id) ?? (materialsForArticle.size === 1 ? [...materialsForArticle][0] : undefined);
-  assert(materialsForArticle.has(mainMaterial), `Missing main material for ${id}`);
-  articleFormatStats[index][mainMaterial === 'classical' ? 1 : 0]++;
 }
 assert.equal(articlePairs.size, articles.length);
 
 writeFileSync(destination, JSON.stringify({
   years,
   passRates,
-  questionTypes: { labels: ['閱讀理解', '語文知識'], counts: questionTypeStats },
+  questionGroups,
+  questionTypes,
   articleFormats: { labels: ['白話（含圖表）', '文言文'], counts: articleFormatStats },
   articles: { labels: [...modeLabels.values()], groups: articleStats },
   directions: { labels: typeLabels, groups: directionStats },

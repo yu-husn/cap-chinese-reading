@@ -10,9 +10,11 @@ const coral = ['#B95064', '#DF8695', '#F3BFC7'];
 const ultramarine = ['#133C85', '#487AAA', '#91B8E4', '#CCDEF4'];
 const palette = [deepGreen[0], coral[0], ultramarine[0], deepGreen[1], coral[1], ultramarine[1]];
 const topicPalette = [...deepGreen, ...coral, ...ultramarine];
+const expressionPalette = [...palette.slice(0, 3), '#C38320'];
 const sum = values => values.reduce((total, value) => total + value, 0);
 const integer = new Intl.NumberFormat('zh-TW');
 const percent = value => value.toFixed(1) + '%';
+const share = (value, total) => total ? percent(value * 100 / total) : '—';
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -50,15 +52,19 @@ function barTextColor(hex) {
 
 function renderBars(rows, series = []) {
   const maximum = Math.max(1, ...rows.map(({ segments }) => sum(segments.map(({ value }) => value))));
+  const minimumTrack = Math.max(0, ...rows.flatMap(({ segments }) => segments
+    .filter(({ value }) => value > 0)
+    .map(({ value }) => maximum / value * (String(value).length * 0.6 + 0.3))));
   const bars = element('ul', undefined, 'bars');
+  bars.style.setProperty('--bar-track-minimum', minimumTrack + 'rem');
+  bars.setAttribute('aria-hidden', 'true');
   for (const { label, segments } of rows) {
     const row = element('li', undefined, 'bar-row');
     const track = element('div', undefined, 'bar-track');
     for (const { label: category, color, value } of segments) {
       if (!value) continue;
       const width = value / maximum * 100;
-      const labelValue = width >= 9 ? value : '';
-      const bar = element('span', labelValue, 'bar-segment');
+      const bar = element('span', value, 'bar-segment');
       bar.style.flexBasis = width + '%';
       bar.style.backgroundColor = color;
       bar.style.color = barTextColor(color);
@@ -68,7 +74,13 @@ function renderBars(rows, series = []) {
     row.append(element('span', label, 'bar-label'), track, element('span', sum(segments.map(({ value }) => value)), 'bar-total'));
     bars.append(row);
   }
+  plot.removeAttribute('aria-hidden');
+  plot.classList.add('bar-scroll');
+  plot.setAttribute('role', 'region');
+  plot.setAttribute('aria-label', '長條圖，可左右滑動。完整數值見下方表格。');
+  plot.tabIndex = 0;
   plot.replaceChildren(bars);
+  plot.scrollLeft = 0;
   legend.hidden = !series.length;
   legend.replaceChildren(...series.map(({ label, color }) => {
     const item = element('li');
@@ -79,20 +91,37 @@ function renderBars(rows, series = []) {
   }));
 }
 
-function renderAnnualCounts(years, series, counts, totals, totalLabel) {
+function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares = false, sources } = {}) {
   renderBars(years.map((year, index) => ({
     label: year + ' 年',
     segments: series.map((item, position) => ({ ...item, value: counts[index][position] })),
   })), series);
-  renderTable(['年度', ...series.map(({ label }) => label), totalLabel], counts.map((row, index) => [
-    years[index] + ' 年', ...row, totals[index],
-  ]), {
-    totals: ['合計', ...series.map((_, index) => sum(counts.map(row => row[index]))), sum(totals)],
-    numeric: Array.from({ length: series.length + 1 }, (_, index) => index + 1),
+  const labels = series.map(({ label }) => label);
+  const headers = ['年度', ...labels, totalLabel];
+  if (shares) headers.push(...labels.map(label => label + '占比'));
+  if (sources) headers.push('官方試題說明');
+  const rows = counts.map((row, index) => {
+    const cells = [years[index] + ' 年', ...row, totals[index]];
+    if (shares) cells.push(...row.map(value => share(value, totals[index])));
+    if (sources) {
+      const link = element('a', 'PDF 第 ' + sources[index].page + ' 頁');
+      link.href = sources[index].url;
+      cells.push(link);
+    }
+    return cells;
+  });
+  const grandTotal = sum(totals);
+  const byType = series.map((_, index) => sum(counts.map(row => row[index])));
+  const totalRow = ['合計', ...byType, grandTotal];
+  if (shares) totalRow.push(...byType.map(value => share(value, grandTotal)));
+  if (sources) totalRow.push('');
+  renderTable(headers, rows, {
+    totals: totalRow,
+    numeric: Array.from({ length: headers.length - 1 - Number(Boolean(sources)) }, (_, index) => index + 1),
   });
 }
 
-function drawLine(points, byQuestion) {
+function drawLine(points, questionCount, sections) {
   const width = plot.clientWidth;
   const height = plot.clientHeight;
   if (!width || !height || !points.length) return;
@@ -101,12 +130,36 @@ function drawLine(points, byQuestion) {
   plot.height = Math.round(height * pixelRatio);
   const context = plot.getContext('2d');
   context.scale(pixelRatio, pixelRatio);
-  const left = 42, right = width - 17, top = 18, bottom = height - 35;
+  const byQuestion = questionCount > 0;
+  const left = 42, right = width - 17, top = byQuestion ? 35 : 18, bottom = height - 35;
   const min = byQuestion ? 0 : Math.min(50, Math.floor(Math.min(...points.map(point => point.rate)) / 10) * 10);
   const max = byQuestion ? 100 : Math.max(80, Math.ceil(Math.max(...points.map(point => point.rate)) / 10) * 10);
   const y = rate => bottom - (rate - min) / (max - min) * (bottom - top);
-  const first = points[0].position, last = points.at(-1).position;
+  const first = byQuestion ? 1 : points[0].position;
+  const last = byQuestion ? questionCount : points.at(-1).position;
   const x = position => first === last ? (left + right) / 2 : left + (position - first) / (last - first) * (right - left);
+
+  context.font = '600 12px system-ui, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  for (const [start, end, grouped] of sections) {
+    const from = start === first ? left : x(start - 0.5);
+    const to = end === last ? right : x(end + 0.5);
+    context.fillStyle = grouped ? '#e9effa' : '#e9f3ee';
+    context.fillRect(from, top, to - from, bottom - top);
+    context.fillStyle = grouped ? '#133c85' : '#124537';
+    if (to - from >= 32) context.fillText(grouped ? '題組' : '單題', (from + to) / 2, top - 12);
+    if (start !== first) {
+      context.strokeStyle = '#657970';
+      context.lineWidth = 1;
+      context.setLineDash([4, 4]);
+      context.beginPath();
+      context.moveTo(from, top);
+      context.lineTo(from, bottom);
+      context.stroke();
+      context.setLineDash([]);
+    }
+  }
 
   context.font = '12px system-ui, sans-serif';
   context.textAlign = 'right';
@@ -148,27 +201,47 @@ function drawLine(points, byQuestion) {
   context.fillText(byQuestion ? '題號' : '年度', (left + right) / 2, height - 7);
 }
 
-function initializePassRates({ years, passRates }) {
+function initializePassRates({ years, passRates, questionGroups }) {
   const yearSelect = byId('year');
   const scope = byId('scope');
+  const officialSource = byId('official-pass-source');
+  const officialRoot = 'https://cap.rcpet.edu.tw/';
   yearSelect.append(...years.map(year => new Option(year + ' 年', year)));
   let points;
-  let byQuestion;
+  let questionCount = 0;
+  let sections = [];
   function render() {
-    byQuestion = yearSelect.value !== 'all';
+    const byQuestion = yearSelect.value !== 'all';
     const type = scope.options[scope.selectedIndex].textContent;
     const selectRows = year => passRates[year].filter(([, , group]) => scope.value === 'all' || group === scope.value);
+    let sectionLabel = '';
+    sections = [];
+    questionCount = 0;
     if (byQuestion) {
       const year = yearSelect.value;
       const rows = selectRows(year);
+      questionCount = passRates[year].length;
+      const groups = questionGroups[year];
+      for (let number = 1; number <= questionCount; number++) {
+        const grouped = groups.some(([start, end]) => number >= start && number <= end);
+        const previous = sections.at(-1);
+        if (previous && previous[2] === grouped) previous[1] = number;
+        else sections.push([number, number, grouped]);
+      }
+      sectionLabel = sections.map(([start, end, grouped]) =>
+        (grouped ? '題組' : '單題') + ' ' + (start === end ? start : start + '～' + end) + ' 題').join('　');
       points = rows.map(([number, rate]) => ({ position: number, rate }));
       plotTitle.textContent = year + ' 年逐題通過率';
-      summary.textContent = type + '　' + rows.length + ' 題';
-      renderTable(['題號', '考題類型', '通過率', '原題'], rows.map(([number, rate, group]) => {
+      summary.textContent = type + '　' + rows.length + ' 題　｜　原卷 ' + sectionLabel;
+      officialSource.href = officialRoot + 'exam/' + year + '/' + year + 'exam.html';
+      officialSource.textContent = year + ' 年心測中心試題本與通過率';
+      renderTable(['題號', '試題形式', '考題類型', '全國通過率', '原題'], rows.map(([number, rate, group]) => {
+        const range = groups.find(([start, end]) => number >= start && number <= end);
+        const form = range ? '題組（' + range.join('～') + '）' : '單題';
         const link = element('a', '查看原題');
         link.href = '../#' + new URLSearchParams({ view: 'questions', year, q: year + '/' + number });
-        return [number, group === 'reading' ? '閱讀理解' : '語文知識', rate + '%', link];
-      }), { numeric: [2] });
+        return [number, form, group === 'reading' ? '閱讀理解' : '語文知識', rate + '%', link];
+      }), { numeric: [3] });
     } else {
       const aggregates = years.map(year => {
         const rows = selectRows(year);
@@ -177,15 +250,17 @@ function initializePassRates({ years, passRates }) {
       points = aggregates.map(({ year, rate }) => ({ position: Number(year), rate }));
       plotTitle.textContent = '各年平均單題通過率';
       summary.textContent = type + '　' + integer.format(sum(aggregates.map(({ count }) => count))) + ' 題';
+      officialSource.href = officialRoot + 'examination.html';
+      officialSource.textContent = '心測中心歷屆試題本與全國通過率';
       renderTable(['年度', '題數', '平均單題通過率'],
         aggregates.map(({ year, count, rate }) => [year + ' 年', count, percent(rate)]), { numeric: [1, 2] });
     }
-    plot.setAttribute('aria-label', plotTitle.textContent + '折線圖。數值見下方表格。');
-    drawLine(points, byQuestion);
+    plot.setAttribute('aria-label', plotTitle.textContent + '折線圖。' + (sectionLabel ? sectionLabel + '。' : '') + '數值見下方表格。');
+    drawLine(points, questionCount, sections);
   }
   yearSelect.addEventListener('change', render);
   scope.addEventListener('change', render);
-  new ResizeObserver(() => drawLine(points, byQuestion)).observe(plot);
+  new ResizeObserver(() => drawLine(points, questionCount, sections)).observe(plot);
   render();
 }
 
@@ -209,7 +284,7 @@ function initializeCounts(data) {
         ? '圖表範圍為網站索引中以圖表為主的選文。若要看各年圖表題，請在命題方向頁選「圖表」。'
         : '同一篇兼用白話與文言時，各自依對應的表述計入。';
     }
-    const colors = isTopic ? topicPalette : palette;
+    const colors = isTopic ? topicPalette : isExpression ? expressionPalette : palette;
     const series = positions.map(index => ({ label: source.labels[index], color: colors[index] }));
     const label = isTopic ? topicGroup.selectedOptions[0].textContent : material.selectedOptions[0].textContent;
     const unit = isTopic || isExpression ? '篇' : '題';
@@ -228,12 +303,17 @@ function initializeCounts(data) {
 
 function initializeTypes(data) {
   const questions = page === 'question-types';
-  const { labels, counts } = questions ? data.questionTypes : data.articleFormats;
+  const { labels, counts, sources, years = data.years } = questions ? data.questionTypes : data.articleFormats;
   const totals = counts.map(sum);
   const series = labels.map((label, index) => ({ label, color: palette[index] }));
-  plotTitle.textContent = questions ? '各年考題類型題數' : '各年文章體裁篇數';
-  summary.textContent = integer.format(sum(totals)) + (questions ? ' 題' : ' 篇');
-  renderAnnualCounts(data.years, series, counts, totals, questions ? '題數合計' : '篇數合計');
+  const total = sum(totals);
+  plotTitle.textContent = questions ? '各年考題類型題數' : '各年文章體裁題數';
+  const byType = labels.map((label, index) => {
+    const count = sum(counts.map(row => row[index]));
+    return label + ' ' + integer.format(count) + ' 題' + (questions ? '' : '（' + share(count, total) + '）');
+  });
+  summary.textContent = byType.join('　｜　');
+  renderAnnualCounts(years, series, counts, totals, '題數合計', { shares: !questions, sources });
 }
 
 function initializeDistractors({ years, distractors: { types, counts, individualOptions } }) {

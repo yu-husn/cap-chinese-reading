@@ -29,9 +29,9 @@
   <main id="main" class="wrap">
     <div class="controls">
       <label for="year">年度<select id="year"><option value="all">歷屆年度平均</option></select></label>
-      <label for="scope">考題類型<select id="scope"><option value="all">全部題目</option><option value="reading">閱讀理解</option><option value="knowledge">語文知識</option></select></label>
+      <label for="scope">本站考題類型<select id="scope"><option value="all">全部題目</option><option value="reading">閱讀理解</option><option value="knowledge">語文知識</option></select></label>
     </div>
-    <p class="method">通過率為有效考生答對單題的百分比。年度平均依所選範圍內的各題等權計算。</p>
+    <p class="method">各題全國通過率取自心測中心國文科資料，表示有效考生答對該題的百分比。年度平均按所選各題的通過率等權計算。單題與題組範圍依各年官方試題本，考題類型篩選採本站逐題分類。</p>
     <p id="summary" class="summary" role="status"></p>
     <figure aria-labelledby="plot-title">
       <figcaption id="plot-title"></figcaption>
@@ -48,7 +48,7 @@
   </main>
   <footer class="wrap">
     <p>臺中市長億高中簡鈺珣作品</p>
-    <a href="https://cap.rcpet.edu.tw/examination.html">心測中心歷屆官方通過率資料</a>
+    <a id="official-pass-source" href="https://cap.rcpet.edu.tw/examination.html">心測中心歷屆試題本與全國通過率</a>
   </footer>
 </body>
 </html>
