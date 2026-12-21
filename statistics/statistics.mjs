@@ -368,7 +368,7 @@ function initializeDistractors({ years, distractors: { types, counts, individual
   const colorOf = item => item.code === 'other' ? '#53615a' : palette[item.groupIndex];
   const groups = Array.from(new Map(types.map(item => [
     item.group, {
-      label: item.number ? item.number.split('-')[0] + '　' + item.group : item.group,
+      label: `${item.groupIndex + 1}　${item.group}`,
       color: colorOf(item),
     },
   ])).values());
