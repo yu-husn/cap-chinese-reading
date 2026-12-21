@@ -10,7 +10,6 @@ const coral = ['#B95064', '#DF8695', '#F3BFC7'];
 const ultramarine = ['#133C85', '#487AAA', '#91B8E4', '#CCDEF4'];
 const palette = [deepGreen[0], coral[0], ultramarine[0], deepGreen[1], coral[1], ultramarine[1]];
 const topicPalette = [...deepGreen, ...coral, ...ultramarine];
-const expressionPalette = [...palette.slice(0, 3), '#C38320'];
 const sum = values => values.reduce((total, value) => total + value, 0);
 const integer = new Intl.NumberFormat('zh-TW');
 const percent = value => value.toFixed(1) + '%';
@@ -277,7 +276,7 @@ function initializeCounts(data) {
     const grouped = isTopic ? null : source.groups[material.value];
     const counts = (isTopic ? source.counts : grouped.counts).map(row => positions.map(index => row[index]));
     const totals = isTopic ? counts.map(sum) : grouped.totals;
-    const colors = isTopic ? topicPalette : isExpression ? expressionPalette : palette;
+    const colors = isTopic ? topicPalette : palette;
     const series = positions.map(index => ({ label: source.labels[index], color: colors[index] }));
     const label = isTopic ? topicGroup.selectedOptions[0].textContent : material.selectedOptions[0].textContent;
     const unit = isTopic || isExpression ? '篇' : '題';
