@@ -32,13 +32,13 @@ for (const [index, [group]] of topics.entries()) {
   topicGroups.get(group).push(index);
 }
 const emptyYears = width => years.map(() => Array(width).fill(0));
-const tabulation = keys => Object.fromEntries(materialGroups.map(key => [
+const tabulation = (keys, groups = materialGroups) => Object.fromEntries(groups.map(key => [
   key, { counts: emptyYears(keys.length), totals: years.map(() => 0) },
 ]));
 
 const articleStats = tabulation([...modeLabels.keys()]);
 const modernWithCharts = { counts: emptyYears(modeLabels.size), totals: years.map(() => 0) };
-const directionStats = tabulation(typeLabels);
+const directionStats = tabulation(typeLabels, [...materialGroups, 'modernWithCharts']);
 const topicStats = emptyYears(topics.length);
 const articleFormatStats = emptyYears(2);
 const mainQuestionFormat = new Map([
@@ -137,7 +137,9 @@ for (const [year, number, status, , , ids] of [...questions].sort((a, b) => a[0]
   if (status !== 1) {
     const type = questionToSkill.get(ref);
     assert(type >= 0, ref);
-    for (const material of new Set(['all', ...pairs.map(([form]) => materialOf.get(form))])) {
+    const materials = new Set(['all', ...pairs.map(([form]) => materialOf.get(form))]);
+    if (materials.has('modern') || materials.has('chart')) materials.add('modernWithCharts');
+    for (const material of materials) {
       directionStats[material].counts[index][type]++;
       directionStats[material].totals[index]++;
     }
