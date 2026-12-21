@@ -167,15 +167,19 @@ const questionGroups = Object.fromEntries(years.map(year => {
 
 // The official structure tables list 語文知識, 文意理解, and 評鑑, in that order.
 const officialQuestions = JSON.parse(readFileSync(new URL('./official-question-types.json', import.meta.url), 'utf8'));
-const questionTypes = { labels: ['閱讀理解', '語文知識'], years: [], counts: [], sources: [] };
+const questionTypes = {
+  labels: ['閱讀理解（文意理解）', '閱讀理解（文本評鑑）', '語文知識'],
+  years: [],
+  counts: [],
+  sources: [],
+};
 const total = values => values.reduce((sum, value) => sum + value, 0);
 for (const { year, single, grouped, file, page } of officialQuestions) {
   const groupSize = total(questionGroups[year].map(([start, end]) => end - start + 1));
   assert.equal(total(grouped), groupSize, `Official grouped total for ${year}`);
   assert.equal(total(single) + total(grouped), passRates[year].length, `Official book size for ${year}`);
-  const knowledge = single[0] + grouped[0];
   questionTypes.years.push(String(year));
-  questionTypes.counts.push([passRates[year].length - knowledge, knowledge]);
+  questionTypes.counts.push([single[1] + grouped[1], single[2] + grouped[2], single[0] + grouped[0]]);
   questionTypes.sources.push({ url: `https://drive.google.com/file/d/${file}/view`, page });
 }
 
