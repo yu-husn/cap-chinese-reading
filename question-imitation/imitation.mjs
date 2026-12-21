@@ -128,31 +128,36 @@ function initializeImitation(data) {
   fillOptions(targetFields.mode, data.modes);
   fillOptions(targetFields.direction, data.directions);
 
-  const summary = summarizeTemplates(data.questions);
+  const summary = summarizeTemplates(data);
   const bands = data.difficultyBands.map(([label, low, high]) => `${label} ${low}–${high}%`).join('、');
   byId('template-scope').textContent =
     `${data.years[0]}～${data.years.at(-1)} 年共有 ${summary.readingCount} 題閱讀理解題。` +
-    `其中 ${summary.pairedCount} 題有體裁與表述標籤，${summary.completeCount} 題可比對三種不同的錯答。` +
-    `難度按心測中心公布的逐題通過率，依本站級距分為${bands}。`;
-  byId('template-method').textContent =
-    '先按難度、體裁、表述與命題方向的題數排序，再選一組在同類原題中共同出現過的三種錯答設計。' +
-    '同一題在每個組合只算一次。前四項題數相同時，優先列有較多可比對題目的組合。';
-  byId('template-rarity').textContent =
-    `前四項和三種錯答都相同的搭配，只有 ${summary.recurringCombinations} 組重複出現，最多 ${summary.maxExactCount} 題。` +
-    '命題方向與錯答設計採本站標籤。';
+    `其中 ${summary.pairedCount} 題有體裁與表述標籤。` +
+    `難度按心測中心公布的逐題通過率，依本站級距分為${bands}。命題方向與錯答設計採本站標籤。`;
   const list = byId('template-list');
-  for (const { difficulty, format, mode, direction, count, designs: codes, examples } of summary.templates) {
+  for (const { difficulty, format, mode, direction, count, designs: rankedDesigns } of summary.templates) {
     const row = document.createElement('li');
-    const title = document.createElement('p');
-    title.className = 'template-title';
+    const heading = document.createElement('p');
+    heading.className = 'template-heading';
+    const title = document.createElement('span');
     title.textContent = [difficulty, formats.get(format), modes.get(mode), directions.get(direction)].join('・');
-    const wrongChoices = document.createElement('p');
-    wrongChoices.textContent = codes.map(code => designs.get(code)).join('、');
-    const evidence = document.createElement('p');
-    evidence.className = 'study-source';
-    evidence.append(`同類 ${count} 題／全組 ${examples.length} 題　`,
-      ...examples.map(({ year, number }) => originalQuestionLink(year, number)));
-    row.append(title, wrongChoices, evidence);
+    const total = document.createElement('span');
+    total.className = 'template-total';
+    total.textContent = `共 ${count} 題`;
+    heading.append(title, total);
+    const wrongChoices = document.createElement('ul');
+    wrongChoices.className = 'template-designs';
+    for (const { code, examples } of rankedDesigns) {
+      const item = document.createElement('li');
+      const label = document.createElement('p');
+      label.textContent = `${designs.get(code)}　${examples.length} 題`;
+      const evidence = document.createElement('p');
+      evidence.className = 'template-references';
+      evidence.append(...examples.map(({ year, number }) => originalQuestionLink(year, number)));
+      item.append(label, evidence);
+      wrongChoices.append(item);
+    }
+    row.append(heading, wrongChoices);
     list.append(row);
   }
   byId('template-panel').hidden = !summary.templates.length;
