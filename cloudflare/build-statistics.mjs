@@ -93,6 +93,10 @@ for (const [type, [, , , byYear]] of skills.entries()) {
     }
   }
 }
+for (const [ref, assessment] of Object.entries(embedded('exam-reading-assessments'))) {
+  assert(questionToSkill.has(ref), `Official reading assessment on a non-reading question: ${ref}`);
+  assert(assessment === '文意理解' || assessment === '文本評鑑', `Unknown reading assessment: ${ref}`);
+}
 
 const articlePairs = new Map(articles.map(([id]) => [id, new Map()]));
 const articleModes = new Map(articles.map(([id]) => [id, new Set((subtypes.articles[id] ?? [])
