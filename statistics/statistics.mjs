@@ -138,7 +138,7 @@ function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares 
   renderTable(headers, rows, { totals: totalRow, numeric });
 }
 
-function drawLines(canvas, series, { questionCount = 0, sections = [], rateTicks = null } = {}) {
+function drawLines(canvas, series, { questionCount = 0, sections = [], rateTicks = null, expandedRange = null } = {}) {
   const points = series.flatMap(item => item.points);
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -153,7 +153,15 @@ function drawLines(canvas, series, { questionCount = 0, sections = [], rateTicks
   const left = 42, right = width - 17, top = byQuestion ? 35 : 18, bottom = height - 35;
   const min = fixedScale ? 0 : Math.min(50, Math.floor(Math.min(...points.map(point => point.rate)) / 10) * 10);
   const max = fixedScale ? 100 : Math.max(80, Math.ceil(Math.max(...points.map(point => point.rate)) / 10) * 10);
-  const y = rate => bottom - (rate - min) / (max - min) * (bottom - top);
+  const [lower, upper] = expandedRange ?? [min, max];
+  const endShare = 0.1;
+  function rateFraction(rate) {
+    if (!expandedRange) return (rate - min) / (max - min);
+    if (rate <= lower) return endShare * (rate - min) / (lower - min);
+    if (rate >= upper) return 1 - endShare + endShare * (rate - upper) / (max - upper);
+    return endShare + (1 - 2 * endShare) * (rate - lower) / (upper - lower);
+  }
+  const y = rate => bottom - rateFraction(rate) * (bottom - top);
   const first = byQuestion ? 1 : points[0].position;
   const last = byQuestion ? questionCount : points.at(-1).position;
   const x = position => first === last ? (left + right) / 2 : left + (position - first) / (last - first) * (right - left);
@@ -194,6 +202,19 @@ function drawLines(canvas, series, { questionCount = 0, sections = [], rateTicks
     context.lineTo(right, y(rate));
     context.stroke();
     context.fillText(rate + '%', left - 7, y(rate));
+  }
+  if (expandedRange) {
+    context.strokeStyle = '#657970';
+    context.lineWidth = 1;
+    context.beginPath();
+    for (const rate of expandedRange) {
+      const change = y(rate);
+      context.moveTo(left - 3, change + 3);
+      context.lineTo(left + 3, change - 3);
+      context.moveTo(left - 3, change + 7);
+      context.lineTo(left + 3, change + 1);
+    }
+    context.stroke();
   }
 
   context.lineWidth = 2.3;
@@ -355,7 +376,10 @@ function initializeFormatRates({ years, passRates, articleFormats }) {
   ]), { target: byId('format-rate-values'), numeric: [1, 2, 3] });
   renderLegend(byId('format-rate-legend'), series);
   const canvas = byId('format-rate-plot');
-  const draw = () => drawLines(canvas, series, { rateTicks: [0, 40, 50, 60, 70, 100] });
+  const draw = () => drawLines(canvas, series, {
+    rateTicks: [0, 40, 50, 60, 70, 100],
+    expandedRange: [40, 80],
+  });
   draw();
   new ResizeObserver(draw).observe(canvas);
 }
