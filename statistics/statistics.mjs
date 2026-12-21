@@ -138,7 +138,7 @@ function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares 
   renderTable(headers, rows, { totals: totalRow, numeric });
 }
 
-function drawLines(canvas, series, { questionCount = 0, sections = [], fullScale = false } = {}) {
+function drawLines(canvas, series, { questionCount = 0, sections = [], rateTicks = null } = {}) {
   const points = series.flatMap(item => item.points);
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -149,7 +149,7 @@ function drawLines(canvas, series, { questionCount = 0, sections = [], fullScale
   const context = canvas.getContext('2d');
   context.scale(pixelRatio, pixelRatio);
   const byQuestion = questionCount > 0;
-  const fixedScale = byQuestion || fullScale;
+  const fixedScale = byQuestion || rateTicks !== null;
   const left = 42, right = width - 17, top = byQuestion ? 35 : 18, bottom = height - 35;
   const min = fixedScale ? 0 : Math.min(50, Math.floor(Math.min(...points.map(point => point.rate)) / 10) * 10);
   const max = fixedScale ? 100 : Math.max(80, Math.ceil(Math.max(...points.map(point => point.rate)) / 10) * 10);
@@ -184,7 +184,9 @@ function drawLines(canvas, series, { questionCount = 0, sections = [], fullScale
   context.textAlign = 'right';
   context.textBaseline = 'middle';
   context.fillStyle = '#4b6157';
-  for (let rate = min; rate <= max; rate += fixedScale ? 20 : 10) {
+  const tickStep = fixedScale ? 20 : 10;
+  const ticks = rateTicks ?? Array.from({ length: 1 + (max - min) / tickStep }, (_, index) => min + index * tickStep);
+  for (const rate of ticks) {
     context.strokeStyle = '#d7dfd7';
     context.lineWidth = 1;
     context.beginPath();
@@ -353,7 +355,7 @@ function initializeFormatRates({ years, passRates, articleFormats }) {
   ]), { target: byId('format-rate-values'), numeric: [1, 2, 3] });
   renderLegend(byId('format-rate-legend'), series);
   const canvas = byId('format-rate-plot');
-  const draw = () => drawLines(canvas, series, { fullScale: true });
+  const draw = () => drawLines(canvas, series, { rateTicks: [0, 40, 50, 60, 70, 100] });
   draw();
   new ResizeObserver(draw).observe(canvas);
 }
