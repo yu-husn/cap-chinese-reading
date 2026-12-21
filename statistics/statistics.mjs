@@ -299,13 +299,14 @@ function initializeTypes(data) {
   const totals = counts.map(sum);
   const series = labels.map((label, index) => ({ label, color: palette[index] }));
   const total = sum(totals);
-  plotTitle.textContent = questions ? '各年考題類型題數' : '各年文章體裁題數';
+  const unit = questions ? '題' : '篇';
+  plotTitle.textContent = questions ? '各年考題類型題數' : '各年文章體裁篇數';
   const byType = labels.map((label, index) => {
     const count = sum(counts.map(row => row[index]));
-    return label + ' ' + integer.format(count) + ' 題' + (questions ? '' : '（' + share(count, total) + '）');
+    return label + ' ' + integer.format(count) + ' ' + unit + (questions ? '' : '（' + share(count, total) + '）');
   });
   summary.textContent = byType.join('　｜　');
-  renderAnnualCounts(years, series, counts, totals, '題數合計', { shares: !questions, sources });
+  renderAnnualCounts(years, series, counts, totals, unit + '數合計', { shares: !questions, sources });
 }
 
 function initializeDistractors({ years, distractors: { types, counts, individualOptions } }) {

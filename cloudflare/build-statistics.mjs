@@ -41,13 +41,6 @@ const modernWithCharts = { counts: emptyYears(modeLabels.size), totals: years.ma
 const directionStats = tabulation(typeLabels);
 const topicStats = emptyYears(topics.length);
 const articleFormatStats = emptyYears(2);
-const mainQuestionFormat = new Map([
-  ['106-5', 'classical'], // The four passages appear in the choices.
-  ['108-3', 'modern'], // The four news excerpts appear in the choices.
-  ['108-34', 'classical'], // The question checks the classical quotations.
-  ['108-35', 'modern'], // The article's main text is modern prose.
-  ['110-48', 'classical'], // Both passages are classical, with a supporting timeline.
-]);
 const passRates = Object.fromEntries(years.map(year => [year, []]));
 const optionLabels = [...html.match(/const optionLogicLabels = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)]
   .map(([, label]) => label);
@@ -121,10 +114,6 @@ for (const [year, number, status, , , ids] of [...questions].sort((a, b) => a[0]
     const ref = `${year}-${number}`;
     const type = questionToSkill.get(ref);
     assert(type >= 0, ref);
-    const formats = new Set(pairs.map(([form]) => materialOf.get(form) === 'classical' ? 'classical' : 'modern'));
-    const main = mainQuestionFormat.get(ref) ?? (formats.size === 1 ? [...formats][0] : undefined);
-    assert(main && (!formats.size || formats.has(main)), `Missing main question format: ${ref}`);
-    articleFormatStats[index][main === 'classical' ? 1 : 0]++;
     for (const material of new Set(['all', ...pairs.map(([form]) => materialOf.get(form))])) {
       directionStats[material].counts[index][type]++;
       directionStats[material].totals[index]++;
@@ -184,9 +173,10 @@ for (const { year, single, grouped, file, page } of officialQuestions) {
   questionTypes.sources.push({ url: `https://drive.google.com/file/d/${file}/view`, page });
 }
 
-// Whole-selection classifications where the item also indexes another medium.
+// Main formats for readings that contain quotations or more than one medium.
 const primaryMaterial = new Map([
-  ['108-34', 'modern'], // The white-prose text frames the classical quotations.
+  ['108-34', 'classical'], // The official explanation treats the bonsai selection as classical.
+  ['108-35-36', 'modern'], // The essay quotes Classical Chinese within modern prose.
   ['112-21', 'chart'], // Tea export table is the catalogued reading unit.
   ['114-6', 'chart'], // The infographic itself is the catalogued reading unit.
 ]);
@@ -196,29 +186,36 @@ for (const [id, year, , , , topic] of articles) {
   const pairs = articlePairs.get(id);
   const tagged = articleModes.get(id);
   const modes = tagged.size ? tagged : new Set(pairs.keys());
+  const materials = new Set([...pairs.values()].flatMap(set => [...set]));
+  const material = primaryMaterial.get(id) ?? (materials.size === 1 ? [...materials][0] : undefined);
   assert(modes.size && index !== undefined && topics[topic - 1], id);
+  assert(materialGroups.includes(material) && material !== 'all', `Missing primary format for ${id}`);
+  articleFormatStats[index][Number(material === 'classical')]++;
   articleStats.all.totals[index]++;
+  articleStats[material].totals[index]++;
   topicStats[index][topic - 1]++;
-  const materialsForArticle = new Set();
+  if (material !== 'classical') modernWithCharts.totals[index]++;
   for (const mode of modes) {
     const modeIndex = modeKeys.indexOf(mode);
     assert(modeIndex >= 0, id);
     articleStats.all.counts[index][modeIndex]++;
-    const override = primaryMaterial.get(id);
-    const materials = override ? new Set([override]) : pairs.get(mode);
-    assert(materials?.size, `Missing mode/material attribution for ${id} ${mode}`);
-    for (const material of materials) {
-      articleStats[material].counts[index][modeIndex]++;
-      materialsForArticle.add(material);
-    }
-    if (materials.has('modern') || materials.has('chart')) {
-      modernWithCharts.counts[index][modeIndex]++;
-    }
+    articleStats[material].counts[index][modeIndex]++;
+    if (material !== 'classical') modernWithCharts.counts[index][modeIndex]++;
   }
-  for (const material of materialsForArticle) articleStats[material].totals[index]++;
-  if (materialsForArticle.has('modern') || materialsForArticle.has('chart')) modernWithCharts.totals[index]++;
 }
 assert.equal(articlePairs.size, articles.length);
+
+// Independent readings and charts whose question cards have no separate selection record.
+const formatSelections = JSON.parse(readFileSync(new URL('./article-format-selections.json', import.meta.url), 'utf8'));
+const selectionIds = new Set(articlePairs.keys());
+for (const [id, format] of formatSelections) {
+  const [, year, first, last = first] = id.match(/^(\d{3})-(\d+)(?:-(\d+))?/) ?? [];
+  assert(materialOf.has(format) && passRates[year]?.some(([number, , type]) =>
+    number >= Number(first) && number <= Number(last) && type === 'reading'), id);
+  assert(!selectionIds.has(id), `Duplicate selection: ${id}`);
+  selectionIds.add(id);
+  articleFormatStats[yearIndex.get(Number(year))][Number(materialOf.get(format) === 'classical')]++;
+}
 
 writeFileSync(destination, JSON.stringify({
   years,
