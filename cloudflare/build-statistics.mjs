@@ -41,7 +41,17 @@ const modernWithCharts = { counts: emptyYears(modeLabels.size), totals: years.ma
 const directionStats = tabulation(typeLabels);
 const topicStats = emptyYears(topics.length);
 const articleFormatStats = emptyYears(2);
+const mainQuestionFormat = new Map([
+  ['103-16', 'classical'], ['103-26', 'classical'], ['104-26', 'classical'], ['105-28', 'classical'],
+  ['106-5', 'classical'], ['106-25', 'classical'], ['106-29', 'classical'], ['106-30', 'classical'],
+  ['107-25', 'classical'], ['108-15', 'classical'], ['108-17', 'classical'], ['108-34', 'classical'],
+  ['108-35', 'modern'], ['108-40', 'classical'],
+  ['110-48', 'classical'],
+]);
+const articleFormatQuestions = Object.fromEntries(years.map(year => [year, [[], []]]));
 const passRates = Object.fromEntries(years.map(year => [year, []]));
+const knowledgeQuestions = new Set(questions.filter(([, , status]) => status === 1)
+  .map(([year, number]) => `${year}-${number}`));
 const optionLabels = [...html.match(/const optionLogicLabels = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)]
   .map(([, label]) => label);
 const guide = html.match(/const distractorGuide = \[([\s\S]*?)\n\];/)[1];
@@ -60,6 +70,7 @@ const answerKeys = embedded('exam-answer-keys');
 const optionLogic = embedded('exam-option-logic');
 
 for (const [ref, options] of Object.entries(optionLogic)) {
+  if (knowledgeQuestions.has(ref)) continue;
   const [year, number] = ref.split('-').map(Number);
   const index = yearIndex.get(year);
   const answer = answerKeys[year]?.[1]?.[number - 1];
@@ -93,9 +104,11 @@ for (const [type, [, , , byYear]] of skills.entries()) {
     }
   }
 }
-for (const [ref, assessment] of Object.entries(embedded('exam-reading-assessments'))) {
-  assert(questionToSkill.has(ref), `Official reading assessment on a non-reading question: ${ref}`);
-  assert(assessment === '文意理解' || assessment === '文本評鑑', `Unknown reading assessment: ${ref}`);
+const officialAssessments = embedded('exam-official-assessments');
+for (const [ref, assessment] of Object.entries(officialAssessments)) {
+  const matches = assessment === '語文知識' ? knowledgeQuestions.has(ref) :
+    (assessment === '文意理解' || assessment === '文本評鑑') && questionToSkill.has(ref);
+  assert(matches, `Official assessment does not match classification: ${ref}`);
 }
 
 const articlePairs = new Map(articles.map(([id]) => [id, new Map()]));
@@ -114,8 +127,14 @@ for (const [year, number, status, , , ids] of [...questions].sort((a, b) => a[0]
 
   const pairs = textClasses[year][number];
   assert(pairs.every(([form, mode]) => materialOf.has(form) && modeLabels.has(mode)), `${year}-${number}`);
+  const ref = `${year}-${number}`;
+  const formats = new Set(pairs.map(([form]) => materialOf.get(form) === 'classical' ? 'classical' : 'modern'));
+  const main = mainQuestionFormat.get(ref) ?? (formats.size <= 1 ? [...formats][0] ?? 'modern' : undefined);
+  assert(main, `Missing primary question format: ${ref}`);
+  const formatIndex = Number(main === 'classical');
+  articleFormatStats[index][formatIndex]++;
+  articleFormatQuestions[year][formatIndex].push(number);
   if (status !== 1) {
-    const ref = `${year}-${number}`;
     const type = questionToSkill.get(ref);
     assert(type >= 0, ref);
     for (const material of new Set(['all', ...pairs.map(([form]) => materialOf.get(form))])) {
@@ -172,6 +191,15 @@ for (const { year, single, grouped, file, page } of officialQuestions) {
   const groupSize = total(questionGroups[year].map(([start, end]) => end - start + 1));
   assert.equal(total(grouped), groupSize, `Official grouped total for ${year}`);
   assert.equal(total(single) + total(grouped), passRates[year].length, `Official book size for ${year}`);
+  const itemAssessments = passRates[year].map(([number]) => officialAssessments[`${year}-${number}`]);
+  if (itemAssessments.every(Boolean)) {
+    const types = ['語文知識', '文意理解', '文本評鑑'];
+    const inGroup = number => questionGroups[year].some(([first, last]) => number >= first && number <= last);
+    const countTypes = grouped => types.map(type => itemAssessments.filter((value, index) =>
+      value === type && inGroup(passRates[year][index][0]) === grouped).length);
+    assert.deepEqual(countTypes(false), single, `Official single-item assessments for ${year}`);
+    assert.deepEqual(countTypes(true), grouped, `Official grouped assessments for ${year}`);
+  }
   questionTypes.years.push(String(year));
   questionTypes.counts.push([single[1] + grouped[1], single[2] + grouped[2], single[0] + grouped[0]]);
   questionTypes.sources.push({ url: `https://drive.google.com/file/d/${file}/view`, page });
@@ -194,7 +222,6 @@ for (const [id, year, , , , topic] of articles) {
   const material = primaryMaterial.get(id) ?? (materials.size === 1 ? [...materials][0] : undefined);
   assert(modes.size && index !== undefined && topics[topic - 1], id);
   assert(materialGroups.includes(material) && material !== 'all', `Missing primary format for ${id}`);
-  articleFormatStats[index][Number(material === 'classical')]++;
   articleStats.all.totals[index]++;
   articleStats[material].totals[index]++;
   topicStats[index][topic - 1]++;
@@ -209,24 +236,12 @@ for (const [id, year, , , , topic] of articles) {
 }
 assert.equal(articlePairs.size, articles.length);
 
-// Independent readings and charts whose question cards have no separate selection record.
-const formatSelections = JSON.parse(readFileSync(new URL('./article-format-selections.json', import.meta.url), 'utf8'));
-const selectionIds = new Set(articlePairs.keys());
-for (const [id, format] of formatSelections) {
-  const [, year, first, last = first] = id.match(/^(\d{3})-(\d+)(?:-(\d+))?/) ?? [];
-  assert(materialOf.has(format) && passRates[year]?.some(([number, , type]) =>
-    number >= Number(first) && number <= Number(last) && type === 'reading'), id);
-  assert(!selectionIds.has(id), `Duplicate selection: ${id}`);
-  selectionIds.add(id);
-  articleFormatStats[yearIndex.get(Number(year))][Number(materialOf.get(format) === 'classical')]++;
-}
-
 writeFileSync(destination, JSON.stringify({
   years,
   passRates,
   questionGroups,
   questionTypes,
-  articleFormats: { labels: ['白話（含圖表）', '文言文'], counts: articleFormatStats },
+  articleFormats: { labels: ['白話（含圖表）', '文言文'], counts: articleFormatStats, questions: articleFormatQuestions },
   articles: { labels: [...modeLabels.values()], groups: { ...articleStats, modernWithCharts } },
   directions: { labels: typeLabels, groups: directionStats },
   distractors: { types: distractorTypes, counts: optionCounts, individualOptions },

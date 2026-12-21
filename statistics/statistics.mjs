@@ -90,7 +90,7 @@ function renderBars(rows, series = []) {
   }));
 }
 
-function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares = false, sources } = {}) {
+function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares = false, sources, classicalQuestions } = {}) {
   renderBars(years.map((year, index) => ({
     label: year + ' 年',
     segments: series.map((item, position) => ({ ...item, value: counts[index][position] })),
@@ -98,14 +98,30 @@ function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares 
   const labels = series.map(({ label }) => label);
   const headers = ['年度', ...labels, totalLabel];
   if (shares) headers.push(...labels.map(label => label + '占比'));
+  const numeric = headers.slice(1).map((_, index) => index + 1);
   if (sources) headers.push('官方試題說明');
+  if (classicalQuestions) headers.push('文言文題號');
   const rows = counts.map((row, index) => {
-    const cells = [years[index] + ' 年', ...row, totals[index]];
+    const year = years[index];
+    const cells = [year + ' 年', ...row, totals[index]];
     if (shares) cells.push(...row.map(value => share(value, totals[index])));
     if (sources) {
       const link = element('a', 'PDF 第 ' + sources[index].page + ' 頁');
       link.href = sources[index].url;
       cells.push(link);
+    }
+    if (classicalQuestions) {
+      const questions = classicalQuestions[year][1];
+      const details = element('details');
+      details.append(element('summary', '查看 ' + questions.length + ' 題'));
+      questions.forEach((number, position) => {
+        const link = element('a', String(number));
+        link.href = '../#' + new URLSearchParams({ view: 'questions', year, q: year + '/' + number });
+        link.setAttribute('aria-label', year + ' 年第 ' + number + ' 題');
+        if (position) details.append('、');
+        details.append(link);
+      });
+      cells.push(details);
     }
     return cells;
   });
@@ -114,10 +130,8 @@ function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares 
   const totalRow = ['合計', ...byType, grandTotal];
   if (shares) totalRow.push(...byType.map(value => share(value, grandTotal)));
   if (sources) totalRow.push('');
-  renderTable(headers, rows, {
-    totals: totalRow,
-    numeric: Array.from({ length: headers.length - 1 - Number(Boolean(sources)) }, (_, index) => index + 1),
-  });
+  if (classicalQuestions) totalRow.push('');
+  renderTable(headers, rows, { totals: totalRow, numeric });
 }
 
 function drawLine(points, questionCount, sections) {
@@ -299,14 +313,15 @@ function initializeTypes(data) {
   const totals = counts.map(sum);
   const series = labels.map((label, index) => ({ label, color: palette[index] }));
   const total = sum(totals);
-  const unit = questions ? '題' : '篇';
-  plotTitle.textContent = questions ? '各年考題類型題數' : '各年文章體裁篇數';
+  plotTitle.textContent = questions ? '各年考題類型題數' : '各年文章體裁題數';
   const byType = labels.map((label, index) => {
     const count = sum(counts.map(row => row[index]));
-    return label + ' ' + integer.format(count) + ' ' + unit + (questions ? '' : '（' + share(count, total) + '）');
+    return label + ' ' + integer.format(count) + ' 題' + (questions ? '' : '（' + share(count, total) + '）');
   });
   summary.textContent = byType.join('　｜　');
-  renderAnnualCounts(years, series, counts, totals, unit + '數合計', { shares: !questions, sources });
+  renderAnnualCounts(years, series, counts, totals, '題數合計', {
+    shares: !questions, sources, classicalQuestions: questions ? undefined : data.articleFormats.questions,
+  });
 }
 
 function initializeDistractors({ years, distractors: { types, counts, individualOptions } }) {
