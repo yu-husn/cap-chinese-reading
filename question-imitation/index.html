@@ -30,13 +30,24 @@
         <legend class="visually-hidden">仿作條件</legend>
 
         <fieldset class="imitation-section">
-          <legend>參考原題</legend>
+          <legend>常見命題組合</legend>
+          <label class="study-field" for="common-template">
+            <span class="visually-hidden">常見命題組合</span>
+            <select id="common-template" aria-describedby="common-template-help">
+              <option value="">選擇常見命題組合</option>
+            </select>
+          </label>
+          <p class="study-source" id="common-template-help">套用後可調整各項條件，內容主題請自行選擇。</p>
+        </fieldset>
+
+        <fieldset class="imitation-section">
+          <legend>參考原題（選填）</legend>
           <div class="imitation-grid two-columns">
             <label class="study-field" for="exam-year">會考年度
-              <select id="exam-year" required><option value="">點選年代</option></select>
+              <select id="exam-year"><option value="">點選年代</option></select>
             </label>
             <label class="study-field" for="exam-question">題號
-              <select id="exam-question" required disabled><option value="">點選題號</option></select>
+              <select id="exam-question" disabled><option value="">點選題號</option></select>
             </label>
           </div>
           <p id="reference-status" class="study-source" role="status">正在載入歷屆考題。</p>

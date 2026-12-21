@@ -29,6 +29,7 @@ const byId = id => document.getElementById(id);
 const form = byId('imitation-form');
 const year = byId('exam-year');
 const question = byId('exam-question');
+const commonTemplate = byId('common-template');
 const targetFields = Object.fromEntries(['difficulty', 'topic', 'format', 'mode', 'direction'].map(id => [id, byId(id)]));
 const distractorFields = byId('distractor-fields');
 const addDistractor = byId('add-distractor');
@@ -129,25 +130,32 @@ function initializeImitation(data) {
   fillOptions(targetFields.direction, data.directions);
 
   const summary = summarizeTemplates(data);
+  const presetFields = ['difficulty', 'format', 'mode', 'direction'];
+  const templateLabel = ({ difficulty, format, mode, direction }) =>
+    [difficulty, formats.get(format), modes.get(mode), directions.get(direction)].join('・');
+  fillOptions(commonTemplate, summary.templates.map((template, index) => [
+    String(index + 1), `${templateLabel(template)}（${template.count} 題）`,
+  ]));
+  commonTemplate.disabled = !summary.templates.length;
   const bands = data.difficultyBands.map(([label, low, high]) => `${label} ${low}–${high}%`).join('、');
   byId('template-scope').textContent =
     `${data.years[0]}～${data.years.at(-1)} 年共有 ${summary.readingCount} 題閱讀理解題。` +
     `其中 ${summary.pairedCount} 題有體裁與表述標籤。` +
     `難度按心測中心公布的逐題通過率，依本站級距分為${bands}。命題方向與錯答設計採本站標籤。`;
   const list = byId('template-list');
-  for (const { difficulty, format, mode, direction, count, designs: rankedDesigns } of summary.templates) {
+  for (const template of summary.templates) {
     const row = document.createElement('li');
     const heading = document.createElement('p');
     heading.className = 'template-heading';
     const title = document.createElement('span');
-    title.textContent = [difficulty, formats.get(format), modes.get(mode), directions.get(direction)].join('・');
+    title.textContent = templateLabel(template);
     const total = document.createElement('span');
     total.className = 'template-total';
-    total.textContent = `共 ${count} 題`;
+    total.textContent = `共 ${template.count} 題`;
     heading.append(title, total);
     const wrongChoices = document.createElement('ul');
     wrongChoices.className = 'template-designs';
-    for (const { code, examples } of rankedDesigns) {
+    for (const { code, examples } of template.designs) {
       const item = document.createElement('li');
       const label = document.createElement('p');
       label.textContent = `${designs.get(code)}　${examples.length} 題`;
@@ -228,15 +236,16 @@ function initializeImitation(data) {
     const labels = byId('reference-tags');
     labels.replaceChildren();
     byId('reference-info').hidden = !reference;
-    const values = [reference?.difficulty, reference?.topic, reference?.primaryFormat ?? reference?.formats[0],
-      reference?.modes[0], reference?.direction];
-    Object.values(targetFields).forEach((select, index) => { select.value = values[index] ?? ''; });
-    loadDesigns(reference?.distractors ?? []);
-    renderPairing();
     if (!reference) {
       referenceStatus.textContent = '選定年度和題號後，會套用本站已有的標籤。';
       return;
     }
+    commonTemplate.value = '';
+    const values = [reference.difficulty, reference.topic, reference.primaryFormat ?? reference.formats[0],
+      reference.modes[0], reference.direction];
+    Object.values(targetFields).forEach((select, index) => { select.value = values[index] ?? ''; });
+    loadDesigns(reference.distractors);
+    renderPairing();
 
     const numberLabel = `第 ${reference.number} 題`;
     const title = reference.title === numberLabel ? '' : ` · ${reference.title}`;
@@ -284,9 +293,24 @@ function initializeImitation(data) {
 
   year.addEventListener('change', () => { loadQuestionOptions(); writeLocation(); });
   question.addEventListener('change', () => { renderReference(); writeLocation(); });
-  targetFields.format.addEventListener('change', renderPairing);
-  targetFields.mode.addEventListener('change', renderPairing);
-  distractorFields.addEventListener('change', updateDesignChoices);
+  commonTemplate.addEventListener('change', () => {
+    const template = summary.templates[Number(commonTemplate.value) - 1];
+    if (!template) return;
+    for (const field of presetFields) targetFields[field].value = template[field];
+    loadDesigns(template.designs.map(({ code }) => code));
+    renderPairing();
+    if (reference) referenceStatus.textContent = '';
+  });
+  for (const field of presetFields) {
+    targetFields[field].addEventListener('change', () => {
+      commonTemplate.value = '';
+      if (field === 'format' || field === 'mode') renderPairing();
+    });
+  }
+  distractorFields.addEventListener('change', () => {
+    commonTemplate.value = '';
+    updateDesignChoices();
+  });
   addDistractor.addEventListener('click', () => {
     addDesignSelect().focus();
     updateDesignChoices();
@@ -325,6 +349,7 @@ function initializeImitation(data) {
   const params = new URLSearchParams(location.search);
   year.value = data.years.includes(params.get('year')) ? params.get('year') : '';
   loadQuestionOptions(params.get('question') ?? '');
+  if (!reference) loadDesigns([]);
   byId('imitation-controls').disabled = false;
 }
 

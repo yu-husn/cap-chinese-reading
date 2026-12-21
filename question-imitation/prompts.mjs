@@ -33,12 +33,16 @@ function referenceSection(reference) {
   ].filter(Boolean).join('\n');
 }
 
-function checklistSection(checklist) {
+function checklistItems(checklist) {
+  return checklist.map((item, index) => `${index + 1}. ${item}`);
+}
+
+function checklistSection(checklist = []) {
   return [
     '【命題檢核表】',
-    '依下列原序逐項判定「通過」或「未通過」，使用表格列出「序號｜檢核項目｜判定｜引用題稿中可核對的內容｜具體修改」。缺少判斷依據時，標為未通過並寫出缺項。通過項可在「具體修改」欄填「無」。',
+    '依檢核項目的原有順序逐項判定「通過」或「未通過」，使用表格列出「序號｜檢核項目｜判定｜引用題稿中可核對的內容｜具體修改」。缺少判斷依據時，標為未通過並寫出缺項。通過項可在「具體修改」欄填「無」。',
     '第 17、18 項涉及題稿以外的既有教材或歷年試題。缺少獨立比對證據時，判定填「需教師查證」，並列出需查對的材料與範圍。',
-    ...checklist.map((item, index) => `${index + 1}. ${item}`),
+    ...checklistItems(checklist),
   ].join('\n');
 }
 
@@ -58,9 +62,14 @@ export function buildImitationPrompt(options, checklist = []) {
   return [
     [
       '你是熟悉臺灣國中教育會考的國文命題教師。請用臺灣繁體中文命製一題原創仿題，適合國中學生作答。附上題目所需的完整材料，設四個選項（A）至（D），其中一個為唯一最佳答案。學生作答所需的依據要能在題目給的材料中找到。',
-      '有參考題時，沿用要測的能力和有效的線索安排，重新設計選文、情境、題幹與四個選項。題幹問什麼，答案就回應什麼。正答由材料支持，干擾選項各有具體錯處。以線索分布、推理步驟和干擾選項的接近程度調整難度。原題通過率僅供對照，仿題的難度是預估。',
+      '有參考題時，依本次選定的命題條件與干擾設計出題，參考原題中適用的線索安排，重新設計選文、情境、題幹與四個選項。題幹問什麼，答案就回應什麼。正答由材料支持，干擾選項各有具體錯處。以線索分布、推理步驟和干擾選項的接近程度調整難度。原題通過率僅供對照，仿題的難度是預估。',
     ].join('\n'),
     constraints.length ? ['【命題條件】', ...constraints].join('\n') : '',
+    checklist.length ? [
+      '【出題規則】',
+      '開始撰寫選文、題幹與選項時，必須遵守以下每一項命題要求。先修正能確認不符合要求的內容，再交付完整題稿。',
+      ...checklistItems(checklist),
+    ].join('\n') : '',
     referenceSection(reference),
     [
       '【干擾選項】',
@@ -95,7 +104,7 @@ export function buildImitationPrompt(options, checklist = []) {
       image ? '3. 獨立提供圖像生成提示及圖像的替代文字。' : '',
       `${image ? '4.' : '3.'} 附逐項命題檢核表。先修正會造成兩個答案都成立、資料不足或來源不明的問題，再交付題稿。檢核表須依交付版本如實填寫。`,
     ].filter(Boolean).join('\n'),
-    checklistSection(checklist),
+    checklistSection(),
   ].filter(Boolean).join('\n\n');
 }
 
