@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="選擇歷屆會考國文原題，帶入文章、考題與錯答設計標籤，整理仿作指令及命題檢核。">
+  <link rel="canonical" href="https://cap-chinese-reading.appreciate1004.workers.dev/question-imitation/">
+  <title>會考題仿作｜鈺珣的會考國文</title>
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="./imitation.css">
+  <script type="module" src="./imitation.mjs"></script>
+</head>
+<body>
+  <a class="study-skip" href="#main">跳到仿作條件</a>
+  <header class="study-header">
+    <div class="study-wrap">
+      <a href="../">← 返回首頁</a>
+      <h1>會考題仿作</h1>
+    </div>
+  </header>
+  <main id="main" class="study-wrap" tabindex="-1">
+    <form id="imitation-form">
+      <fieldset id="imitation-controls" class="imitation-controls" disabled>
+        <legend class="visually-hidden">仿作條件</legend>
+
+        <fieldset class="imitation-section">
+          <legend>參考原題</legend>
+          <div class="imitation-grid two-columns">
+            <label class="study-field" for="exam-year">會考年度
+              <select id="exam-year" required><option value="">點選年代</option></select>
+            </label>
+            <label class="study-field" for="exam-question">題號
+              <select id="exam-question" required disabled><option value="">點選題號</option></select>
+            </label>
+          </div>
+          <p id="reference-status" class="study-source" role="status">正在載入歷屆考題。</p>
+          <div id="reference-info" class="reference-info" hidden>
+            <div class="reference-heading">
+              <p id="reference-title"></p>
+              <a id="reference-link" href="../" target="_blank" rel="noopener">另開原題</a>
+            </div>
+            <ul class="reference-tags" id="reference-tags" aria-label="原題標籤"></ul>
+          </div>
+        </fieldset>
+
+        <fieldset class="imitation-section">
+          <legend>難度</legend>
+          <label class="study-field narrow-field" for="difficulty">
+            <span class="visually-hidden">難度</span>
+            <select id="difficulty" required>
+              <option value="">選擇難度</option>
+              <option value="難">難</option><option value="中">中</option><option value="易">易</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset class="imitation-section">
+          <legend>文章</legend>
+          <div class="imitation-grid three-columns">
+            <label class="study-field" for="topic">內容主題
+              <select id="topic" required><option value="">選擇內容主題</option></select>
+            </label>
+            <label class="study-field" for="format">文章體裁
+              <select id="format" required><option value="">選擇文章體裁</option></select>
+            </label>
+            <label class="study-field" for="mode">文章表述
+              <select id="mode" required><option value="">選擇文章表述</option></select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="imitation-section">
+          <legend>考題</legend>
+          <label class="study-field narrow-field" for="direction">命題方向
+            <select id="direction" required><option value="">選擇命題方向</option></select>
+          </label>
+        </fieldset>
+
+        <fieldset class="imitation-section">
+          <legend>選項</legend>
+          <p class="imitation-label">錯答設計</p>
+          <p class="study-source" id="distractor-help">每個選單選一種，至少選擇三種不同的錯答設計。</p>
+          <div class="imitation-grid three-columns" id="distractor-fields"></div>
+          <div class="imitation-actions distractor-actions">
+            <button class="study-button" id="add-distractor" type="button">新增錯答設計</button>
+            <span id="distractor-count" class="study-source" role="status"></span>
+          </div>
+        </fieldset>
+
+        <fieldset class="imitation-section">
+          <legend>其他</legend>
+          <div class="imitation-grid three-columns">
+            <label class="study-field" for="creative">創意3發想
+              <select id="creative">
+                <option value="">不套用</option><option value="換時空">換時空</option>
+                <option value="當記者">當記者</option><option value="融生活">融生活</option>
+              </select>
+            </label>
+            <label class="study-field" for="image">圖片1生成
+              <select id="image"><option value="">不套用</option><option value="black-and-white">加入黑白線條圖指令</option></select>
+            </label>
+            <label class="study-field" for="verse">韻文1專用
+              <select id="verse"><option value="">不套用</option><option value="verse">啟用詩詞曲命題指令</option></select>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="imitation-actions generate-actions">
+          <button class="study-button primary-button" type="submit">產生仿作指令</button>
+          <span class="study-source">複製指令後，可貼到會考考題仿作小幫手。</span>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="imitation-output" id="imitation-output" aria-labelledby="imitation-title" hidden>
+      <h2 id="imitation-title">仿作指令</h2>
+      <textarea id="imitation-prompt" aria-labelledby="imitation-title" rows="10" readonly spellcheck="false"></textarea>
+      <div class="imitation-actions">
+        <button class="study-button primary-button" id="copy-imitation" type="button">複製仿作指令</button>
+        <a href="https://chatgpt.com/g/g-68d0e5e6201881919a87f0e38247be0d-hui-kao-kao-ti-fang-zuo-xiao-bang-shou" target="_blank" rel="noopener">開啟仿作小幫手（ChatGPT）</a>
+        <a href="https://gemini.google.com/gem/1DF_q7yQz9_JEuvFnC6v-B6zTFBgET-74?usp=sharing" target="_blank" rel="noopener">開啟仿作小幫手（Gemini）</a>
+        <a id="image-helper" href="https://chatgpt.com/g/g-68c36aefc4788191902776d885e548a7-guo-zhong-guo-wen-duan-kao-ming-ti-xiao-bang-shou-duan-kao-tu-pian-sheng-cheng" target="_blank" rel="noopener" hidden>開啟段考圖片生成</a>
+      </div>
+      <p class="study-source" id="imitation-status" role="status"></p>
+    </section>
+
+    <section class="imitation-output" aria-labelledby="checklist-title">
+      <h2 id="checklist-title">20 項命題檢核表</h2>
+      <p class="study-source">第 1～18 項依《命題原則》附錄一。第 19、20 項取自同一份文件的一般性原則與選項設計原則。</p>
+      <form id="review-form">
+        <label class="study-field" for="draft">仿作草稿
+          <textarea id="draft" rows="5" placeholder="貼上選文、題幹、四個選項、正答與詳解" required></textarea>
+        </label>
+        <button class="study-button" id="build-review" type="submit">產生檢核指令</button>
+      </form>
+      <div id="review-output" hidden>
+        <label class="study-field" for="review-prompt">檢核指令
+          <textarea id="review-prompt" rows="8" readonly spellcheck="false"></textarea>
+        </label>
+        <button class="study-button" id="copy-review" type="button">複製檢核指令</button>
+      </div>
+      <p class="study-source" id="review-status" role="status"></p>
+      <p id="checklist-status" role="status"></p>
+      <ol class="checklist" id="checklist" aria-label="20項命題檢核"></ol>
+    </section>
+    <noscript>啟用 JavaScript 後可查詢原題與整理仿作指令。</noscript>
+  </main>
+  <footer><div class="study-wrap">臺中市長億高中簡鈺珣作品</div></footer>
+</body>
+</html>
