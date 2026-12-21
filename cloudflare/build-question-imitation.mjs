@@ -137,6 +137,8 @@ for (const [year, number, status, , note, ids, related = ids] of catalog) {
   assert(Object.keys(choices).every(letter => ['A', 'B', 'C', 'D'].includes(letter)), `Invalid option label: ${ref}`);
   const questionDistractors = [...new Set(Object.values(choices)
     .map(([code]) => code).filter(code => distractorCodes.has(code)).map(String))];
+  const wrongChoiceDesigns = ['A', 'B', 'C', 'D'].filter(letter => letter !== answer)
+    .map(letter => choices[letter]?.[0]).map(code => distractorCodes.has(code) ? String(code) : null);
   const distractorTags = [...new Set(Object.values(choices).flatMap(([code]) => {
     if (distractorCodes.has(code)) return [optionLabels[code]];
     return typeof code === 'string' ? [code] : [];
@@ -153,8 +155,8 @@ for (const [year, number, status, , note, ids, related = ids] of catalog) {
 
   questions[year].push({
     number, title: titles.join('／') || note || `第 ${number} 題`, rate, difficulty: bands[0][0],
-    topic, formats: questionFormats, primaryFormat, modes: questionModes,
-    expressionTags, direction, distractors: questionDistractors, distractorTags, assessment, knowledge, answer, text, passage,
+    topic, formats: questionFormats, primaryFormat, modes: questionModes, materialPairs: pairs,
+    expressionTags, direction, distractors: questionDistractors, wrongChoiceDesigns, distractorTags, assessment, knowledge, answer, text, passage,
   });
 }
 
@@ -168,4 +170,4 @@ for (const refs of [directionsByQuestion.keys(), knowledgeByQuestion.keys(), Obj
   assert([...refs].every(ref => seen.has(ref)), 'Classification references an unknown question');
 }
 
-writeFileSync(destination, JSON.stringify({ years, topics, formats, modes, directions, distractors, questions }) + '\n');
+writeFileSync(destination, JSON.stringify({ years, difficultyBands, topics, formats, modes, directions, distractors, questions }) + '\n');

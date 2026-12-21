@@ -19,6 +19,13 @@
     </div>
   </header>
   <main id="main" class="study-wrap" tabindex="-1">
+    <details class="imitation-output template-panel" id="template-panel" hidden>
+      <summary>10 種會考命題組合建議</summary>
+      <p class="study-source" id="template-scope"></p>
+      <p class="study-source" id="template-method"></p>
+      <p class="study-source" id="template-rarity"></p>
+      <ol id="template-list" class="template-list"></ol>
+    </details>
     <form id="imitation-form">
       <fieldset id="imitation-controls" class="imitation-controls" disabled>
         <legend class="visually-hidden">仿作條件</legend>
@@ -74,6 +81,13 @@
           <label class="study-field narrow-field" for="direction">命題方向
             <select id="direction" required><option value="">選擇命題方向</option></select>
           </label>
+          <aside class="pairing-guide" id="pairing-guide" aria-label="本站題庫的常見命題搭配" hidden>
+            <p id="pairing-summary"></p>
+            <p id="pairing-directions"></p>
+            <p id="pairing-designs"></p>
+            <p id="pairing-pronouns"></p>
+            <p id="pairing-examples"></p>
+          </aside>
         </fieldset>
 
         <fieldset class="imitation-section">
@@ -117,8 +131,12 @@
       <textarea id="imitation-prompt" aria-labelledby="imitation-title" rows="10" readonly spellcheck="false"></textarea>
       <div class="imitation-actions">
         <button class="study-button primary-button" id="copy-imitation" type="button">複製仿作指令</button>
-        <a href="https://chatgpt.com/g/g-68d0e5e6201881919a87f0e38247be0d-hui-kao-kao-ti-fang-zuo-xiao-bang-shou" target="_blank" rel="noopener">開啟仿作小幫手（ChatGPT）</a>
-        <a href="https://gemini.google.com/gem/1DF_q7yQz9_JEuvFnC6v-B6zTFBgET-74?usp=sharing" target="_blank" rel="noopener">開啟仿作小幫手（Gemini）</a>
+      </div>
+      <div class="imitation-actions platform-links" aria-label="貼上指令的 AI 平台">
+        <a href="https://chatgpt.com/g/g-68d0e5e6201881919a87f0e38247be0d-hui-kao-kao-ti-fang-zuo-xiao-bang-shou" target="_blank" rel="noopener">ChatGPT</a>
+        <a href="https://gemini.google.com/gem/1DF_q7yQz9_JEuvFnC6v-B6zTFBgET-74?usp=sharing" target="_blank" rel="noopener">Gemini</a>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+        <a href="https://muse.ai/" target="_blank" rel="noopener">MuseAI</a>
         <a id="image-helper" href="https://chatgpt.com/g/g-68c36aefc4788191902776d885e548a7-guo-zhong-guo-wen-duan-kao-ming-ti-xiao-bang-shou-duan-kao-tu-pian-sheng-cheng" target="_blank" rel="noopener" hidden>開啟段考圖片生成</a>
       </div>
       <p class="study-source" id="imitation-status" role="status"></p>

@@ -1,4 +1,6 @@
 import { buildImitationPrompt, buildReviewPrompt } from './prompts.mjs';
+import { summarizePairing } from './pairings.mjs';
+import { summarizeTemplates } from './templates.mjs';
 
 const checklist = [
   '題幹所表達的意思完整而清楚',
@@ -42,6 +44,16 @@ function fillOptions(select, options) {
 
 function selectedLabel(select) {
   return select.value ? select.selectedOptions[0].textContent : '';
+}
+
+function originalQuestionLink(year, number) {
+  const link = document.createElement('a');
+  const params = new URLSearchParams({ view: 'questions', year, q: `${year}/${number}` });
+  link.href = `../#${params}`;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = `${year}-${number}`;
+  return link;
 }
 
 async function copyPrompt(text, status) {
@@ -116,6 +128,59 @@ function initializeImitation(data) {
   fillOptions(targetFields.mode, data.modes);
   fillOptions(targetFields.direction, data.directions);
 
+  const summary = summarizeTemplates(data.questions);
+  const bands = data.difficultyBands.map(([label, low, high]) => `${label} ${low}–${high}%`).join('、');
+  byId('template-scope').textContent =
+    `${data.years[0]}～${data.years.at(-1)} 年共有 ${summary.readingCount} 題閱讀理解題。` +
+    `其中 ${summary.pairedCount} 題有體裁與表述標籤，${summary.completeCount} 題可比對三種不同的錯答。` +
+    `難度按心測中心公布的逐題通過率，依本站級距分為${bands}。`;
+  byId('template-method').textContent =
+    '先按難度、體裁、表述與命題方向的題數排序，再選一組在同類原題中共同出現過的三種錯答設計。' +
+    '同一題在每個組合只算一次。前四項題數相同時，優先列有較多可比對題目的組合。';
+  byId('template-rarity').textContent =
+    `前四項和三種錯答都相同的搭配，只有 ${summary.recurringCombinations} 組重複出現，最多 ${summary.maxExactCount} 題。` +
+    '命題方向與錯答設計採本站標籤。';
+  const list = byId('template-list');
+  for (const { difficulty, format, mode, direction, count, designs: codes, examples } of summary.templates) {
+    const row = document.createElement('li');
+    const title = document.createElement('p');
+    title.className = 'template-title';
+    title.textContent = [difficulty, formats.get(format), modes.get(mode), directions.get(direction)].join('・');
+    const wrongChoices = document.createElement('p');
+    wrongChoices.textContent = codes.map(code => designs.get(code)).join('、');
+    const evidence = document.createElement('p');
+    evidence.className = 'study-source';
+    evidence.append(`同類 ${count} 題／全組 ${examples.length} 題　`,
+      ...examples.map(({ year, number }) => originalQuestionLink(year, number)));
+    row.append(title, wrongChoices, evidence);
+    list.append(row);
+  }
+  byId('template-panel').hidden = !summary.templates.length;
+
+  function renderPairing() {
+    const { format, mode } = targetFields;
+    const panel = byId('pairing-guide');
+    panel.hidden = !format.value || !mode.value;
+    if (panel.hidden) return;
+
+    const pairing = summarizePairing(data.questions, format.value, mode.value);
+    const countsText = (counts, labels, limit) => counts.slice(0, limit)
+      .map(([key, count]) => `${labels.get(key)} ${count} 題`).join('、');
+    const samples = byId('pairing-examples');
+    samples.replaceChildren();
+    byId('pairing-summary').textContent = pairing.count
+      ? `本站有 ${pairing.count} 題符合這個搭配，其中 ${pairing.statementCount} 題用「何者正確／何者最恰當」問法。`
+      : '本站的閱讀理解題中，這個體裁與表述搭配目前沒有題例。';
+    byId('pairing-directions').textContent = pairing.directionCounts.length
+      ? `常見命題方向　${countsText(pairing.directionCounts, directions, 2)}` : '';
+    byId('pairing-designs').textContent = pairing.designCounts.length
+      ? `${pairing.statementCount ? '這類問法的常見錯答設計' : '這個搭配的常見錯答設計'}　${countsText(pairing.designCounts, designs, 3)}` : '';
+    byId('pairing-pronouns').textContent = pairing.pronouns.length
+      ? `其中 ${pairing.pronouns.length} 題用了「混淆代詞」，可搭配文中有明確指涉對象的句子。` : '';
+    if (pairing.examples.length) samples.append('原題例子　');
+    for (const { year, number } of pairing.examples) samples.append(originalQuestionLink(year, number));
+  }
+
   const designSelects = () => [...distractorFields.querySelectorAll('select')];
   function addDesignSelect() {
     const label = document.createElement('label');
@@ -162,6 +227,7 @@ function initializeImitation(data) {
       reference?.modes[0], reference?.direction];
     Object.values(targetFields).forEach((select, index) => { select.value = values[index] ?? ''; });
     loadDesigns(reference?.distractors ?? []);
+    renderPairing();
     if (!reference) {
       referenceStatus.textContent = '選定年度和題號後，會套用本站已有的標籤。';
       return;
@@ -213,6 +279,8 @@ function initializeImitation(data) {
 
   year.addEventListener('change', () => { loadQuestionOptions(); writeLocation(); });
   question.addEventListener('change', () => { renderReference(); writeLocation(); });
+  targetFields.format.addEventListener('change', renderPairing);
+  targetFields.mode.addEventListener('change', renderPairing);
   distractorFields.addEventListener('change', updateDesignChoices);
   addDistractor.addEventListener('click', () => {
     addDesignSelect().focus();
