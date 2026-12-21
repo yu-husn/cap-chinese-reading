@@ -27,10 +27,9 @@
     </div>
   </header>
   <main id="main" class="wrap">
-    <div class="controls"><label for="material">材料<select id="material"><option value="all">全部材料</option><option value="modern">白話文</option><option value="classical">文言文</option><option value="chart">圖表</option></select></label>
+    <div class="controls"><label for="material">材料<select id="material"><option value="classical">文言文</option><option value="modernWithCharts">白話文（含圖表）</option></select></label>
     </div>
-    <p class="method">共用同一篇選文的題組只計一篇。甲乙文有各自選文時分開計。兼具兩種表述的選文，各類各計一次。</p>
-    <p class="method" id="material-note" hidden></p>
+    <p class="method">共用同一篇選文的題組只計一篇。甲乙文分開計，兼具兩種表述的選文各類各計一次。文白兼具時依各材料對應的表述計入，圖表選文歸白話文。</p>
     <p id="summary" class="summary" role="status"></p>
     <figure aria-labelledby="plot-title">
       <figcaption id="plot-title"></figcaption>

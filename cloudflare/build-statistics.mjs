@@ -37,6 +37,7 @@ const tabulation = keys => Object.fromEntries(materialGroups.map(key => [
 ]));
 
 const articleStats = tabulation([...modeLabels.keys()]);
+const modernWithCharts = { counts: emptyYears(modeLabels.size), totals: years.map(() => 0) };
 const directionStats = tabulation(typeLabels);
 const topicStats = emptyYears(topics.length);
 const articleFormatStats = emptyYears(2);
@@ -210,8 +211,12 @@ for (const [id, year, , , , topic] of articles) {
       articleStats[material].counts[index][modeIndex]++;
       materialsForArticle.add(material);
     }
+    if (materials.has('modern') || materials.has('chart')) {
+      modernWithCharts.counts[index][modeIndex]++;
+    }
   }
   for (const material of materialsForArticle) articleStats[material].totals[index]++;
+  if (materialsForArticle.has('modern') || materialsForArticle.has('chart')) modernWithCharts.totals[index]++;
 }
 assert.equal(articlePairs.size, articles.length);
 
@@ -221,7 +226,7 @@ writeFileSync(destination, JSON.stringify({
   questionGroups,
   questionTypes,
   articleFormats: { labels: ['白話（含圖表）', '文言文'], counts: articleFormatStats },
-  articles: { labels: [...modeLabels.values()], groups: articleStats },
+  articles: { labels: [...modeLabels.values()], groups: { ...articleStats, modernWithCharts } },
   directions: { labels: typeLabels, groups: directionStats },
   distractors: { types: distractorTypes, counts: optionCounts, individualOptions },
   topics: {

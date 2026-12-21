@@ -277,13 +277,6 @@ function initializeCounts(data) {
     const grouped = isTopic ? null : source.groups[material.value];
     const counts = (isTopic ? source.counts : grouped.counts).map(row => positions.map(index => row[index]));
     const totals = isTopic ? counts.map(sum) : grouped.totals;
-    if (isExpression) {
-      const note = byId('material-note');
-      note.hidden = material.value === 'all';
-      note.textContent = material.value === 'chart'
-        ? '圖表範圍為網站索引中以圖表為主的選文。若要看各年圖表題，請在命題方向頁選「圖表」。'
-        : '同一篇兼用白話與文言時，各自依對應的表述計入。';
-    }
     const colors = isTopic ? topicPalette : isExpression ? expressionPalette : palette;
     const series = positions.map(index => ({ label: source.labels[index], color: colors[index] }));
     const label = isTopic ? topicGroup.selectedOptions[0].textContent : material.selectedOptions[0].textContent;
