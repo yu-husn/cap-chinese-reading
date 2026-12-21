@@ -364,7 +364,7 @@ function initializeDistractors({ years, distractors: { types, counts, individual
   const year = byId('year');
   const type = byId('distractor-type');
   const details = byId('individual-options');
-  const labels = types.map(item => item.number ? item.number + '　' + item.label : item.label);
+  const labels = types.map(item => `${item.number ?? (item.groupIndex + 1)}　${item.label}`);
   const colorOf = item => item.code === 'other' ? '#53615a' : palette[item.groupIndex];
   const groups = Array.from(new Map(types.map(item => [
     item.group, {
@@ -390,7 +390,11 @@ function initializeDistractors({ years, distractors: { types, counts, individual
       summary.textContent += '　｜　20 種分類 ' + integer.format(sum(byYear) - separate) + ' 個，個別標記 ' + separate + ' 個';
     }
 
-    const mark = (position, value) => ({ label: types[position].label, color: colorOf(types[position]), value });
+    const mark = (position, value) => ({
+      label: types[position].code === 'other' ? labels[position] : types[position].label,
+      color: colorOf(types[position]),
+      value,
+    });
     plot.classList.toggle('category-bars', allTypes);
     if (allTypes) {
       renderBars(positions.map((position, index) => ({
