@@ -13,6 +13,8 @@ mkdir -p "$output"
 cp "$root/index.html" "$output/"
 cp -R "$root/exam" "$root/assets" "$output/"
 cp -R "$root/vendor" "$root/worksheet-docx.mjs" "$output/"
+cp -R "$root/statistics" "$output/"
+node "$root/cloudflare/build-statistics.mjs" "$root/index.html" "$output/statistics/data.json"
 if [[ "$target" == pages ]]; then
   cp "$root/cloudflare/_routes.json" "$output/"
 else

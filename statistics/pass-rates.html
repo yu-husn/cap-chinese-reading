@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="歷屆通過率折線圖。通過率為有效考生答對單題的百分比。年度平均依所選範圍內的各題等權計算。">
+  <title>歷屆通過率折線圖｜鈺珣的國文網站</title>
+  <link rel="stylesheet" href="./statistics.css">
+  <script type="module" src="./statistics.mjs"></script>
+</head>
+<body data-page="pass-rates">
+  <a class="skip-link" href="#main">跳到統計</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="home-link" href="../">← 返回首頁</a>
+      <h1>歷屆通過率折線圖</h1>
+      <p id="year-range"></p>
+      <nav aria-label="歷屆國文統計">
+        <a href="./pass-rates.html" aria-current="page">通過率</a>
+        <a href="./text-expressions.html">文章表述</a>
+        <a href="./question-directions.html">命題方向</a>
+        <a href="./article-topics.html">選文主題</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="controls">
+      <label for="year">年度<select id="year"><option value="all">歷屆年度平均</option></select></label>
+      <label for="scope">考題類型<select id="scope"><option value="all">全部題目</option><option value="reading">閱讀理解</option><option value="knowledge">語文知識</option></select></label>
+    </div>
+    <p class="method">通過率為有效考生答對單題的百分比。年度平均依所選範圍內的各題等權計算。</p>
+    <p id="summary" class="summary" role="status"></p>
+    <figure aria-labelledby="plot-title">
+      <figcaption id="plot-title"></figcaption>
+      <ul id="legend" class="legend" aria-label="圖例" hidden></ul>
+      <canvas id="plot" role="img" aria-label="歷屆通過率折線圖，逐筆數值收在下方表格"></canvas>
+    </figure>
+    <details>
+      <summary>查看通過率數值</summary>
+      <div class="table-scroll">
+        <table id="values"><thead></thead><tbody></tbody></table>
+      </div>
+    </details>
+    <noscript>啟用 JavaScript 後可查看數值與圖表。</noscript>
+  </main>
+  <footer class="wrap">
+    <p>臺中市長億高中簡鈺珣作品</p>
+    <a href="https://cap.rcpet.edu.tw/examination.html">心測中心歷屆官方通過率資料</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const [source, destination] = process.argv.slice(2);
+const html = readFileSync(source, 'utf8');
+const embedded = name => {
+  const match = html.match(new RegExp(`<script id="${name}" type="application/json">([\\s\\S]*?)</script>`));
+  assert(match, `Missing data: ${name}`);
+  return JSON.parse(match[1]);
+};
+
+const { articles, questions, topics } = embedded('data');
+const rates = embedded('exam-pass-rates');
+const textClasses = embedded('exam-text-classifications');
+const skills = embedded('exam-reading-skills');
+const subtypes = embedded('exam-expression-subtypes');
+const years = Object.keys(rates).sort((a, b) => Number(a) - Number(b));
+const yearIndex = new Map(years.map((year, index) => [Number(year), index]));
+const modeLabels = new Map([
+  ['narrative', '記敘'], ['expository', '說明'], ['lyrical', '抒情'], ['argumentative', '議論'],
+]);
+const materialOf = new Map([
+  ['modern-prose', 'modern'], ['modern-poetry', 'modern'],
+  ['classical-prose', 'classical'], ['classical-verse', 'classical'], ['modern-chart', 'chart'],
+]);
+const materialGroups = ['all', 'modern', 'classical', 'chart'];
+const typeLabels = skills.map(([, name]) => name);
+const topicGroups = new Map();
+for (const [index, [group]] of topics.entries()) {
+  if (!topicGroups.has(group)) topicGroups.set(group, []);
+  topicGroups.get(group).push(index);
+}
+const emptyYears = width => years.map(() => Array(width).fill(0));
+const tabulation = keys => Object.fromEntries(materialGroups.map(key => [
+  key, { counts: emptyYears(keys.length), totals: years.map(() => 0) },
+]));
+
+const articleStats = tabulation([...modeLabels.keys()]);
+const directionStats = tabulation(typeLabels);
+const topicStats = emptyYears(topics.length);
+const passRates = Object.fromEntries(years.map(year => [year, []]));
+const codesToMode = new Map(Object.entries(subtypes.groups)
+  .flatMap(([mode, items]) => items.map(([code]) => [code, mode])));
+const questionToSkill = new Map();
+for (const [type, [, , , byYear]] of skills.entries()) {
+  for (const [year, numbers] of Object.entries(byYear)) {
+    for (const number of numbers) {
+      const key = `${year}-${number}`;
+      assert(!questionToSkill.has(key), key);
+      questionToSkill.set(key, type);
+    }
+  }
+}
+
+const articlePairs = new Map(articles.map(([id]) => [id, new Map()]));
+const articleModes = new Map(articles.map(([id]) => [id, new Set((subtypes.articles[id] ?? [])
+  .map(code => {
+    assert(codesToMode.has(code), code);
+    return codesToMode.get(code);
+  }))]));
+
+for (const [year, number, status, , , ids] of [...questions].sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+  const index = yearIndex.get(year);
+  const passRate = rates[year]?.[number - 1];
+  assert(index !== undefined && Number.isFinite(passRate) && passRate >= 0 && passRate <= 100, `${year}-${number}`);
+  assert(!passRates[year].some(([question]) => number === question), `${year}-${number}`);
+  passRates[year].push([number, passRate, status === 1 ? 'knowledge' : 'reading']);
+
+  const pairs = textClasses[year][number];
+  assert(pairs.every(([form, mode]) => materialOf.has(form) && modeLabels.has(mode)), `${year}-${number}`);
+  if (status !== 1) {
+    const type = questionToSkill.get(`${year}-${number}`);
+    assert(type >= 0, `${year}-${number}`);
+    for (const material of new Set(['all', ...pairs.map(([form]) => materialOf.get(form))])) {
+      directionStats[material].counts[index][type]++;
+      directionStats[material].totals[index]++;
+    }
+  }
+
+  // The ordered prose slots identify separate readings in paired question sets.
+  // Supporting charts remain part of the question-level material classification.
+  const proseSlots = pairs.filter(([form]) => form !== 'modern-chart');
+  const articleSlots = proseSlots.length ? proseSlots : pairs;
+  for (const [slot, [form, mode]] of articleSlots.entries()) {
+    const related = ids.length > 1 && ids.length === articleSlots.length ? [ids[slot]] : ids;
+    for (const id of related) {
+      const modes = articleModes.get(id);
+      assert(modes, id);
+      if (modes.size && !modes.has(mode)) continue;
+      const materials = articlePairs.get(id);
+      const matched = materials.get(mode) ?? new Set();
+      matched.add(materialOf.get(form));
+      materials.set(mode, matched);
+    }
+  }
+}
+
+assert.equal(Object.values(passRates).flat().length, Object.values(rates).flat().length);
+assert.equal(directionStats.all.totals.reduce((a, b) => a + b, 0), questionToSkill.size);
+
+// Whole-selection classifications where the item also indexes another medium.
+const primaryMaterial = new Map([
+  ['108-34', 'modern'], // The white-prose text frames the classical quotations.
+  ['112-21', 'chart'], // Tea export table is the catalogued reading unit.
+  ['114-6', 'chart'], // The infographic itself is the catalogued reading unit.
+]);
+const modeKeys = [...modeLabels.keys()];
+for (const [id, year, , , , topic] of articles) {
+  const index = yearIndex.get(year);
+  const pairs = articlePairs.get(id);
+  const tagged = articleModes.get(id);
+  const modes = tagged.size ? tagged : new Set(pairs.keys());
+  assert(modes.size && index !== undefined && topics[topic - 1], id);
+  articleStats.all.totals[index]++;
+  topicStats[index][topic - 1]++;
+  const materialsForArticle = new Set();
+  for (const mode of modes) {
+    const modeIndex = modeKeys.indexOf(mode);
+    assert(modeIndex >= 0, id);
+    articleStats.all.counts[index][modeIndex]++;
+    const override = primaryMaterial.get(id);
+    const materials = override ? new Set([override]) : pairs.get(mode);
+    assert(materials?.size, `Missing mode/material attribution for ${id} ${mode}`);
+    for (const material of materials) {
+      articleStats[material].counts[index][modeIndex]++;
+      materialsForArticle.add(material);
+    }
+  }
+  for (const material of materialsForArticle) articleStats[material].totals[index]++;
+}
+assert.equal(articlePairs.size, articles.length);
+
+writeFileSync(destination, JSON.stringify({
+  years,
+  passRates,
+  articles: { labels: [...modeLabels.values()], groups: articleStats },
+  directions: { labels: typeLabels, groups: directionStats },
+  topics: {
+    labels: topics.map(([, label]) => label),
+    groups: Object.fromEntries(topicGroups),
+    counts: topicStats,
+  },
+}) + '\n');

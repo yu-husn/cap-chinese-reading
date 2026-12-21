@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="歷屆命題方向題數及長條圖。以閱讀理解題為範圍，每題依一種主要命題方向計數。跨材料題會出現在各自的材料分表。">
+  <title>歷屆命題方向題數及長條圖｜鈺珣的國文網站</title>
+  <link rel="stylesheet" href="./statistics.css">
+  <script type="module" src="./statistics.mjs"></script>
+</head>
+<body data-page="question-directions">
+  <a class="skip-link" href="#main">跳到統計</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="home-link" href="../">← 返回首頁</a>
+      <h1>歷屆命題方向題數及長條圖</h1>
+      <p id="year-range"></p>
+      <nav aria-label="歷屆國文統計">
+        <a href="./pass-rates.html">通過率</a>
+        <a href="./text-expressions.html">文章表述</a>
+        <a href="./question-directions.html" aria-current="page">命題方向</a>
+        <a href="./article-topics.html">選文主題</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="controls"><label for="material">材料<select id="material"><option value="all">全部材料</option><option value="modern">白話文</option><option value="classical">文言文</option><option value="chart">圖表</option></select></label>
+    </div>
+    <p class="method">以閱讀理解題為範圍，每題依一種主要命題方向計數。跨材料題會出現在各自的材料分表。</p>
+    <p id="summary" class="summary" role="status"></p>
+    <figure aria-labelledby="plot-title">
+      <figcaption id="plot-title"></figcaption>
+      <ul id="legend" class="legend" aria-label="圖例" hidden></ul>
+      <div id="plot" aria-hidden="true"></div>
+    </figure>
+    <section aria-labelledby="table-title">
+      <h2 id="table-title">統計數值</h2>
+      <div class="table-scroll">
+        <table id="values"><thead></thead><tbody></tbody></table>
+      </div>
+    </section>
+    <noscript>啟用 JavaScript 後可查看數值與圖表。</noscript>
+  </main>
+  <footer class="wrap">
+    <p>臺中市長億高中簡鈺珣作品</p>
+  </footer>
+</body>
+</html>
