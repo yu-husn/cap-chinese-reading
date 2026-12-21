@@ -1,0 +1,16 @@
+.technique-categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 34rem); gap: 8px; margin-bottom: 14px; }
+.technique-categories button { gap: 4px; padding-inline: 4px; flex-wrap: wrap; }
+.technique-categories button span { font-size: .85rem; font-weight: 500; }
+.technique-status { margin: 9px 0 12px; color: var(--muted); font-size: .92rem; }
+.technique-results { overflow-wrap: anywhere; }
+.technique-results details { margin-block-end: 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
+.technique-results summary { padding: 8px 12px; background: var(--tint); border-start-start-radius: 5px; border-start-end-radius: 5px; color: var(--green); font-weight: 700; cursor: pointer; }
+.technique-results details:not([open]) summary { border-radius: 5px; }
+.technique-group-count { margin-inline-start: .65em; color: var(--muted); font-size: .85rem; font-weight: 400; }
+.technique-list { margin: 0; padding: 0 12px; list-style: none; }
+.technique-item { padding: 12px 0; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); align-items: baseline; gap: 0 8px; }
+.technique-item + .technique-item { border-top: 1px solid var(--line); }
+.technique-number { color: var(--green); font-variant-numeric: tabular-nums; font-weight: 700; }
+.technique-title { font-size: 1rem; }
+.technique-method { margin: 3px 0; }
+.technique-direction { color: var(--muted); font-size: .88rem; }

@@ -14,6 +14,8 @@ cp "$root/index.html" "$output/"
 cp -R "$root/exam" "$root/assets" "$output/"
 cp -R "$root/vendor" "$root/worksheet-docx.mjs" "$output/"
 cp -R "$root/statistics" "$output/"
+cp -R "$root/reading-techniques" "$root/classical-vocabulary" "$output/"
+cp "$root/study.css" "$root/study-search.mjs" "$output/"
 node "$root/cloudflare/build-statistics.mjs" "$root/index.html" "$output/statistics/data.json"
 if [[ "$target" == pages ]]; then
   cp "$root/cloudflare/_routes.json" "$output/"
