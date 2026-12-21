@@ -39,6 +39,45 @@ const articleStats = tabulation([...modeLabels.keys()]);
 const directionStats = tabulation(typeLabels);
 const topicStats = emptyYears(topics.length);
 const passRates = Object.fromEntries(years.map(year => [year, []]));
+const optionLabels = [...html.match(/const optionLogicLabels = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)]
+  .map(([, label]) => label);
+const guide = html.match(/const distractorGuide = \[([\s\S]*?)\n\];/)[1];
+const guideGroups = [...guide.matchAll(/^  \['([^']+)', \[\n([\s\S]*?)^  \]\],?$/gm)];
+const distractorTypes = guideGroups.flatMap(([, group, entries], groupIndex) =>
+  [...entries.matchAll(/^    \[(\d+),/gm)].map(([, code], index) => ({
+    code: Number(code), label: optionLabels[Number(code)], group, groupIndex, number: `${groupIndex + 1}-${index + 1}`,
+  })));
+assert.equal(distractorTypes.length, optionLabels.length - 1);
+assert.deepEqual(distractorTypes.map(({ code }) => code).sort((a, b) => a - b), optionLabels.slice(1).map((_, index) => index + 1));
+const categoryPosition = new Map(distractorTypes.map(({ code }, index) => [code, index]));
+distractorTypes.push({ code: 'other', label: '個別標記', group: '個別標記', groupIndex: guideGroups.length });
+const optionCounts = emptyYears(distractorTypes.length);
+const individualOptions = [];
+const answerKeys = embedded('exam-answer-keys');
+const optionLogic = embedded('exam-option-logic');
+
+for (const [ref, options] of Object.entries(optionLogic)) {
+  const [year, number] = ref.split('-').map(Number);
+  const index = yearIndex.get(year);
+  const answer = answerKeys[year]?.[1]?.[number - 1];
+  assert(index !== undefined && answer && Object.keys(options).every(letter => 'ABCD'.includes(letter)), ref);
+  const designed = Object.entries(options).filter(([, [code]]) => code !== 0);
+  if (Object.hasOwn(options, answer)) {
+    assert.equal(Object.keys(options).length, 4, ref);
+    assert.deepEqual(designed.map(([letter]) => letter), [answer], ref);
+  } else {
+    assert.equal(designed.length, 3, ref);
+  }
+  for (const [letter, [code, explanation]] of designed) {
+    if (typeof code === 'string') {
+      optionCounts[index][distractorTypes.length - 1]++;
+      individualOptions.push({ year, number, letter, label: code, explanation });
+    } else {
+      assert(categoryPosition.has(code), ref);
+      optionCounts[index][categoryPosition.get(code)]++;
+    }
+  }
+}
 const codesToMode = new Map(Object.entries(subtypes.groups)
   .flatMap(([mode, items]) => items.map(([code]) => [code, mode])));
 const questionToSkill = new Map();
@@ -135,6 +174,7 @@ writeFileSync(destination, JSON.stringify({
   passRates,
   articles: { labels: [...modeLabels.values()], groups: articleStats },
   directions: { labels: typeLabels, groups: directionStats },
+  distractors: { types: distractorTypes, counts: optionCounts, individualOptions },
   topics: {
     labels: topics.map(([, label]) => label),
     groups: Object.fromEntries(topicGroups),

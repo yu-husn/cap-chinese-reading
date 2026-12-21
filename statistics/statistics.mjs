@@ -39,29 +39,27 @@ function renderTable(headers, rows, { totals, numeric } = {}) {
   else table.deleteTFoot();
 }
 
-function renderBars(years, series, counts) {
-  const totals = counts.map(sum);
-  const maximum = Math.max(1, ...totals);
+function renderBars(rows, series = []) {
+  const maximum = Math.max(1, ...rows.map(({ segments }) => sum(segments.map(({ value }) => value))));
   const bars = element('ul', undefined, 'bars');
-  for (const [index, values] of counts.entries()) {
+  for (const { label, segments } of rows) {
     const row = element('li', undefined, 'bar-row');
     const track = element('div', undefined, 'bar-track');
-    for (const [position, value] of values.entries()) {
+    for (const { label: category, color, value } of segments) {
       if (!value) continue;
-      const { label, color } = series[position];
       const width = value / maximum * 100;
       const labelValue = width >= 9 ? value : '';
       const bar = element('span', labelValue, 'bar-segment');
       bar.style.flexBasis = width + '%';
       bar.style.backgroundColor = color;
-      bar.title = label + '　' + value;
+      bar.title = category + '　' + value;
       track.append(bar);
     }
-    row.append(element('span', years[index] + ' 年', 'bar-year'), track, element('span', totals[index], 'bar-total'));
+    row.append(element('span', label, 'bar-label'), track, element('span', sum(segments.map(({ value }) => value)), 'bar-total'));
     bars.append(row);
   }
   plot.replaceChildren(bars);
-  legend.hidden = false;
+  legend.hidden = !series.length;
   legend.replaceChildren(...series.map(({ label, color }) => {
     const item = element('li');
     const swatch = element('span', undefined, 'legend-swatch');
@@ -197,7 +195,10 @@ function initializeCounts(data) {
     if (isExpression && incidences !== sum(totals)) {
       summary.textContent += '　｜　' + integer.format(incidences) + ' 次表述標記';
     }
-    renderBars(data.years, series, counts);
+    renderBars(data.years.map((year, index) => ({
+      label: year + ' 年',
+      segments: series.map((item, position) => ({ ...item, value: counts[index][position] })),
+    })), series);
     const countLabel = isExpression ? '選文篇數' : unit + '數合計';
     renderTable(['年度', ...series.map(({ label }) => label), countLabel], counts.map((row, index) => [
       data.years[index] + ' 年', ...row, totals[index],
@@ -210,12 +211,79 @@ function initializeCounts(data) {
   render();
 }
 
+function initializeDistractors({ years, distractors: { types, counts, individualOptions } }) {
+  const year = byId('year');
+  const type = byId('distractor-type');
+  const details = byId('individual-options');
+  const labels = types.map(item => item.number ? item.number + '　' + item.label : item.label);
+  const colorOf = item => item.code === 'other' ? '#53615a' : palette[item.groupIndex];
+  const groups = Array.from(new Map(types.map(item => [
+    item.group, { label: item.group, color: colorOf(item) },
+  ])).values());
+  year.append(...years.map(value => new Option(value + ' 年', value)));
+  type.append(...types.map((item, index) => new Option(labels[index], String(index))));
+
+  function render() {
+    const selectedYear = year.value;
+    const indices = selectedYear === 'all' ? years.map((_, index) => index) : [years.indexOf(selectedYear)];
+    const allTypes = type.value === 'all';
+    const positions = allTypes ? types.map((_, index) => index) : [Number(type.value)];
+    const byYear = indices.map(index => sum(positions.map(position => counts[index][position])));
+    const byType = positions.map(position => sum(indices.map(index => counts[index][position])));
+    const selection = selectedYear === 'all' ? '歷屆' : selectedYear + ' 年';
+    const separate = sum(indices.map(index => counts[index].at(-1)));
+    plotTitle.textContent = allTypes ? selection + '各類錯答設計選項數' : labels[positions[0]] + '的選項數';
+    summary.textContent = integer.format(sum(byYear)) + ' 個選項';
+    if (allTypes && separate) {
+      summary.textContent += '　｜　20 種分類 ' + integer.format(sum(byYear) - separate) + ' 個，個別標記 ' + separate + ' 個';
+    }
+
+    const mark = (position, value) => ({ label: types[position].label, color: colorOf(types[position]), value });
+    plot.classList.toggle('category-bars', allTypes);
+    if (allTypes) {
+      renderBars(positions.map((position, index) => ({
+        label: labels[position], segments: [mark(position, byType[index])],
+      })), groups);
+    } else {
+      const position = positions[0];
+      renderBars(indices.map((index, row) => ({
+        label: years[index] + ' 年', segments: [mark(position, byYear[row])],
+      })));
+    }
+
+    const allYears = selectedYear === 'all';
+    const headers = ['錯答設計', ...indices.map(index => years[index] + ' 年'), ...(allYears ? ['合計'] : [])];
+    renderTable(headers, positions.map((position, row) => [
+      labels[position], ...indices.map(index => counts[index][position]), ...(allYears ? [byType[row]] : []),
+    ]), {
+      totals: ['合計', ...byYear, ...(allYears ? [sum(byYear)] : [])],
+      numeric: headers.slice(1).map((_, index) => index + 1),
+    });
+
+    const showIndividual = allTypes || types[positions[0]].code === 'other';
+    const examples = showIndividual ? individualOptions.filter(item =>
+      selectedYear === 'all' || String(item.year) === selectedYear) : [];
+    details.hidden = !examples.length;
+    details.querySelector('ul').replaceChildren(...examples.map(({ year, number, letter, label, explanation }) => {
+      const item = element('li');
+      const link = element('a', `${year} 年第 ${number} 題（${letter}）`);
+      link.href = '../#' + new URLSearchParams({ view: 'questions', year, q: year + '/' + number, from: 'distractors', option: letter });
+      item.append(link, document.createTextNode('　' + label + '。' + (explanation ?? '')));
+      return item;
+    }));
+  }
+  year.addEventListener('change', render);
+  type.addEventListener('change', render);
+  render();
+}
+
 try {
   const response = await fetch('./data.json');
   if (!response.ok) throw new Error('讀取統計資料失敗');
   const data = await response.json();
   byId('year-range').textContent = data.years[0] + '–' + data.years.at(-1) + ' 年國中國文';
   if (page === 'pass-rates') initializePassRates(data);
+  else if (page === 'distractor-designs') initializeDistractors(data);
   else initializeCounts(data);
 } catch (error) {
   summary.textContent = '統計資料暫時無法載入，請重新整理頁面。';

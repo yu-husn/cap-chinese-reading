@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="歷屆20種錯答設計分布。用長條圖和數值表格查看各年度、各類錯答設計的選項數。">
+  <title>歷屆20種錯答設計分布｜鈺珣的國文網站</title>
+  <link rel="stylesheet" href="./statistics.css">
+  <script type="module" src="./statistics.mjs"></script>
+</head>
+<body data-page="distractor-designs">
+  <a class="skip-link" href="#main">跳到統計</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="home-link" href="../">← 返回首頁</a>
+      <h1>歷屆20種錯答設計分布</h1>
+      <p id="year-range"></p>
+      <nav aria-label="歷屆國文統計">
+        <a href="./pass-rates.html">通過率</a>
+        <a href="./text-expressions.html">文章表述</a>
+        <a href="./question-directions.html">命題方向</a>
+        <a href="./article-topics.html">選文主題</a>
+        <a href="./distractor-designs.html" aria-current="page">錯答設計</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="controls">
+      <label for="year">年度<select id="year"><option value="all">歷屆合計</option></select></label>
+      <label for="distractor-type">錯答設計<select id="distractor-type"><option value="all">全部類別</option></select></label>
+    </div>
+    <p class="method">統計閱讀理解題。一般題每題計三個錯答設計。反向題只計官方正答所指出的錯答設計。</p>
+    <p id="summary" class="summary" role="status"></p>
+    <figure aria-labelledby="plot-title">
+      <figcaption id="plot-title"></figcaption>
+      <ul id="legend" class="legend" aria-label="圖例" hidden></ul>
+      <div id="plot" aria-hidden="true"></div>
+    </figure>
+    <section aria-labelledby="table-title">
+      <h2 id="table-title">各類錯答設計的選項數</h2>
+      <div class="table-scroll distractor-table-scroll" tabindex="0" role="region" aria-labelledby="table-title">
+        <table id="values"><thead></thead><tbody></tbody></table>
+      </div>
+    </section>
+    <details id="individual-options" hidden>
+      <summary>查看個別標記原題</summary>
+      <ul></ul>
+    </details>
+    <noscript>啟用 JavaScript 後可查看數值與圖表。</noscript>
+  </main>
+  <footer class="wrap">
+    <p>臺中市長億高中簡鈺珣作品</p>
+  </footer>
+</body>
+</html>
