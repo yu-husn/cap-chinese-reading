@@ -181,7 +181,7 @@ const questionGroups = Object.fromEntries(years.map(year => {
 // The official structure tables list 語文知識, 文意理解, and 評鑑, in that order.
 const officialQuestions = JSON.parse(readFileSync(new URL('./official-question-types.json', import.meta.url), 'utf8'));
 const questionTypes = {
-  labels: ['閱讀理解（文意理解）', '閱讀理解（文本評鑑）', '語文知識'],
+  labels: ['閱讀理解', '語文知識'],
   years: [],
   counts: [],
   sources: [],
@@ -201,7 +201,7 @@ for (const { year, single, grouped, file, page } of officialQuestions) {
     assert.deepEqual(countTypes(true), grouped, `Official grouped assessments for ${year}`);
   }
   questionTypes.years.push(String(year));
-  questionTypes.counts.push([single[1] + grouped[1], single[2] + grouped[2], single[0] + grouped[0]]);
+  questionTypes.counts.push([total(single.slice(1)) + total(grouped.slice(1)), single[0] + grouped[0]]);
   questionTypes.sources.push({ url: `https://drive.google.com/file/d/${file}/view`, page });
 }
 

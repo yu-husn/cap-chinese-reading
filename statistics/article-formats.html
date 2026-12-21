@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="歷屆2種文章體裁分布。以各年全卷考題統計白話（含圖表）與文言文的題數和占比。">
+  <meta name="description" content="歷屆2種文章體裁分布。比較各年白話（含圖表）與文言文的題數、占比及平均通過率。">
   <title>歷屆2種文章體裁分布｜鈺珣的國文網站</title>
   <link rel="stylesheet" href="./statistics.css">
   <script type="module" src="./statistics.mjs"></script>
@@ -17,7 +17,7 @@
       <p id="year-range"></p>
       <nav aria-label="歷屆各種統計">
         <a href="./pass-rates.html">通過率</a>
-        <a href="./question-types.html">3種考題類型</a>
+        <a href="./question-types.html">2種考題類型</a>
         <a href="./article-formats.html" aria-current="page">2種文章體裁</a>
         <a href="./article-topics.html">10種選文主題</a>
         <a href="./text-expressions.html">4種文章表述</a>
@@ -38,6 +38,17 @@
       <h2 id="table-title">統計數值</h2>
       <div class="table-scroll">
         <table id="values"><thead></thead><tbody></tbody></table>
+      </div>
+    </section>
+    <section class="rate-comparison" aria-labelledby="format-rate-title">
+      <h2 id="format-rate-title">文白平均通過率對照</h2>
+      <p class="method">用心測中心公布的各題通過率計算算術平均。<a href="https://cap.rcpet.edu.tw/examination.html">歷屆試題與通過率</a></p>
+      <figure aria-labelledby="format-rate-title">
+        <ul id="format-rate-legend" class="legend" aria-label="圖例" hidden></ul>
+        <canvas id="format-rate-plot" role="img" aria-label="文言文、白話及全卷平均通過率折線圖。完整數值見下方表格。"></canvas>
+      </figure>
+      <div class="table-scroll">
+        <table id="format-rate-values" aria-labelledby="format-rate-title"><thead></thead><tbody></tbody></table>
       </div>
     </section>
     <noscript>啟用 JavaScript 後可查看數值與圖表。</noscript>

@@ -34,11 +34,22 @@ function tableRow(cells, { header = false, numeric = [] } = {}) {
   return row;
 }
 
-function renderTable(headers, rows, { totals, numeric } = {}) {
-  table.tHead.replaceChildren(tableRow(headers, { header: true, numeric }));
-  table.tBodies[0].replaceChildren(...rows.map(row => tableRow(row, { numeric })));
-  if (totals) table.createTFoot().replaceChildren(tableRow(totals, { numeric }));
-  else table.deleteTFoot();
+function renderTable(headers, rows, { totals, numeric, target = table } = {}) {
+  target.tHead.replaceChildren(tableRow(headers, { header: true, numeric }));
+  target.tBodies[0].replaceChildren(...rows.map(row => tableRow(row, { numeric })));
+  if (totals) target.createTFoot().replaceChildren(tableRow(totals, { numeric }));
+  else target.deleteTFoot();
+}
+
+function renderLegend(target, series) {
+  target.hidden = !series.length;
+  target.replaceChildren(...series.map(({ label, color }) => {
+    const item = element('li');
+    const swatch = element('span', undefined, 'legend-swatch');
+    swatch.style.backgroundColor = color;
+    item.append(swatch, element('span', label));
+    return item;
+  }));
 }
 
 function barTextColor(hex) {
@@ -80,14 +91,7 @@ function renderBars(rows, series = []) {
   plot.tabIndex = 0;
   plot.replaceChildren(bars);
   plot.scrollLeft = 0;
-  legend.hidden = !series.length;
-  legend.replaceChildren(...series.map(({ label, color }) => {
-    const item = element('li');
-    const swatch = element('span', undefined, 'legend-swatch');
-    swatch.style.backgroundColor = color;
-    item.append(swatch, element('span', label));
-    return item;
-  }));
+  renderLegend(legend, series);
 }
 
 function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares = false, sources, classicalQuestions } = {}) {
@@ -134,19 +138,21 @@ function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares 
   renderTable(headers, rows, { totals: totalRow, numeric });
 }
 
-function drawLine(points, questionCount, sections) {
-  const width = plot.clientWidth;
-  const height = plot.clientHeight;
+function drawLines(canvas, series, { questionCount = 0, sections = [], fullScale = false } = {}) {
+  const points = series.flatMap(item => item.points);
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
   if (!width || !height || !points.length) return;
   const pixelRatio = window.devicePixelRatio || 1;
-  plot.width = Math.round(width * pixelRatio);
-  plot.height = Math.round(height * pixelRatio);
-  const context = plot.getContext('2d');
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  const context = canvas.getContext('2d');
   context.scale(pixelRatio, pixelRatio);
   const byQuestion = questionCount > 0;
+  const fixedScale = byQuestion || fullScale;
   const left = 42, right = width - 17, top = byQuestion ? 35 : 18, bottom = height - 35;
-  const min = byQuestion ? 0 : Math.min(50, Math.floor(Math.min(...points.map(point => point.rate)) / 10) * 10);
-  const max = byQuestion ? 100 : Math.max(80, Math.ceil(Math.max(...points.map(point => point.rate)) / 10) * 10);
+  const min = fixedScale ? 0 : Math.min(50, Math.floor(Math.min(...points.map(point => point.rate)) / 10) * 10);
+  const max = fixedScale ? 100 : Math.max(80, Math.ceil(Math.max(...points.map(point => point.rate)) / 10) * 10);
   const y = rate => bottom - (rate - min) / (max - min) * (bottom - top);
   const first = byQuestion ? 1 : points[0].position;
   const last = byQuestion ? questionCount : points.at(-1).position;
@@ -178,7 +184,7 @@ function drawLine(points, questionCount, sections) {
   context.textAlign = 'right';
   context.textBaseline = 'middle';
   context.fillStyle = '#4b6157';
-  for (let rate = min; rate <= max; rate += byQuestion ? 20 : 10) {
+  for (let rate = min; rate <= max; rate += fixedScale ? 20 : 10) {
     context.strokeStyle = '#d7dfd7';
     context.lineWidth = 1;
     context.beginPath();
@@ -188,20 +194,22 @@ function drawLine(points, questionCount, sections) {
     context.fillText(rate + '%', left - 7, y(rate));
   }
 
-  context.strokeStyle = '#23664f';
   context.lineWidth = 2.3;
   context.lineJoin = 'round';
-  context.beginPath();
-  points.forEach(({ position, rate }, index) => {
-    if (index === 0) context.moveTo(x(position), y(rate));
-    else context.lineTo(x(position), y(rate));
-  });
-  context.stroke();
-  context.fillStyle = '#23664f';
-  for (const point of points) {
+  for (const { color, points } of series) {
+    context.strokeStyle = color;
+    context.fillStyle = color;
     context.beginPath();
-    context.arc(x(point.position), y(point.rate), byQuestion ? 2.8 : 4, 0, Math.PI * 2);
-    context.fill();
+    points.forEach(({ position, rate }, index) => {
+      if (index === 0) context.moveTo(x(position), y(rate));
+      else context.lineTo(x(position), y(rate));
+    });
+    context.stroke();
+    for (const point of points) {
+      context.beginPath();
+      context.arc(x(point.position), y(point.rate), byQuestion ? 2.8 : 4, 0, Math.PI * 2);
+      context.fill();
+    }
   }
 
   const step = Math.max(1, Math.ceil((last - first + 1) / Math.max(2, Math.floor((right - left) / (byQuestion ? 28 : 48)))));
@@ -223,6 +231,7 @@ function initializePassRates({ years, passRates, questionGroups }) {
   let points;
   let questionCount = 0;
   let sections = [];
+  const draw = () => drawLines(plot, [{ color: '#23664f', points }], { questionCount, sections });
   function render() {
     const byQuestion = yearSelect.value !== 'all';
     const type = scope.options[scope.selectedIndex].textContent;
@@ -269,12 +278,12 @@ function initializePassRates({ years, passRates, questionGroups }) {
         aggregates.map(({ year, count, rate }) => [year + ' 年', count, percent(rate)]), { numeric: [1, 2] });
     }
     plot.setAttribute('aria-label', plotTitle.textContent + '折線圖。' + (sectionLabel ? sectionLabel + '。' : '') + '數值見下方表格。');
-    drawLine(points, questionCount, sections);
+    draw();
   }
   yearSelect.addEventListener('change', render);
   scope.addEventListener('change', render);
-  new ResizeObserver(() => drawLine(points, questionCount, sections)).observe(plot);
   render();
+  new ResizeObserver(draw).observe(plot);
 }
 
 function initializeCounts(data) {
@@ -322,6 +331,31 @@ function initializeTypes(data) {
   renderAnnualCounts(years, series, counts, totals, '題數合計', {
     shares: !questions, sources, classicalQuestions: questions ? undefined : data.articleFormats.questions,
   });
+  if (!questions) initializeFormatRates(data);
+}
+
+function initializeFormatRates({ years, passRates, articleFormats }) {
+  const averages = years.map(year => {
+    const byNumber = new Map(passRates[year]);
+    const [modern, classical] = articleFormats.questions[year];
+    const average = numbers => sum(numbers.map(number => byNumber.get(number))) / numbers.length;
+    return [average(classical), average(modern), average([...byNumber.keys()])];
+  });
+  const series = [
+    { label: '文言文', color: ultramarine[0] },
+    { label: '白話（含圖表）', color: coral[0] },
+    { label: '全卷', color: deepGreen[1] },
+  ].map((item, index) => ({
+    ...item, points: years.map((year, row) => ({ position: Number(year), rate: averages[row][index] })),
+  }));
+  renderTable(['年度', ...series.map(({ label }) => label)], years.map((year, index) => [
+    year + ' 年', ...averages[index].map(rate => rate.toFixed(2) + '%'),
+  ]), { target: byId('format-rate-values'), numeric: [1, 2, 3] });
+  renderLegend(byId('format-rate-legend'), series);
+  const canvas = byId('format-rate-plot');
+  const draw = () => drawLines(canvas, series, { fullScale: true });
+  draw();
+  new ResizeObserver(draw).observe(canvas);
 }
 
 function initializeDistractors({ years, distractors: { types, counts, individualOptions } }) {
