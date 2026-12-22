@@ -13,6 +13,11 @@
 }
 
 .vocab-practice-downloads {
+  display: grid;
+  gap: .5rem;
+}
+
+.vocab-practice-edition {
   display: flex;
   flex-wrap: wrap;
   gap: .5rem .75rem;
