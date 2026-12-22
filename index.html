@@ -582,7 +582,7 @@ footer p + p { margin-top: 5px; }
       <dt>按考點練習</dt>
       <dd>閱讀理解題可選「6種命題」，集中練習「推論判斷」等題型，也可直接點考題旁的命題方向標籤。要練字音字形或詞語成語，可到「語文知識題」選分類。</dd>
       <dt>核對答案與依據</dt>
-      <dd>「本題關鍵技巧」下方依序顯示「1.先讀考題」「2.再看文章」「3.最後選項」。點「三家答案」可核對心測中心公布的答案及出版社解析。</dd>
+      <dd>「本題關鍵技巧」下方依序顯示「1.先看考題」「2.再讀文章」「3.末辨選項」。點「三家答案」可核對心測中心公布的答案及出版社解析。</dd>
       <dt>用例題練解題技巧</dt>
       <dd>頁首的「6種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回6種命題解題技巧」回到原本的位置。</dd>
       <dt>看錯答設計</dt>
@@ -4173,9 +4173,9 @@ function examTip(number, multiple, {key, read, stem, options}) {
   return `<section class="exam-tip">
     <p class="exam-tip-heading"><strong>${label}</strong> <span class="exam-tip-key">${escape(key)}</span></p>
     <dl class="exam-tip-steps">
-      <div><dt>1.先讀考題</dt><dd>${escape(stem)}</dd></div>
-      <div><dt>2.再看文章</dt><dd>${escape(read)}</dd></div>
-      <div><dt>3.最後選項</dt><dd>${escape(options)}</dd></div>
+      <div><dt>1.先看考題</dt><dd>${escape(stem)}</dd></div>
+      <div><dt>2.再讀文章</dt><dd>${escape(read)}</dd></div>
+      <div><dt>3.末辨選項</dt><dd>${escape(options)}</dd></div>
     </dl>
   </section>`;
 }
