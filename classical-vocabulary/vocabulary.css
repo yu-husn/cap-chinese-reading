@@ -26,10 +26,10 @@
   background: var(--white);
 }
 
-.vocab-table col:nth-child(1) { width: 10%; }
-.vocab-table col:nth-child(2) { width: 13%; }
-.vocab-table col:nth-child(3) { width: 25%; }
-.vocab-table col:nth-child(4) { width: 52%; }
+.vocab-table col:nth-child(1) { width: 18%; }
+.vocab-table col:nth-child(2) { width: 12%; }
+.vocab-table col:nth-child(3) { width: 22%; }
+.vocab-table col:nth-child(4) { width: 48%; }
 
 .vocab-table :is(th, td) {
   padding: .65rem .8rem;
@@ -55,6 +55,22 @@
 }
 
 .vocab-term:focus { outline: 2px solid var(--green); outline-offset: -2px; }
+
+.vocab-term-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35em;
+  white-space: nowrap;
+}
+
+.vocab-term-number, .vocab-term-frequency {
+  color: var(--muted);
+  font-size: .75em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vocab-term-number { min-width: 2ch; }
 
 .vocab-label { display: none; }
 

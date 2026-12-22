@@ -7,7 +7,7 @@ const params = new URLSearchParams(location.search);
 search.value = (params.get('q') ?? '').slice(0, search.maxLength);
 
 function groupBySense(entries) {
-  return entries.map(([term, examples]) => {
+  return entries.map(([term, examples, frequency], index) => {
     const senses = new Map();
     for (const [meaning, quote, year, number, kind, highlights] of examples) {
       const key = JSON.stringify([kind, meaning]);
@@ -17,19 +17,22 @@ function groupBySense(entries) {
     for (const sense of senses.values()) {
       sense.examples.sort((first, second) => second.year - first.year || first.number - second.number);
     }
-    return [term, [...senses.values()]];
+    return { term, number: index + 1, frequency, senses: [...senses.values()] };
   });
 }
 
 function filterEntries(entries, value) {
   const query = normalizeStudySearch(value);
-  const exactMatch = entries.find(([term]) => normalizeStudySearch(term) === query);
+  const exactMatch = entries.find(({ term }) => normalizeStudySearch(term) === query);
   if (exactMatch) return [exactMatch];
 
   const matches = text => normalizeStudySearch(text).includes(query);
-  return entries.map(([term, senses]) => [term, matches(term) ? senses : senses.filter(({ kind, meaning, examples }) =>
-    matches(kind) || matches(meaning) || examples.some(({ quote }) => matches(quote))
-  )]).filter(([, senses]) => senses.length);
+  return entries.map(entry => ({
+    ...entry,
+    senses: matches(entry.term) ? entry.senses : entry.senses.filter(({ kind, meaning, examples }) =>
+      matches(kind) || matches(meaning) || examples.some(({ quote }) => matches(quote))
+    ),
+  })).filter(({ senses }) => senses.length);
 }
 
 function addField(row, element, role, label) {
@@ -73,7 +76,7 @@ function renderVocabulary(entries) {
   const groups = document.createDocumentFragment();
   let exampleCount = 0;
 
-  for (const [term, senses] of visibleEntries) {
+  for (const { term, number, frequency, senses } of visibleEntries) {
     const group = document.createElement('tbody');
     group.setAttribute('role', 'rowgroup');
 
@@ -87,7 +90,19 @@ function renderVocabulary(entries) {
         word.scope = 'rowgroup';
         word.rowSpan = senses.length;
         word.tabIndex = -1;
-        word.append(term);
+        const termLine = document.createElement('span');
+        termLine.className = 'vocab-term-line';
+        const entryNumber = document.createElement('span');
+        entryNumber.className = 'vocab-term-number';
+        entryNumber.textContent = `${number}.`;
+        termLine.append(entryNumber, term);
+        if (frequency !== undefined) {
+          const frequencyLabel = document.createElement('span');
+          frequencyLabel.className = 'vocab-term-frequency';
+          frequencyLabel.textContent = `${frequency} 次`;
+          termLine.append(frequencyLabel);
+        }
+        word.append(termLine);
       }
       addField(row, 'td', 'cell', '詞性').append(kind);
       addField(row, 'td', 'cell', '解釋').append(meaning);
