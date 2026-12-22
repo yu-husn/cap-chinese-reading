@@ -7,7 +7,7 @@ const params = new URLSearchParams(location.search);
 search.value = (params.get('q') ?? '').slice(0, search.maxLength);
 
 function groupBySense(entries) {
-  return entries.map(([term, examples, frequency], index) => {
+  return entries.map(([term, examples, frequency, conciseId, revisedId], index) => {
     const senses = new Map();
     for (const [meaning, quote, year, number, kind, highlights] of examples) {
       const key = JSON.stringify([kind, meaning]);
@@ -17,7 +17,7 @@ function groupBySense(entries) {
     for (const sense of senses.values()) {
       sense.examples.sort((first, second) => second.year - first.year || first.number - second.number);
     }
-    return { term, number: index + 1, frequency, senses: [...senses.values()] };
+    return { term, number: index + 1, frequency, conciseId, revisedId, senses: [...senses.values()] };
   });
 }
 
@@ -76,7 +76,7 @@ function renderVocabulary(entries) {
   const groups = document.createDocumentFragment();
   let exampleCount = 0;
 
-  for (const { term, number, frequency, senses } of visibleEntries) {
+  for (const { term, number, frequency, conciseId, revisedId, senses } of visibleEntries) {
     const group = document.createElement('tbody');
     group.setAttribute('role', 'rowgroup');
 
@@ -103,6 +103,21 @@ function renderVocabulary(entries) {
           termLine.append(frequencyLabel);
         }
         word.append(termLine);
+        const dictionaries = [
+          [conciseId, '國語辭典簡編本', `https://dict.concised.moe.edu.tw/dictView.jsp?ID=${conciseId}&q=1`],
+          [revisedId, '重編國語辭典', `https://dict.revised.moe.edu.tw/dictView.jsp?ID=${revisedId}&la=0&powerMode=0`],
+        ];
+        for (const [id, label, href] of dictionaries) {
+          if (!id) continue;
+          const dictionaryLink = document.createElement('a');
+          dictionaryLink.className = 'vocab-dictionary-link';
+          dictionaryLink.href = href;
+          dictionaryLink.target = '_blank';
+          dictionaryLink.rel = 'noopener';
+          dictionaryLink.textContent = label;
+          dictionaryLink.setAttribute('aria-label', `查詢「${term}」的教育部《${label}》條目`);
+          word.append(dictionaryLink);
+        }
       }
       addField(row, 'td', 'cell', '詞性').append(kind);
       addField(row, 'td', 'cell', '解釋').append(meaning);

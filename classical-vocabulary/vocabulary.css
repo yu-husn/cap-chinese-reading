@@ -26,10 +26,9 @@
   background: var(--white);
 }
 
-.vocab-table col:nth-child(1) { width: 18%; }
+.vocab-table col:nth-child(1) { width: 7.5rem; }
 .vocab-table col:nth-child(2) { width: 12%; }
 .vocab-table col:nth-child(3) { width: 22%; }
-.vocab-table col:nth-child(4) { width: 48%; }
 
 .vocab-table :is(th, td) {
   padding: .65rem .8rem;
@@ -71,6 +70,14 @@
 }
 
 .vocab-term-number { min-width: 2ch; }
+
+.vocab-dictionary-link {
+  display: block;
+  width: fit-content;
+  margin-top: .2rem;
+  font-size: .8rem;
+  font-weight: 600;
+}
 
 .vocab-label { display: none; }
 
