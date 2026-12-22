@@ -12,6 +12,12 @@
   min-width: 0;
 }
 
+.vocab-practice-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+}
+
 .vocab-count {
   color: var(--muted);
   margin-block: .75rem;
