@@ -126,12 +126,12 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .worksheet-choice input { margin: 0; accent-color: var(--green); }
 .exam-answers { margin-top: 12px; }
 .exam-review + .exam-review { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.exam-review > details + details { margin-top: 5px; }
+.exam-review > * + details { margin-top: 5px; }
 .exam-review > details > summary { cursor: pointer; color: var(--green); font-size: .9rem; }
 .exam-answer-content { margin-top: 4px; padding: 6px 10px; background: var(--tint); border-radius: 4px; }
 .exam-answer-content > * + * { margin-top: 7px; }
 .exam-tip { padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); }
-.exam-tip summary { overflow-wrap: anywhere; }
+.exam-tip-heading { color: var(--green); font-size: .9rem; overflow-wrap: anywhere; }
 .exam-tip-key { margin-inline-start: .65em; color: var(--ink); }
 .exam-tip-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; font-size: .9rem; }
 .exam-tip-steps > div { min-width: 0; padding: 7px 9px; border-radius: 4px; background: var(--white); }
@@ -582,7 +582,7 @@ footer p + p { margin-top: 5px; }
       <dt>按考點練習</dt>
       <dd>閱讀理解題可選「6種命題」，集中練習「推論判斷」等題型，也可直接點考題旁的命題方向標籤。要練字音字形或詞語成語，可到「語文知識題」選分類。</dd>
       <dt>核對答案與依據</dt>
-      <dd>題目下方會先顯示「本題關鍵技巧」。展開後可依「讀文章」「看題幹」「辨選項」練習。點「三家答案」可核對心測中心公布的答案及出版社解析。</dd>
+      <dd>題目下方直接顯示「本題關鍵技巧」及「讀文章」「看題幹」「辨選項」三個步驟。點「三家答案」可核對心測中心公布的答案及出版社解析。</dd>
       <dt>用例題練解題技巧</dt>
       <dd>頁首的「6種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回6種命題解題技巧」回到原本的位置。</dd>
       <dt>看錯答設計</dt>
@@ -4168,18 +4168,16 @@ function stepsForQuestion(year, number) {
   };
 }
 
-function examTip(number, multiple, {key, read, stem, options}, worksheet) {
+function examTip(number, multiple, {key, read, stem, options}) {
   const label = multiple ? `本題關鍵技巧（第 ${number} 題）` : '本題關鍵技巧';
-  const title = `<strong>${label}</strong><span class="exam-tip-key">${escape(key)}</span>`;
-  return `<details class="exam-tip">
-    <summary>${title}</summary>
-    ${worksheet ? `<p>${title}</p>` : ''}
+  return `<section class="exam-tip">
+    <p class="exam-tip-heading"><strong>${label}</strong> <span class="exam-tip-key">${escape(key)}</span></p>
     <dl class="exam-tip-steps">
       <div><dt>讀文章</dt><dd>${escape(read)}</dd></div>
       <div><dt>看題幹</dt><dd>${escape(stem)}</dd></div>
       <div><dt>辨選項</dt><dd>${escape(options)}</dd></div>
     </dl>
-  </details>`;
+  </section>`;
 }
 
 function examOptionAnalysis(label, answer, byLetter, selected) {
@@ -4213,7 +4211,7 @@ function examReview(year, numbers, {worksheet = false} = {}) {
     const optionLabel = numbers.length === 1 ? '錯答設計' : `錯答設計（第 ${number} 題）`;
     const selected = Number(year) === example?.year && Number(number) === example.number ? state.indexOption : '';
     return `<div class="exam-review" data-review-question="${year}-${number}">
-    ${examTip(number, numbers.length > 1, stepsForQuestion(year, number), worksheet)}
+    ${examTip(number, numbers.length > 1, stepsForQuestion(year, number))}
     <details class="exam-answer">
       <summary>${label}</summary>
       <div class="exam-answer-content">
