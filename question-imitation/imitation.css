@@ -20,9 +20,9 @@
 .imitation-grid { display: grid; gap: 10px 14px; }
 .two-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.imitation-grid .study-field, .imitation-output .study-field { width: 100%; }
+.imitation-grid .study-field { width: 100%; }
 .narrow-field { width: min(100%, 21rem); }
-.imitation-section select, .checklist select, .imitation-output textarea {
+.imitation-section select, .imitation-output textarea {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -64,17 +64,10 @@
 .primary-button { background: var(--green); color: var(--white); border-color: var(--green); }
 .primary-button:hover { background: var(--dark); border-color: var(--dark); }
 .imitation-output h2 { margin: 0 0 7px; font-size: 1.2rem; }
-.imitation-output > *, #review-form > *, #review-output > * { margin-block-end: 9px; }
+.imitation-output > * { margin-block-end: 9px; }
 .imitation-output > :last-child { margin-block-end: 0; }
-.checklist { padding-inline-start: 2em; }
-.checklist li { padding: 7px 0; }
-.checklist li + li { border-top: 1px solid var(--line); }
-.checklist label { display: grid; grid-template-columns: minmax(0, 1fr) 8.5em; align-items: center; gap: 6px 12px; }
-.checklist select { min-height: 38px; }
 
 @media (max-width: 640px) {
   .imitation-section, .imitation-output { padding-inline: 12px; }
   .three-columns, .template-list { grid-template-columns: minmax(0, 1fr); }
-  .checklist label { grid-template-columns: minmax(0, 1fr); }
-  .checklist select { width: min(100%, 8.5em); }
 }

@@ -1,29 +1,6 @@
-import { buildImitationPrompt, buildReviewPrompt } from './prompts.mjs';
+import { buildImitationPrompt } from './prompts.mjs';
 import { summarizePairing } from './pairings.mjs';
 import { summarizeTemplates } from './templates.mjs';
-
-const checklist = [
-  '題幹所表達的意思完整而清楚',
-  '題幹只敘述一個明確的問題，不會同時包含太多概念',
-  '題幹沒有出現與答題無關的訊息',
-  '題幹沒有提供正確答案的暗示性線索',
-  '題幹的敘述方式能被國中生所理解',
-  '題幹中若使用到否定用語，已加註雙底線標明',
-  '正確答案只有一個，並且沒有爭議性',
-  '選項的意義相互獨立，彼此沒有邏輯上的關連',
-  '每個選項長度相近',
-  '每個選項在詞語上的表達方式類似',
-  '錯誤選項皆具有誘答力',
-  '沒有「以上皆是」和「以上皆非」的選項',
-  '題幹及選項的敘述方式避免直接抄襲課本',
-  '試題能測量到國文學科之基本的、重要的能力',
-  '試題的取材符合教材涵蓋的重要概念',
-  '試題不對任何族群造成歧視，亦不為特定族群所熟悉',
-  '試題沒有在坊間的參考書或補習班講義中出現過',
-  '試題沒有在任何大、小型考試中出現過',
-  '試題須能切合該題的評量目標',
-  '選項與題幹的文法要一致，邏輯上要能連貫',
-];
 
 const byId = id => document.getElementById(id);
 const form = byId('imitation-form');
@@ -36,7 +13,6 @@ const addDistractor = byId('add-distractor');
 const referenceStatus = byId('reference-status');
 const output = byId('imitation-output');
 const prompt = byId('imitation-prompt');
-let generatedConditions;
 
 function fillOptions(select, options) {
   select.replaceChildren(select.options[0], ...options.map(([value, label]) => new Option(label, value)));
@@ -66,54 +42,6 @@ async function copyPrompt(text, status) {
     text.select();
     status.textContent = '指令已選取，可用複製快捷鍵複製。';
   }
-}
-
-function initializeChecklist() {
-  const list = byId('checklist');
-  for (const item of checklist) {
-    const row = document.createElement('li');
-    const label = document.createElement('label');
-    const text = document.createElement('span');
-    text.textContent = item;
-    const select = document.createElement('select');
-    select.append(new Option('待確認', ''), new Option('符合', 'yes'), new Option('需修訂', 'revise'));
-    label.append(text, select);
-    row.append(label);
-    list.append(row);
-  }
-
-  function updateStatus() {
-    const responses = [...list.querySelectorAll('select')].map(select => select.value);
-    const passed = responses.filter(value => value === 'yes').length;
-    const revisions = responses.filter(value => value === 'revise').length;
-    byId('checklist-status').textContent = `符合 ${passed} 項／需修訂 ${revisions} 項／待確認 ${checklist.length - passed - revisions} 項`;
-  }
-  updateStatus();
-  list.addEventListener('change', updateStatus);
-
-  const draft = byId('draft');
-  const review = byId('review-prompt');
-  const reviewStatus = byId('review-status');
-  draft.addEventListener('input', () => {
-    draft.setCustomValidity('');
-    byId('review-output').hidden = true;
-    reviewStatus.textContent = '';
-    for (const select of list.querySelectorAll('select')) select.value = '';
-    updateStatus();
-  });
-  byId('review-form').addEventListener('submit', event => {
-    event.preventDefault();
-    if (!draft.value.trim()) {
-      draft.setCustomValidity('請先貼上要檢核的仿作草稿。');
-      draft.reportValidity();
-      return;
-    }
-    review.value = buildReviewPrompt(draft.value.trim(), checklist, generatedConditions);
-    byId('review-output').hidden = false;
-    reviewStatus.textContent = '';
-    review.focus();
-  });
-  byId('copy-review').addEventListener('click', () => copyPrompt(review, reviewStatus));
 }
 
 function initializeImitation(data) {
@@ -328,17 +256,14 @@ function initializeImitation(data) {
       return;
     }
     const image = Boolean(byId('image').value);
-    generatedConditions = {
+    prompt.value = buildImitationPrompt({
       ...Object.fromEntries(Object.entries(targetFields).map(([key, select]) => [key, selectedLabel(select)])),
       distractors: selected.map(value => designs.get(value)),
-    };
-    prompt.value = buildImitationPrompt({
-      ...generatedConditions,
       reference: reference && { ...reference, year: year.value, rate: `${reference.rate}%` },
       creative: selectedLabel(byId('creative')),
       image,
       verse: Boolean(byId('verse').value),
-    }, checklist);
+    });
     byId('image-helper').hidden = !image;
     byId('imitation-status').textContent = '';
     output.hidden = false;
@@ -353,7 +278,6 @@ function initializeImitation(data) {
   byId('imitation-controls').disabled = false;
 }
 
-initializeChecklist();
 try {
   const response = await fetch('./data.json');
   if (!response.ok) throw new Error('Could not load exam data');

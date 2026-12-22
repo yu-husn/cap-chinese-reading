@@ -138,7 +138,9 @@ function renderAnnualCounts(years, series, counts, totals, totalLabel, { shares 
   renderTable(headers, rows, { totals: totalRow, numeric });
 }
 
-function drawLines(canvas, series, { questionCount = 0, sections = [], rateTicks = null, expandedRange = null } = {}) {
+function drawLines(canvas, series, {
+  questionCount = 0, sections = [], rateTicks = null, expandedRange = null, formatPointLabel,
+} = {}) {
   const points = series.flatMap(item => item.points);
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -150,7 +152,7 @@ function drawLines(canvas, series, { questionCount = 0, sections = [], rateTicks
   context.scale(pixelRatio, pixelRatio);
   const byQuestion = questionCount > 0;
   const fixedScale = byQuestion || rateTicks !== null;
-  const left = 42, right = width - 17, top = byQuestion ? 35 : 18, bottom = height - 35;
+  const left = 42, right = width - (formatPointLabel ? 30 : 17), top = byQuestion ? 35 : 18, bottom = height - 35;
   const min = fixedScale ? 0 : Math.min(50, Math.floor(Math.min(...points.map(point => point.rate)) / 10) * 10);
   const max = fixedScale ? 100 : Math.max(80, Math.ceil(Math.max(...points.map(point => point.rate)) / 10) * 10);
   const [lower, upper] = expandedRange ?? [min, max];
@@ -233,6 +235,25 @@ function drawLines(canvas, series, { questionCount = 0, sections = [], rateTicks
       context.arc(x(point.position), y(point.rate), byQuestion ? 2.8 : 4, 0, Math.PI * 2);
       context.fill();
     }
+  }
+
+  if (formatPointLabel) {
+    context.save();
+    context.font = '600 12px system-ui, sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'bottom';
+    context.strokeStyle = '#fffefa';
+    context.lineWidth = 3;
+    for (const { color, points } of series) {
+      context.fillStyle = color;
+      for (const { position, rate } of points) {
+        const label = formatPointLabel(rate);
+        const labelX = x(position), labelY = y(rate) - 6;
+        context.strokeText(label, labelX, labelY);
+        context.fillText(label, labelX, labelY);
+      }
+    }
+    context.restore();
   }
 
   const step = Math.max(1, Math.ceil((last - first + 1) / Math.max(2, Math.floor((right - left) / (byQuestion ? 28 : 48)))));
@@ -358,6 +379,7 @@ function initializeTypes(data) {
 }
 
 function initializeFormatRates({ years, passRates, articleFormats }) {
+  const rateText = rate => rate.toFixed(2) + '%';
   const averages = years.map(year => {
     const byNumber = new Map(passRates[year]);
     const [modern, classical] = articleFormats.questions[year];
@@ -372,13 +394,14 @@ function initializeFormatRates({ years, passRates, articleFormats }) {
     ...item, points: years.map((year, row) => ({ position: Number(year), rate: averages[row][index] })),
   }));
   renderTable(['年度', ...series.map(({ label }) => label)], years.map((year, index) => [
-    year + ' 年', ...averages[index].map(rate => rate.toFixed(2) + '%'),
+    year + ' 年', ...averages[index].map(rateText),
   ]), { target: byId('format-rate-values'), numeric: [1, 2, 3] });
   renderLegend(byId('format-rate-legend'), series);
   const canvas = byId('format-rate-plot');
   const draw = () => drawLines(canvas, series, {
     rateTicks: [0, 40, 50, 60, 70, 100],
     expandedRange: [40, 80],
+    formatPointLabel: rateText,
   });
   draw();
   new ResizeObserver(draw).observe(canvas);

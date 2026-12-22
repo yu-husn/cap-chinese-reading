@@ -45,7 +45,9 @@
       <p class="method">用心測中心公布的各題通過率計算算術平均。折線圖採分段刻度，縱軸中段放大、兩端壓縮。<a href="https://cap.rcpet.edu.tw/examination.html">歷屆試題與通過率</a></p>
       <figure aria-labelledby="format-rate-title">
         <ul id="format-rate-legend" class="legend" aria-label="圖例" hidden></ul>
-        <canvas id="format-rate-plot" role="img" aria-label="文言文、白話及全卷平均通過率折線圖。縱軸中段放大、兩端壓縮。完整數值見下方表格。"></canvas>
+        <div class="bar-scroll" role="region" aria-label="平均通過率圖區，可左右滑動" tabindex="0">
+          <canvas id="format-rate-plot" role="img" aria-label="文言文、白話及全卷平均通過率折線圖。各點上方標出通過率。縱軸中段放大、兩端壓縮。完整數值見下方表格。"></canvas>
+        </div>
       </figure>
       <div class="table-scroll">
         <table id="format-rate-values" aria-labelledby="format-rate-title"><thead></thead><tbody></tbody></table>

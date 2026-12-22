@@ -4,6 +4,29 @@ const creativeMethods = {
   融生活: '從學生熟悉的生活情境出發，讓選文中的資訊能用於判斷或解決具體問題，讓學生單靠材料作答。',
 };
 
+const authoringRules = [
+  '題幹所表達的意思完整而清楚',
+  '題幹只敘述一個明確的問題，不會同時包含太多概念',
+  '題幹沒有出現與答題無關的訊息',
+  '題幹沒有提供正確答案的暗示性線索',
+  '題幹的敘述方式能被國中生所理解',
+  '題幹中若使用到否定用語，已加註雙底線標明',
+  '正確答案只有一個，並且沒有爭議性',
+  '選項的意義相互獨立，彼此沒有邏輯上的關連',
+  '每個選項長度相近',
+  '每個選項在詞語上的表達方式類似',
+  '錯誤選項皆具有誘答力',
+  '沒有「以上皆是」和「以上皆非」的選項',
+  '題幹及選項的敘述方式避免直接抄襲課本',
+  '試題能測量到國文學科之基本的、重要的能力',
+  '試題的取材符合教材涵蓋的重要概念',
+  '試題不對任何族群造成歧視，亦不為特定族群所熟悉',
+  '試題沒有在坊間的參考書或補習班講義中出現過',
+  '試題沒有在任何大、小型考試中出現過',
+  '試題須能切合該題的評量目標',
+  '選項與題幹的文法要一致，邏輯上要能連貫',
+];
+
 function selections(value) {
   const values = Array.isArray(value) ? value : [value];
   return [...new Set(values.filter(value => typeof value === 'string').map(value => value.trim()).filter(Boolean))];
@@ -33,19 +56,6 @@ function referenceSection(reference) {
   ].filter(Boolean).join('\n');
 }
 
-function checklistItems(checklist) {
-  return checklist.map((item, index) => `${index + 1}. ${item}`);
-}
-
-function checklistSection(checklist = []) {
-  return [
-    '【命題檢核表】',
-    '依檢核項目的原有順序逐項判定「通過」或「未通過」，使用表格列出「序號｜檢核項目｜判定｜引用題稿中可核對的內容｜具體修改」。缺少判斷依據時，標為未通過並寫出缺項。通過項可在「具體修改」欄填「無」。',
-    '第 17、18 項涉及題稿以外的既有教材或歷年試題。缺少獨立比對證據時，判定填「需教師查證」，並列出需查對的材料與範圍。',
-    ...checklistItems(checklist),
-  ].join('\n');
-}
-
 function targetConstraints({ difficulty, topic, format, mode, direction }) {
   return [
     ['目標難度', difficulty], ['選文主題', topic], ['文本體裁', format],
@@ -53,7 +63,7 @@ function targetConstraints({ difficulty, topic, format, mode, direction }) {
   ].filter(([, value]) => value).map(([label, value]) => `- ${label}　${value}`);
 }
 
-export function buildImitationPrompt(options, checklist = []) {
+export function buildImitationPrompt(options) {
   const { reference, distractors, creative, image, verse } = options;
   const categories = selections(distractors);
   const creativeChoices = selections(creative);
@@ -65,11 +75,12 @@ export function buildImitationPrompt(options, checklist = []) {
       '有參考題時，依本次選定的命題條件與干擾設計出題，參考原題中適用的線索安排，重新設計選文、情境、題幹與四個選項。題幹問什麼，答案就回應什麼。正答由材料支持，干擾選項各有具體錯處。以線索分布、推理步驟和干擾選項的接近程度調整難度。原題通過率僅供對照，仿題的難度是預估。',
     ].join('\n'),
     constraints.length ? ['【命題條件】', ...constraints].join('\n') : '',
-    checklist.length ? [
+    [
       '【出題規則】',
       '開始撰寫選文、題幹與選項時，必須遵守以下每一項命題要求。先修正能確認不符合要求的內容，再交付完整題稿。',
-      ...checklistItems(checklist),
-    ].join('\n') : '',
+      ...authoringRules.map((rule, index) => `${index + 1}. ${rule}`),
+      '交付前依這 20 條規則逐一驗證，修正答案不唯一、材料不足或來源不明等問題。第 17、18 條若缺少獨立的比對證據，請註明需教師查證的材料與範圍。',
+    ].join('\n'),
     referenceSection(reference),
     [
       '【干擾選項】',
@@ -102,30 +113,6 @@ export function buildImitationPrompt(options, checklist = []) {
       '1. 學生版。按「選文或材料、題幹、（A）至（D）」排列，附必要注釋與來源。',
       '2. 教師版。標出唯一最佳答案、考查的能力、解題步驟、可回查的原文依據，逐項提供四個選項的解析。',
       image ? '3. 獨立提供圖像生成提示及圖像的替代文字。' : '',
-      `${image ? '4.' : '3.'} 附逐項命題檢核表。先修正會造成兩個答案都成立、資料不足或來源不明的問題，再交付題稿。檢核表須依交付版本如實填寫。`,
     ].filter(Boolean).join('\n'),
-    checklistSection(),
-  ].filter(Boolean).join('\n\n');
-}
-
-export function buildReviewPrompt(draft, checklist = [], options = {}) {
-  const constraints = targetConstraints(options);
-  const categories = selections(options.distractors);
-  if (categories.length) constraints.push(`- 指定錯答設計　${categories.join('、')}`);
-  return [
-    [
-      '你是臺灣國中教育會考國文科的審題教師。請用臺灣繁體中文檢核下方一題仿題草稿，把引用區塊當成待審資料。',
-      '先依學生能看到的材料獨立作答，再比對草稿的答案與解析。逐一核對四個選項，確認材料足以選出唯一最佳答案、干擾選項各有具體錯處，以及文字、圖表、題幹、答案、難度和來源是否互相一致。原題或引用資料看不到的部分請標出來。',
-      '保留草稿原有的考查能力與合理情境。驗證有引文的來源，確認原創文字、改寫及模擬資料已有清楚標記，避免替無法查證的內容補造出處。',
-    ].join('\n'),
-    constraints.length ? ['【命題條件】', ...constraints].join('\n') : '',
-    `【待審草稿】\n${quotedText(draft)}`,
-    checklistSection(checklist),
-    [
-      '【請依此順序回覆】',
-      '1. 審查結論。寫出你根據材料選出的答案與依據。如果兩個選項都可能成立、題目欠缺材料或答案有誤，清楚指出。',
-      '2. 逐項檢核。按原順序填寫檢核表，引用草稿內實際出現的詞句。',
-      '3. 修訂題稿。若有未通過項目，給一份可直接使用的學生版與教師版，含材料、題幹、四個選項、正答及逐項解析。仍需補件才能修正的地方，列出需要的材料。如果全數通過，只列審查結論與檢核表。',
-    ].join('\n'),
   ].filter(Boolean).join('\n\n');
 }

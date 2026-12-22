@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="選擇歷屆會考國文原題，帶入文章、考題與錯答設計標籤，整理仿作指令及命題檢核。">
+  <meta name="description" content="選擇歷屆會考國文原題，帶入文章、考題與錯答設計標籤，產生仿作指令。">
   <link rel="canonical" href="https://cap-chinese-reading.appreciate1004.workers.dev/question-imitation/">
   <title>歷屆會考考題仿做｜鈺珣的會考國文</title>
   <link rel="stylesheet" href="../study.css">
@@ -152,25 +152,6 @@
       <p class="study-source" id="imitation-status" role="status"></p>
     </section>
 
-    <section class="imitation-output" aria-labelledby="checklist-title">
-      <h2 id="checklist-title">20 項命題檢核表</h2>
-      <p class="study-source">第 1～18 項依《命題原則》附錄一。第 19、20 項取自同一份文件的一般性原則與選項設計原則。</p>
-      <form id="review-form">
-        <label class="study-field" for="draft">仿作草稿
-          <textarea id="draft" rows="5" placeholder="貼上選文、題幹、四個選項、正答與詳解" required></textarea>
-        </label>
-        <button class="study-button" id="build-review" type="submit">產生檢核指令</button>
-      </form>
-      <div id="review-output" hidden>
-        <label class="study-field" for="review-prompt">檢核指令
-          <textarea id="review-prompt" rows="8" readonly spellcheck="false"></textarea>
-        </label>
-        <button class="study-button" id="copy-review" type="button">複製檢核指令</button>
-      </div>
-      <p class="study-source" id="review-status" role="status"></p>
-      <p id="checklist-status" role="status"></p>
-      <ol class="checklist" id="checklist" aria-label="20項命題檢核"></ol>
-    </section>
     <noscript>啟用 JavaScript 後可查詢原題與整理仿作指令。</noscript>
   </main>
   <footer><div class="study-wrap">臺中市長億高中簡鈺珣作品</div></footer>
