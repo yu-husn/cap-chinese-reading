@@ -9,10 +9,10 @@ search.value = (params.get('q') ?? '').slice(0, search.maxLength);
 function groupBySense(entries) {
   return entries.map(([term, examples]) => {
     const senses = new Map();
-    for (const [meaning, quote, year, number, kind] of examples) {
+    for (const [meaning, quote, year, number, kind, highlights] of examples) {
       const key = JSON.stringify([kind, meaning]);
       if (!senses.has(key)) senses.set(key, { kind, meaning, examples: [] });
-      senses.get(key).examples.push({ quote, year, number });
+      senses.get(key).examples.push({ quote, year, number, highlights });
     }
     for (const sense of senses.values()) {
       sense.examples.sort((first, second) => second.year - first.year || first.number - second.number);
@@ -44,7 +44,7 @@ function addField(row, element, role, label) {
   return field;
 }
 
-function renderExample(term, { quote, year, number }) {
+function renderExample(term, { quote, year, number, highlights }) {
   const item = document.createElement('li');
   const question = document.createElement('a');
   const route = new URLSearchParams({
@@ -55,9 +55,13 @@ function renderExample(term, { quote, year, number }) {
   item.append(question, '：');
   for (const [index, part] of quote.split(term).entries()) {
     if (index > 0) {
-      const mark = document.createElement('mark');
-      mark.textContent = term;
-      item.append(mark);
+      if (highlights?.includes(index - 1) ?? true) {
+        const mark = document.createElement('mark');
+        mark.textContent = term;
+        item.append(mark);
+      } else {
+        item.append(term);
+      }
     }
     item.append(part);
   }
