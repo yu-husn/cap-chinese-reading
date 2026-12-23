@@ -61,9 +61,9 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .catalog-view:hover, .catalog-view[aria-pressed="true"] { background: var(--tint); color: var(--dark); }
 .catalog-view[aria-pressed="true"] { border-color: #9aafa0; font-weight: 700; }
 .layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); align-items: start; gap: 42px; padding: 21px 0 57px; }
+.mobile-catalog-toggle, .popular-expand { display: none; }
 .sidebar { border-right: 1px solid var(--line); padding-right: 20px; }
 .branch-heading .topic-button { font-weight: 750; }
-.branch-heading .count { white-space: nowrap; }
 .branch-children { margin: 5px 0 0 12px; padding-left: 6px; border-left: 1px solid var(--line); }
 .topic-group + .topic-group { margin-top: 15px; }
 .topic-group h4 { color: var(--muted); font-size: .77rem; font-weight: 650; margin: 0; padding: 0 10px 4px; }
@@ -341,6 +341,9 @@ footer p + p { margin-top: 5px; }
   h1 { margin: 5px 0 8px; }
   .hero-links { font-size: .875rem; }
   .layout { display: block; padding: 16px 0 38px; }
+  .layout > .search { margin-bottom: 10px; }
+  .mobile-catalog-toggle { display: inline-block; margin-bottom: 12px; }
+  .mobile-catalog-toggle[aria-expanded="false"] + .sidebar { display: none; }
   .sidebar { padding: 0 0 10px; border: 0; border-bottom: 1px solid var(--line); margin-bottom: 13px; }
   .branch-children { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 0; padding: 0; border: 0; }
   .topic-group, .topic-group + .topic-group { display: contents; }
@@ -353,8 +356,14 @@ footer p + p { margin-top: 5px; }
   .controls select { padding-inline: 6px; font-size: .86rem; }
   .search { grid-column: 1 / -1; }
   .result-filters { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 8px 10px; }
+  .popular { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; }
+  .popular-expand { display: inline-block; }
+  .popular > :is(#popular-choices, .popular-note) { grid-column: 1 / -1; }
   .popular-group { grid-template-columns: minmax(0, 1fr); }
   .popular-group h3 { padding-top: 0; }
+  .popular-expand[aria-expanded="false"] + #popular-choices .popular-group { grid-template-columns: 2.35rem minmax(0, 1fr); }
+  .popular-expand[aria-expanded="false"] + #popular-choices .popular-group h3 { padding-top: 6px; }
+  .popular-expand[aria-expanded="false"] + #popular-choices :is(.popular-chip:nth-child(n+3):not([aria-pressed="true"]), .popular-scope-details) { display: none; }
   .exam-passage { padding: 9px 10px; }
   .exam-with-image { grid-template-columns: minmax(0, 1fr); }
   .exam-with-image > .exam-art { max-width: 100%; }
@@ -397,7 +406,7 @@ footer p + p { margin-top: 5px; }
       </div>
       <div class="hero-links-row">
         <button type="button" id="open-distractors" aria-haspopup="dialog" aria-controls="distractors-dialog">20種錯答設計方向</button>
-        <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener">歷屆會考官方網頁</a>
+        <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener">心測中心國中教育會考網站</a>
       </div>
       <div class="hero-links-row">
         <a href="./statistics/pass-rates.html">歷屆會考各種統計</a>
@@ -414,10 +423,11 @@ footer p + p { margin-top: 5px; }
   </div>
 </header>
 <div class="layout wrap">
-  <nav class="sidebar" aria-label="題目分類">
+  <button type="button" class="action-button mobile-catalog-toggle" id="mobile-catalog-toggle" aria-controls="catalog" aria-expanded="false">題目分類</button>
+  <nav class="sidebar" id="catalog" aria-label="題目分類">
     <section class="sidebar-branch" aria-labelledby="reading-comprehension-label">
       <h3 class="branch-heading"><button class="topic-button" type="button" id="reading-comprehension" aria-pressed="true">
-        <span id="reading-comprehension-label">閱讀理解題</span><span class="count" id="reading-comprehension-count"></span>
+        <span id="reading-comprehension-label">閱讀理解題</span>
       </button></h3>
       <div class="catalog-views" id="reading-views" role="group" aria-label="閱讀理解題瀏覽方式">
         <button class="catalog-view" type="button" id="articles-view" aria-pressed="true">10種選文</button>
@@ -425,20 +435,20 @@ footer p + p { margin-top: 5px; }
       </div>
       <section id="article-category-section" aria-label="選文主題">
         <h3 class="branch-heading"><button class="topic-button" type="button" id="all-articles" aria-pressed="true">
-          <span>全部選文</span><span class="count" id="all-articles-count"></span>
+          全部選文
         </button></h3>
         <div class="branch-children" id="topics" role="group" aria-label="10種選文"></div>
       </section>
       <section id="reading-category-section" aria-label="閱讀理解題的命題方向" hidden>
         <h3 class="branch-heading"><button class="topic-button" type="button" id="all-reading-questions" aria-pressed="true">
-          <span>全部閱讀理解題</span><span class="count" id="all-reading-questions-count"></span>
+          全部閱讀理解題
         </button></h3>
         <div class="branch-children" id="reading-skill-categories" role="group" aria-label="6種命題"></div>
       </section>
     </section>
     <section class="sidebar-branch" id="knowledge-category-section" aria-labelledby="language-knowledge-label">
       <h3 class="branch-heading"><button class="topic-button" type="button" id="language-knowledge" aria-pressed="false">
-        <span id="language-knowledge-label">語文知識題</span><span class="count" id="language-knowledge-count"></span>
+        <span id="language-knowledge-label">語文知識題</span>
       </button></h3>
       <div class="branch-children knowledge-categories" id="knowledge-categories" role="group" aria-label="語文知識分類"></div>
     </section>
@@ -499,6 +509,7 @@ footer p + p { margin-top: 5px; }
     </div>
     <section class="popular" id="popular" aria-labelledby="popular-heading">
       <h2 id="popular-heading">選文熱門主題</h2>
+      <button type="button" class="text-button popular-expand" id="popular-expand" aria-controls="popular-choices" aria-expanded="false">查看全部</button>
       <div id="popular-choices"></div>
       <p id="popular-note" class="popular-note" hidden></p>
     </section>
@@ -543,9 +554,8 @@ footer p + p { margin-top: 5px; }
     <details>
       <summary>收錄範圍與資料來源</summary>
       <p>逐題索引涵蓋 103～115 年正式國文科試題。每題歸入「閱讀理解題」或「語文知識題」。閱讀理解題可從「10種選文」找文章，也可從「6種命題」按主要作答能力找題目。</p>
-      <p>每個題組計一篇。跨類題組可從對應的各主題找到，全部選文只計一次。逐題索引依小題所用的材料顯示主題。 <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener">國中教育會考官方試題本</a></p>
-      <p>通過率是有效考生中答對該題的人數百分比。各年度的數字取自官方「各題通過率」表的國文欄。 <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener">歷屆試題與各題通過率</a></p>
-      <p>各題答案一律以心測中心公布的選擇題參考答案為準。<a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener">心測中心國中教育會考網站</a></p>
+      <p>每個題組計一篇。跨類題組可從對應的各主題找到，全部選文只計一次。逐題索引依小題所用的材料顯示主題。</p>
+      <p>試題、通過率及參考答案取自心測中心。通過率是有效考生中答對該題的人數百分比，數字取自各年「各題通過率」表的國文欄。</p>
       <p>出版社解析採用各社的會考教用詳解或解析卷。各題附原檔連結，PDF 另標示頁碼。解析中的答案選項誤植時，依官方答案校正並註明。</p>
       <p>103 年試卷為掃描檔，文字參考「萬里雲蹄越嶺來」並以原卷核對。 <a href="http://area.hcjh.tn.edu.tw/noise/bc/bbs.asp?Discuss=cap103" target="_blank" rel="noopener">103 年國文科題目</a></p>
     </details>
@@ -3616,10 +3626,13 @@ const statusNames = ['閱讀理解', '語文知識', '閱讀理解'];
 const years = Object.keys(data.papers).reverse();
 const byId = id => document.getElementById(id);
 const search = byId('search');
+const searchForm = byId('search-form');
+const searchControls = searchForm.parentElement;
+const searchLayout = searchControls.closest('.layout');
+const mobileLayout = matchMedia('(max-width: 640px)');
 const yearSelect = byId('year');
 const presentationSelect = byId('presentation');
 const readingComprehension = byId('reading-comprehension');
-const readingComprehensionCount = byId('reading-comprehension-count');
 const languageKnowledge = byId('language-knowledge');
 const articlesView = byId('articles-view');
 const questionsView = byId('questions-view');
@@ -3955,10 +3968,6 @@ const articleTopicCounts = Array(data.topics.length + 1).fill(0);
 for (const entry of articleEntries) {
   for (const topic of new Set(entry.parts.map(article => article.topic))) articleTopicCounts[topic]++;
 }
-const readingQuestionTotal = questions.length - knowledgeByQuestion.size;
-readingComprehensionCount.textContent = byId('all-reading-questions-count').textContent = `${readingQuestionTotal} 題`;
-byId('language-knowledge-count').textContent = `${knowledgeByQuestion.size} 題`;
-byId('all-articles-count').textContent = `${articleEntries.length} 篇`;
 byId('topics').innerHTML = [...groups.entries()].map(([name, rows]) =>
   `<section class="topic-group"><h4>${name}</h4>${rows.map(([id, label]) => topicButton(id, label)).join('')}</section>`
 ).join('');
@@ -5020,6 +5029,30 @@ function selectReadingView(mode, topic = 0) {
   setFilters({mode, status: '0', topic, skill: '', ...(resetQuery ? {query: ''} : {})});
 }
 
+function placeSearchForm() {
+  const active = searchForm.contains(document.activeElement) ? document.activeElement : null;
+  if (mobileLayout.matches) searchLayout.prepend(searchForm);
+  else searchControls.append(searchForm);
+  active?.focus({preventScroll: true});
+}
+
+mobileLayout.addEventListener('change', placeSearchForm);
+placeSearchForm();
+
+const catalogToggle = byId('mobile-catalog-toggle');
+catalogToggle.addEventListener('click', () => {
+  const open = catalogToggle.getAttribute('aria-expanded') === 'false';
+  catalogToggle.setAttribute('aria-expanded', String(open));
+  catalogToggle.textContent = open ? '收合題目分類' : '題目分類';
+});
+
+const popularExpand = byId('popular-expand');
+popularExpand.addEventListener('click', () => {
+  const open = popularExpand.getAttribute('aria-expanded') === 'false';
+  popularExpand.setAttribute('aria-expanded', String(open));
+  popularExpand.textContent = open ? '收合主題' : '查看全部';
+});
+
 readingComprehension.addEventListener('click', () => {
   if (state.status !== '0') selectReadingView('articles');
 });
@@ -5068,12 +5101,12 @@ presentationSelect.addEventListener('change', () => setFilters({presentation: pr
 difficultySelect.addEventListener('change', () => setFilters({difficulty: difficultySelect.value}));
 materialTypeSelect.addEventListener('change', () => setFilters({format: materialTypeSelect.value}));
 textExpressionSelect.addEventListener('change', () => setFilters({expression: textExpressionSelect.value}));
-byId('search-form').addEventListener('submit', event => {
+searchForm.addEventListener('submit', event => {
   event.preventDefault();
   const query = search.value.trim().slice(0, 120);
   const question = findQuestion(query, state.year);
   if (question) openQuestion(question, query);
-  else setFilters({query});
+  else setFilters({query}, {focusHeading: mobileLayout.matches});
 });
 byId('clear').addEventListener('click', () => setFilters(
   {year: '', topic: 0, knowledge: '', skill: '', difficulty: '', format: '', expression: '', query: ''},
