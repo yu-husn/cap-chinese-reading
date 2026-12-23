@@ -130,9 +130,9 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .exam-review > details > summary { cursor: pointer; color: var(--green); font-size: .9rem; }
 .exam-answer-content { margin-top: 4px; padding: 6px 10px; background: var(--tint); border-radius: 4px; }
 .exam-answer-content > * + * { margin-top: 7px; }
-.exam-tip { padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); }
-.exam-tip-heading { color: var(--green); font-size: .9rem; overflow-wrap: anywhere; }
-.exam-tip-key { margin-inline-start: .65em; color: var(--ink); }
+.exam-tip { border: 1px solid var(--line); border-radius: 6px; background: var(--tint); }
+.exam-tip > summary { padding: 7px 10px; font-weight: 700; }
+.exam-tip-content { padding: 0 10px 7px; font-size: .9rem; overflow-wrap: anywhere; }
 .exam-tip-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; font-size: .9rem; }
 .exam-tip-steps > div { min-width: 0; padding: 7px 9px; border-radius: 4px; background: var(--white); }
 .exam-tip-steps dt { color: var(--green); font-weight: 700; }
@@ -585,7 +585,7 @@ footer p + p { margin-top: 5px; }
       <dt>按考點練習</dt>
       <dd>閱讀理解題可選「6種命題」，集中練習「推論判斷」等題型，也可直接點考題旁的命題方向標籤。要練字音字形或詞語成語，可到「語文知識題」選分類。</dd>
       <dt>核對答案與依據</dt>
-      <dd>「本題關鍵技巧」下方依序顯示「1.先看考題」「2.再讀文章」「3.末辨選項」。點「三家答案」可核對心測中心公布的答案及出版社解析。</dd>
+      <dd>點「本題關鍵技巧」可一次展開關鍵提示和「1.先看考題」「2.再讀文章」「3.末辨選項」。點「三家答案」可核對心測中心公布的答案及出版社解析。</dd>
       <dt>用例題練解題技巧</dt>
       <dd>頁首的「6種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回6種命題解題技巧」回到原本的位置。</dd>
       <dt>看錯答設計</dt>
@@ -4173,14 +4173,17 @@ function stepsForQuestion(year, number) {
 
 function examTip(number, multiple, {key, read, stem, options}) {
   const label = multiple ? `本題關鍵技巧（第 ${number} 題）` : '本題關鍵技巧';
-  return `<section class="exam-tip">
-    <p class="exam-tip-heading"><strong>${label}</strong> <span class="exam-tip-key">${escape(key)}</span></p>
-    <dl class="exam-tip-steps">
-      <div><dt>1.先看考題</dt><dd>${escape(stem)}</dd></div>
-      <div><dt>2.再讀文章</dt><dd>${escape(read)}</dd></div>
-      <div><dt>3.末辨選項</dt><dd>${escape(options)}</dd></div>
-    </dl>
-  </section>`;
+  return `<details class="exam-tip">
+    <summary>${label}</summary>
+    <div class="exam-tip-content">
+      <p class="exam-tip-key">${escape(key)}</p>
+      <dl class="exam-tip-steps">
+        <div><dt>1.先看考題</dt><dd>${escape(stem)}</dd></div>
+        <div><dt>2.再讀文章</dt><dd>${escape(read)}</dd></div>
+        <div><dt>3.末辨選項</dt><dd>${escape(options)}</dd></div>
+      </dl>
+    </div>
+  </details>`;
 }
 
 function examOptionAnalysis(label, answer, byLetter, selected) {

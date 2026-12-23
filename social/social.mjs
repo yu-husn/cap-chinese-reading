@@ -70,14 +70,11 @@ function questionMarkup(question, data, previous, next) {
         ${group ? originalFigure(group, `第 ${group.first}～${group.last} 題共用資料`) : ''}
         ${originalFigure(question, `第 ${number} 題`)}
       </section>
-      <details class="social-guidance">
-        <summary>本題解題技巧</summary>
-        <div class="social-guidance-content">
-          <h3>本題關鍵技巧</h3>
-          <p>${escape(key)}</p>
-          <dl>${stepLabels.map((label, index) => `<div><dt>${label}</dt><dd>${escape(steps[index])}</dd></div>`).join('')}</dl>
-        </div>
-      </details>
+      <section class="social-guidance" aria-labelledby="guidance-heading">
+        <h3 id="guidance-heading">本題關鍵技巧</h3>
+        <p>${escape(key)}</p>
+        <dl>${stepLabels.map((label, index) => `<div><dt>${label}</dt><dd>${escape(steps[index])}</dd></div>`).join('')}</dl>
+      </section>
       <details class="social-answer">
         <summary>官方答案與本站解析</summary>
         <p><strong>官方答案（${answer}）</strong></p>
