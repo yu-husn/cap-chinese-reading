@@ -86,7 +86,9 @@
 .social-question summary { cursor: pointer; color: var(--green); font-weight: 650; }
 .social-transcript { white-space: pre-line; overflow-wrap: anywhere; font-size: .91rem; }
 
-.social-guidance { border-radius: 6px; background: var(--tint); padding: 10px 12px; }
+.social-guidance { border-radius: 6px; background: var(--tint); }
+.social-guidance > summary { padding: 10px 12px; }
+.social-guidance-content { padding: 0 12px 10px; }
 .social-guidance dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
 .social-guidance dl > div { background: var(--white); border-radius: 4px; padding: 8px 9px; overflow-wrap: anywhere; }
 .social-guidance dt { font-weight: 750; color: var(--green); font-size: .91rem; }
