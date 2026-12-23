@@ -38,7 +38,7 @@
 }
 
 .vocab-table col:nth-child(1) { width: 7.5rem; }
-.vocab-table col:nth-child(2) { width: 12%; }
+.vocab-table col:nth-child(2) { width: 4.75rem; }
 .vocab-table col:nth-child(3) { width: 22%; }
 
 .vocab-table :is(th, td) {
