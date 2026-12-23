@@ -46,7 +46,10 @@ h1, h2, h3, p { margin: 0; }
 h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-height: 1.13; letter-spacing: .025em; margin: 6px 0 14px; text-wrap: balance; }
 .hero p { color: #e3ece1; font-size: .96rem; }
 .hero .subtitle { font-size: calc(.96rem + 4px); text-wrap: pretty; }
-.hero .credit { margin-top: 9px; color: #c5dcbd; font-size: calc(1.375rem + 4px); }
+.hero-credit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-top: 9px; color: #c5dcbd; }
+.hero .credit { color: inherit; font-size: calc(1.375rem + 4px); }
+.credit-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .875rem; }
+.credit-links a { color: inherit; text-underline-offset: .2em; }
 .hero-intro, .hero-links { align-self: last baseline; }
 .hero-links { grid-area: 2 / 2; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); align-items: baseline; justify-items: start; min-width: 0; gap: 8px 19px; font: 400 1rem/1.66 var(--sans); }
 .hero-links-row { display: contents; }
@@ -371,7 +374,13 @@ footer p + p { margin-top: 5px; }
     <div class="hero-intro">
       <h1>會考國文「選文、命題、解題」三合一實戰指南</h1>
       <p class="subtitle">系統掌握會考國文考題，從文章、考題到選項，一網打盡，全盤理解</p>
-      <p class="credit">臺中市長億高中簡鈺珣作品</p>
+      <div class="hero-credit">
+        <p class="credit">臺中市長億高中簡鈺珣作品</p>
+        <nav class="credit-links" aria-label="簡鈺珣的社群連結">
+          <a href="https://www.facebook.com/ChinesexReadingxAssessment" target="_blank" rel="noopener">Facebook 粉專</a>
+          <a href="https://line.me/ti/g2/ypcA2j1o6u7ab3Ya0rrgUkhEyHneC99sDWcPkw?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=default" target="_blank" rel="noopener">LINE 社群</a>
+        </nav>
+      </div>
     </div>
     <nav class="hero-links" aria-label="網站導覽">
       <div class="hero-links-row">
