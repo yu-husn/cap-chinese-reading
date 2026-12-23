@@ -98,6 +98,7 @@
 .social-objective { color: var(--muted); font-size: .9rem; }
 .social-answer { padding: 7px 10px; border: 1px solid var(--line); border-radius: 5px; }
 .social-answer p { margin-top: 5px; }
+.social-answer .social-publisher, .social-site-explanation { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .social-pagination { display: flex; justify-content: space-between; gap: .5rem; }
 .social-pagination button:disabled { opacity: .55; cursor: default; }
 .social-clear { margin-top: 6px; }

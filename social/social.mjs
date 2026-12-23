@@ -7,6 +7,7 @@ const subjects = new Map([
   ['civics', '公民'],
 ]);
 const stepLabels = ['1.先看考題', '2.再讀資料', '3.末辨選項'];
+const publishers = new Map([['hanlin', '翰林'], ['kang', '康軒'], ['nani', '南一']]);
 const sourceLabels = {
   archive: '心測中心 115 年會考官方資料',
   booklet: '社會科試題本',
@@ -51,9 +52,23 @@ function originalFigure(art, label) {
     </figure>`;
 }
 
+function publisherExplanation(name, note, sources, officialAnswer) {
+  if (!note) return `<section class="social-publisher"><h3>${name}詳解</h3><p class="study-source">本題待補解析原檔。</p></section>`;
+  const source = sources[note.source];
+  return `
+    <section class="social-publisher">
+      <h3>${name}${source.selection ? '選題解析摘要' : '詳解'}</h3>
+      ${note.answer && note.answer !== officialAnswer ? `<p class="study-source">原檔標示（${escape(note.answer)}），官方答案為（${officialAnswer}）。</p>` : ''}
+      ${note.paragraphs.map(paragraph => `<p>${escape(paragraph)}</p>`).join('')}
+      <p class="study-source">${externalLink(source.url, source.title)}${note.page ? `，PDF 第 ${note.page} 頁` : ''}</p>
+    </section>`;
+}
+
 function questionMarkup(question, data, previous, next) {
   const { number, subject, unit, theme, title, goal, rate, answer, codes, key, steps, explanation } = question;
   const group = data.groups[question.group];
+  const publisherNotes = [...publishers].map(([id, name]) =>
+    publisherExplanation(name, question.publisherNotes?.[id], data.publisherSources, answer)).join('');
   const button = (label, item) => `<button type="button" class="study-button"${item ? ` data-jump="${item.number}"` : ' disabled'}>${label}</button>`;
   return `
     <article class="social-question" aria-labelledby="current-question">
@@ -76,8 +91,10 @@ function questionMarkup(question, data, previous, next) {
         <dl>${stepLabels.map((label, index) => `<div><dt>${label}</dt><dd>${escape(steps[index])}</dd></div>`).join('')}</dl>
       </section>
       <details class="social-answer">
-        <summary>官方答案與本站解析</summary>
+        <summary>三家答案</summary>
         <p><strong>官方答案（${answer}）</strong></p>
+        ${publisherNotes}
+        <h3 class="social-site-explanation">本站解析</h3>
         <p>${escape(explanation)}</p>
       </details>
       <section class="social-curriculum" aria-labelledby="curriculum-heading">
