@@ -583,11 +583,11 @@ footer p + p { margin-top: 5px; }
       <dt>按考點練習</dt>
       <dd>閱讀理解題可選「6種命題」，集中練習「推論判斷」等題型，也可直接點考題旁的命題方向標籤。要練字音字形或詞語成語，可到「語文知識題」選分類。</dd>
       <dt>核對答案與依據</dt>
-      <dd>點「本題關鍵技巧」可一次展開關鍵提示和「1.先看考題」「2.再讀文章」「3.末辨選項」。點「三家答案」可核對心測中心公布的答案及出版社解析。</dd>
+      <dd>點「解題技巧」可一次展開關鍵提示和「1.先看考題」「2.再讀文章」「3.末辨選項」。點「三家答案」可核對心測中心公布的答案及出版社解析。</dd>
       <dt>用例題練解題技巧</dt>
       <dd>頁首的「6種命題解題技巧」整理各題型的定義、常見問法、作答步驟及 10 道例題。點題號可看原題，再按「返回6種命題解題技巧」回到原本的位置。</dd>
       <dt>看錯答設計</dt>
-      <dd>頁首的「20種錯答設計方向」按五類整理錯答特徵、破解方法及歷屆例題。點題號可開啟原題並標示對應選項。各題的「錯答設計」在「本題關鍵技巧」和「三家答案」下方。反向題只分析官方答案的設計方式，另外三項標為「正確文章內容」。</dd>
+      <dd>頁首的「20種錯答設計方向」按五類整理錯答特徵、破解方法及歷屆例題。點題號可開啟原題並標示對應選項。各題的「錯答設計」在「解題技巧」和「三家答案」下方。反向題只分析官方答案的設計方式，另外三項標為「正確文章內容」。</dd>
       <dt>查文言字詞</dt>
       <dd>點「72個高頻文言字詞」，可輸入「之」「其」「於」，也可用詞性或意思查找。點例句題號可看原題，再按「返回會考文言字詞索引」回到原本的搜尋結果。</dd>
       <dt>製作 Word 學習單</dt>
@@ -4170,9 +4170,9 @@ function stepsForQuestion(year, number) {
 }
 
 function examTip(number, multiple, {key, read, stem, options}) {
-  const label = multiple ? `本題關鍵技巧（第 ${number} 題）` : '本題關鍵技巧';
+  const accessibleLabel = multiple ? ` aria-label="解題技巧（第 ${number} 題）"` : '';
   return `<details class="exam-tip">
-    <summary>${label}</summary>
+    <summary${accessibleLabel}>解題技巧</summary>
     <div class="exam-tip-content">
       <p class="exam-tip-key">${escape(key)}</p>
       <dl class="exam-tip-steps">
