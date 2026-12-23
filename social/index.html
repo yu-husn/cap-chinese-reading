@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17382f">
+  <meta name="description" content="115 年國中教育會考社會科。依歷史、地理、公民與單元查閱原題、官方答案、通過率、課綱對照與逐題解題技巧。">
+  <link rel="canonical" href="https://cap-chinese-reading.appreciate1004.workers.dev/social/">
+  <title>115年會考社會科｜鈺珣的會考指南</title>
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="./social.css">
+  <script type="module" src="./social.mjs"></script>
+</head>
+<body>
+  <a class="study-skip" href="#main">跳到題目查詢</a>
+  <header class="study-header social-header">
+    <div class="study-wrap">
+      <nav class="social-site-links" aria-label="頁面導覽">
+        <a href="../">← 會考國文</a>
+        <a href="#sources">資料來源</a>
+      </nav>
+      <h1>115年會考社會科</h1>
+      <p>原題、逐題解題技巧與 108 課綱對照</p>
+    </div>
+  </header>
+  <main id="main" class="study-wrap" tabindex="-1">
+    <section class="social-filters" aria-label="查找考題">
+      <div id="subject-choices" class="social-subjects" role="group" aria-label="類科"></div>
+      <div class="social-filter-fields">
+        <label class="study-field" for="social-unit">學習單元
+          <select id="social-unit" disabled><option value="">全部單元</option></select>
+        </label>
+        <label class="study-field" for="social-search">搜尋考題
+          <input type="search" id="social-search" placeholder="題號、知識點、原題字詞或課綱編碼" autocomplete="off" disabled>
+        </label>
+      </div>
+    </section>
+    <div class="social-layout">
+      <aside class="social-index" aria-labelledby="social-index-title">
+        <div class="social-index-heading">
+          <h2 id="social-index-title">題目索引</h2>
+          <p id="social-status" role="status">正在載入試題。</p>
+        </div>
+        <nav id="social-questions" class="social-question-list" aria-label="選擇題號"></nav>
+      </aside>
+      <div id="social-result" class="social-result"></div>
+    </div>
+    <section id="sources" class="social-sources" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">資料來源</h2>
+      <p class="study-source">原題、答案、全體通過率及評量目標採心測中心資料，解題技巧與解析依原題編寫。類科按官方試題分析的第一個課綱編碼歸類，跨科編碼一併列出。</p>
+      <ul id="social-source-links" class="social-source-links"></ul>
+    </section>
+    <noscript><p>請啟用 JavaScript 查找考題。<a href="./115-social-booklet.pdf">下載原試題本</a></p></noscript>
+  </main>
+  <footer><div class="study-wrap">臺中市長億高中簡鈺珣作品</div></footer>
+</body>
+</html>
