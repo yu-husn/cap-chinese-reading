@@ -131,11 +131,11 @@ h1 { font-family: var(--serif); font-size: clamp(2.04rem, 4.7vw, 3.75rem); line-
 .exam-review + .exam-review { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .exam-review > * + details { margin-top: 5px; }
 .exam-review > details > summary { cursor: pointer; color: var(--green); font-size: .9rem; }
-.exam-answer-content { margin-top: 4px; padding: 6px 10px; background: var(--tint); border-radius: 4px; }
+.exam-answer-content, .exam-tip-content { margin-top: 4px; padding: 6px 10px; background: var(--tint); border-radius: 4px; }
 .exam-answer-content > * + * { margin-top: 7px; }
-.exam-tip-content { padding: 0 10px 7px; font-size: .9rem; overflow-wrap: anywhere; }
+.exam-tip-content { font-size: .9rem; overflow-wrap: anywhere; }
 .exam-tip-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; font-size: .9rem; }
-.exam-tip-steps > div { min-width: 0; padding: 7px 9px; border-radius: 4px; background: var(--white); }
+.exam-tip-steps > div { min-width: 0; padding: 7px 9px; }
 .exam-tip-steps dt { color: var(--green); font-weight: 700; }
 .exam-tip-steps dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
