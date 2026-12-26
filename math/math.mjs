@@ -10,6 +10,9 @@ const dom = {
   form: document.querySelector('#math-search-form'),
   submit: document.querySelector('#math-search-submit'),
   unitPanel: document.querySelector('#math-unit-panel'),
+  unitToggle: document.querySelector('#math-unit-toggle'),
+  unitClose: document.querySelector('#math-unit-close'),
+  unitSelection: document.querySelector('#math-unit-selection'),
   units: document.querySelector('#math-units'),
   status: document.querySelector('#math-status'),
   reset: document.querySelector('#math-reset'),
@@ -228,12 +231,13 @@ function setup(data) {
 
   dom.year.innerHTML = '<option value="all">所有年度</option>' +
     years.map(year => `<option value="${year}">${year} 年</option>`).join('');
-  dom.units.innerHTML = '<button type="button" class="math-unit" data-unit="0">全部單元</button>' +
+  const unitButton = (id, name) => `<button type="button" class="math-unit" data-unit="${id}" aria-label="${escape(name)}" aria-describedby="math-unit-count-${id}"><span>${escape(name)}</span><span class="math-unit-count" id="math-unit-count-${id}"></span></button>`;
+  dom.units.innerHTML = unitButton(0, '全部單元') +
     bookLevels.map((level, index) => `<section class="math-unit-group" data-grade="${gradeForUnit({book: index + 1})}">
       <h3>第 ${index + 1} 冊　${level}</h3>
-      ${data.units.filter(unit => unit.book === index + 1).map(({id, name}) =>
-        `<button type="button" class="math-unit" data-unit="${id}">${escape(name)}</button>`).join('')}
+      ${data.units.filter(unit => unit.book === index + 1).map(({id, name}) => unitButton(id, name)).join('')}
     </section>`).join('');
+  const unitButtons = dom.units.querySelectorAll('[data-unit]');
 
   function writeURL(mode) {
     if (!mode) return;
@@ -247,29 +251,38 @@ function setup(data) {
 
   function render(mode, focusQuestion = false) {
     if (state.kind === 'written') state.rate = '';
-    if (state.grade && state.unit && state.grade !== gradeForUnit(units.get(state.unit))) state.unit = 0;
+    if (state.grade && state.unit && state.grade !== gradeForUnit(units.get(state.unit))) {
+      state.unit = 0;
+      mode = mode || 'replaceState';
+    }
     dom.year.value = state.year;
     dom.grade.value = state.grade;
     dom.kind.value = state.kind;
     dom.rate.value = state.rate;
     dom.rate.disabled = state.kind === 'written';
-    for (const button of dom.units.querySelectorAll('[data-unit]')) {
-      button.setAttribute('aria-pressed', String(Number(button.dataset.unit) === state.unit));
-    }
     for (const group of dom.units.querySelectorAll('[data-grade]')) {
       group.hidden = Boolean(state.grade && state.grade !== group.dataset.grade);
     }
 
     const keyword = normalizeStudySearch(state.keyword);
     const ref = questionReference(state.keyword);
-    const matched = entries.filter(({ question, searchText }) => {
+    const scoped = entries.filter(({ question, searchText }) => {
       return (state.year === 'all' || question.year === Number(state.year))
         && (!state.grade || state.grade === gradeForUnit(units.get(question.unit)))
-        && (!state.unit || state.unit === question.unit)
         && (!state.kind || state.kind === question.kind)
         && (!state.rate || (Number.isFinite(question.ratePct) && rateBands[state.rate](question.ratePct)))
         && (!keyword || (ref ? matchQuestion(question, ref) : searchText.includes(keyword)));
     }).map(entry => entry.question);
+    const counts = new Map();
+    for (const question of scoped) counts.set(question.unit, (counts.get(question.unit) || 0) + 1);
+    for (const button of unitButtons) {
+      const unit = Number(button.dataset.unit);
+      button.setAttribute('aria-pressed', String(unit === state.unit));
+      button.querySelector('.math-unit-count').textContent = `${unit ? counts.get(unit) || 0 : scoped.length} 題`;
+    }
+    const selectedUnit = units.get(state.unit);
+    dom.unitSelection.textContent = selectedUnit?.name || '全部單元';
+    const matched = selectedUnit ? scoped.filter(item => item.unit === state.unit) : scoped;
 
     const current = matched.find(question => questionKey(question) === state.q) ?? matched[0];
     const index = matched.indexOf(current);
@@ -295,11 +308,14 @@ function setup(data) {
     dom.reset.hidden = !state.grade && !state.unit && !state.kind && !state.rate && !state.keyword && state.year === years[0];
 
     const cardSignature = current ? [matched[index - 1], current, matched[index + 1]]
-      .map(item => item ? questionKey(item) : '').join(',') : 'empty';
+      .map(item => item ? questionKey(item) : '').join(',') : `empty:${state.unit}`;
     if (cardSignature !== priorCard) {
       dom.result.innerHTML = current
         ? questionMarkup(current, units.get(current.unit), data.years[current.year], matched[index - 1], matched[index + 1])
-        : '<p class="math-card">找不到符合條件的題目。</p>';
+        : `<div class="math-card math-empty">
+          <p>${selectedUnit ? `「${escape(selectedUnit.name)}」在目前篩選條件下沒有題目。` : '找不到符合條件的題目。'}</p>
+          ${selectedUnit ? `<a href="./?year=all&amp;unit=${state.unit}#math-current">查看此單元的歷屆題目</a>` : ''}
+        </div>`;
       priorCard = cardSignature;
     }
     if (focusQuestion) (dom.result.querySelector('#math-current') || document.querySelector('#math-index-heading')).focus();
@@ -319,10 +335,10 @@ function setup(data) {
     const rate = params.get('rate');
     const year = params.get('year') || q?.year;
     if (year === 'all' || years.includes(year)) state.year = year;
-    if (Object.hasOwn(gradeNames, grade)) state.grade = grade;
+    if (Object.keys(gradeNames).includes(grade)) state.grade = grade;
     if (units.has(unit)) state.unit = unit;
-    if (Object.hasOwn(labels, kind)) state.kind = kind;
-    if (Object.hasOwn(rateBands, rate)) state.rate = rate;
+    if (Object.keys(labels).includes(kind)) state.kind = kind;
+    if (Object.keys(rateBands).includes(rate)) state.rate = rate;
     state.keyword = (params.get('keyword') ?? '').slice(0, 120);
     if (q) state.q = `${q.year || state.year}-${q.kind === 'written' ? '非選' : ''}${q.number}`;
     dom.search.value = state.keyword;
@@ -330,12 +346,43 @@ function setup(data) {
     if (location.hash === '#math-current') document.getElementById('math-current')?.focus();
   }
 
-  dom.unitPanel.open = !media.matches;
-  media.addEventListener('change', event => { dom.unitPanel.open = !event.matches; });
+  function closeUnitPanel() {
+    if (typeof dom.unitPanel.close === 'function') dom.unitPanel.close();
+    else dom.unitPanel.removeAttribute('open');
+    dom.unitPanel.removeAttribute('data-drawer-open');
+    dom.unitToggle.setAttribute('aria-expanded', 'false');
+  }
+  function syncUnitPanel() {
+    closeUnitPanel();
+    if (!media.matches) dom.unitPanel.setAttribute('open', '');
+  }
+  syncUnitPanel();
+  if (typeof media.addEventListener === 'function') media.addEventListener('change', syncUnitPanel);
+  else media.addListener(syncUnitPanel);
+  dom.unitToggle.addEventListener('click', () => {
+    if (!media.matches || dom.unitPanel.hasAttribute('open')) return;
+    dom.unitPanel.setAttribute('data-drawer-open', '');
+    if (typeof dom.unitPanel.showModal === 'function') dom.unitPanel.showModal();
+    else dom.unitPanel.setAttribute('open', '');
+    dom.unitToggle.setAttribute('aria-expanded', 'true');
+    dom.unitClose.focus();
+  });
+  dom.unitClose.addEventListener('click', () => {
+    closeUnitPanel();
+    dom.unitToggle.focus();
+  });
+  dom.unitPanel.addEventListener('close', () => {
+    if (!dom.unitPanel.hasAttribute('open') || !media.matches) {
+      dom.unitPanel.removeAttribute('data-drawer-open');
+      dom.unitToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  dom.unitToggle.disabled = false;
   dom.units.addEventListener('click', event => {
     const button = event.target.closest('[data-unit]');
     if (!button) return;
     state.unit = Number(button.dataset.unit);
+    if (media.matches) closeUnitPanel();
     render('pushState', media.matches);
   });
   for (const [name, select] of [['year', dom.year], ['grade', dom.grade], ['kind', dom.kind], ['rate', dom.rate]]) {

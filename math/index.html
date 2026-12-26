@@ -64,12 +64,16 @@
     </section>
 
     <div class="math-layout">
-      <aside class="math-unit-index">
-        <details id="math-unit-panel" open>
-          <summary>單元分類</summary>
-          <nav id="math-units" aria-label="22 個數學單元"></nav>
-        </details>
-      </aside>
+      <button class="study-button math-unit-toggle" id="math-unit-toggle" type="button" aria-haspopup="dialog" aria-controls="math-unit-panel" aria-expanded="false" disabled>
+        單元分類<span id="math-unit-selection">全部單元</span>
+      </button>
+      <dialog class="math-unit-index" id="math-unit-panel" aria-labelledby="math-unit-heading" open>
+        <div class="math-unit-heading">
+          <h2 id="math-unit-heading">單元分類</h2>
+          <button class="study-button math-unit-close" id="math-unit-close" type="button">關閉</button>
+        </div>
+        <nav id="math-units" aria-label="22 個數學單元"></nav>
+      </dialog>
 
       <div class="math-main">
         <section class="math-index" aria-labelledby="math-index-heading">
