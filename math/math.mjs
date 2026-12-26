@@ -1,7 +1,9 @@
 import { normalizeStudySearch } from '../study-search.mjs';
+import { gradeNames, gradeForUnit, rateBands } from './classification.mjs';
 
 const dom = {
   year: document.querySelector('#math-year'),
+  grade: document.querySelector('#math-grade'),
   kind: document.querySelector('#math-kind'),
   rate: document.querySelector('#math-rate'),
   search: document.querySelector('#math-search'),
@@ -15,11 +17,6 @@ const dom = {
   result: document.querySelector('#math-result'),
 };
 const escapeCodes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const rateBands = {
-  easy: value => value >= 70,
-  medium: value => value >= 50 && value < 70,
-  hard: value => value < 50,
-};
 const bookLevels = ['七上', '七下', '八上', '八下', '九上', '九下'];
 const publishers = ['大滿貫', '橘子', '麻辣', '勝經'];
 const labels = { choice: '選擇題', written: '非選擇題' };
@@ -161,6 +158,7 @@ function questionMarkup(question, unit, source, previous, next) {
   return `<article class="math-card" aria-labelledby="math-current">
     <div class="math-card-heading">
       <div class="math-tags"><span class="math-tag">${labels[question.kind]}</span>
+        ${unit ? `<span class="math-tag">${gradeNames[gradeForUnit(unit)]}</span>` : ''}
         ${unit ? `<span class="math-tag">${escape(unit.name)}</span>` : ''}
       </div>
       <p class="math-stat">${metric(question)}</p>
@@ -203,7 +201,7 @@ function setup(data) {
     searchText: normalizeStudySearch([
       question.title, question.goal, ...(question.knowledge ?? []),
       ...(question.codes ?? []), ...(question.performance ?? []),
-      ...[question.unit, ...(question.relatedUnits ?? [])].map(id => units.get(id)?.name ?? ''),
+      units.get(question.unit)?.name,
       ...(units.get(question.unit)?.aliases ?? []),
     ].join(' ')),
   }));
@@ -214,7 +212,7 @@ function setup(data) {
   dom.year.innerHTML = '<option value="all">所有年度</option>' +
     years.map(year => `<option value="${year}">${year} 年</option>`).join('');
   dom.units.innerHTML = '<button type="button" class="math-unit" data-unit="0">全部單元</button>' +
-    bookLevels.map((level, index) => `<section class="math-unit-group">
+    bookLevels.map((level, index) => `<section class="math-unit-group" data-grade="${gradeForUnit({book: index + 1})}">
       <h3>第 ${index + 1} 冊　${level}</h3>
       ${data.units.filter(unit => unit.book === index + 1).map(({id, name}) =>
         `<button type="button" class="math-unit" data-unit="${id}">${escape(name)}</button>`).join('')}
@@ -232,19 +230,25 @@ function setup(data) {
 
   function render(mode, focusQuestion = false) {
     if (state.kind === 'written') state.rate = '';
+    if (state.grade && state.unit && state.grade !== gradeForUnit(units.get(state.unit))) state.unit = 0;
     dom.year.value = state.year;
+    dom.grade.value = state.grade;
     dom.kind.value = state.kind;
     dom.rate.value = state.rate;
     dom.rate.disabled = state.kind === 'written';
     for (const button of dom.units.querySelectorAll('[data-unit]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.unit) === state.unit));
     }
+    for (const group of dom.units.querySelectorAll('[data-grade]')) {
+      group.hidden = Boolean(state.grade && state.grade !== group.dataset.grade);
+    }
 
     const keyword = normalizeStudySearch(state.keyword);
     const ref = questionReference(state.keyword);
     const matched = entries.filter(({ question, searchText }) => {
       return (state.year === 'all' || question.year === Number(state.year))
-        && (!state.unit || state.unit === question.unit || question.relatedUnits?.includes(state.unit))
+        && (!state.grade || state.grade === gradeForUnit(units.get(question.unit)))
+        && (!state.unit || state.unit === question.unit)
         && (!state.kind || state.kind === question.kind)
         && (!state.rate || (Number.isFinite(question.ratePct) && rateBands[state.rate](question.ratePct)))
         && (!keyword || (ref ? matchQuestion(question, ref) : searchText.includes(keyword)));
@@ -271,7 +275,7 @@ function setup(data) {
       if (item.top < box.top || item.bottom > box.bottom) dom.index.scrollTop += item.top - box.top - 3;
     }
     dom.status.textContent = `共 ${matched.length} 題`;
-    dom.reset.hidden = !state.unit && !state.kind && !state.rate && !state.keyword && state.year === years[0];
+    dom.reset.hidden = !state.grade && !state.unit && !state.kind && !state.rate && !state.keyword && state.year === years[0];
 
     const cardSignature = current ? [matched[index - 1], current, matched[index + 1]]
       .map(item => item ? questionKey(item) : '').join(',') : 'empty';
@@ -285,7 +289,7 @@ function setup(data) {
   }
 
   function reset() {
-    state = {year: years[0], kind: '', unit: 0, rate: '', keyword: '', q: ''};
+    state = {year: years[0], grade: '', kind: '', unit: 0, rate: '', keyword: '', q: ''};
   }
 
   function readURL() {
@@ -293,10 +297,12 @@ function setup(data) {
     const params = new URLSearchParams(location.search);
     const q = questionReference(params.get('q'));
     const unit = Number(params.get('unit'));
+    const grade = params.get('grade');
     const kind = params.get('kind');
     const rate = params.get('rate');
     const year = params.get('year') || q?.year;
     if (year === 'all' || years.includes(year)) state.year = year;
+    if (Object.hasOwn(gradeNames, grade)) state.grade = grade;
     if (units.has(unit)) state.unit = unit;
     if (Object.hasOwn(labels, kind)) state.kind = kind;
     if (Object.hasOwn(rateBands, rate)) state.rate = rate;
@@ -314,7 +320,7 @@ function setup(data) {
     state.unit = Number(button.dataset.unit);
     render('pushState', media.matches);
   });
-  for (const [name, select] of [['year', dom.year], ['kind', dom.kind], ['rate', dom.rate]]) {
+  for (const [name, select] of [['year', dom.year], ['grade', dom.grade], ['kind', dom.kind], ['rate', dom.rate]]) {
     select.addEventListener('change', () => {
       state[name] = select.value;
       render('pushState');

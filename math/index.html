@@ -17,6 +17,7 @@
     <div class="study-wrap">
       <nav class="math-site-links" aria-label="網站導覽">
         <a href="../">← 會考國文</a>
+        <a href="./statistics/">數學科統計</a>
         <a href="#sources">資料來源</a>
       </nav>
       <h1>歷屆會考數學科</h1>
@@ -33,6 +34,14 @@
         <button class="study-button" type="submit" id="math-search-submit" disabled>搜尋</button>
       </form>
       <div class="math-fields">
+        <label class="study-field" for="math-grade">年級
+          <select id="math-grade" disabled>
+            <option value="">全部年級</option>
+            <option value="7">七年級</option>
+            <option value="8">八年級</option>
+            <option value="9">九年級</option>
+          </select>
+        </label>
         <label class="study-field" for="math-year">會考年度
           <select id="math-year" disabled><option value="">所有年度</option></select>
         </label>
@@ -43,12 +52,12 @@
             <option value="written">非選擇題</option>
           </select>
         </label>
-        <label class="study-field" for="math-rate">選擇題通過率
+        <label class="study-field" for="math-rate">難易度
           <select id="math-rate" disabled>
             <option value="">不限</option>
-            <option value="easy">70% 以上</option>
-            <option value="medium">50% 至未滿 70%</option>
-            <option value="hard">未滿 50%</option>
+            <option value="easy">較易 ≥70%</option>
+            <option value="medium">中等 50%–&lt;70%</option>
+            <option value="hard">較難 &lt;50%</option>
           </select>
         </label>
       </div>
@@ -79,8 +88,8 @@
 
     <section class="math-sources" id="sources" aria-labelledby="sources-heading">
       <h2 id="sources-heading">資料來源</h2>
-      <p class="study-source">原題、答案及全體統計採心測中心資料。22 個單元與知識點供跨年度找題，依試題分析與原題歸整。評量目標與課綱編碼另列來源，依各年度資料呈現。</p>
-      <p class="study-source">選擇題顯示全體通過率。非選擇題顯示官方公布的平均得分及級分分布。</p>
+      <p class="study-source">原題、答案及全體統計採心測中心資料。年級依複習講義的冊次歸類。22 個單元與知識點依試題分析與原題歸整。評量目標與課綱編碼另列來源，依各年度資料呈現。</p>
+      <p class="study-source">難易度依本站設定的全體通過率門檻分組，適用於選擇題。非選擇題顯示可核對的平均得分及級分分布。</p>
       <ul id="math-source-links" class="math-source-links">
         <li><a href="https://cap.rcpet.edu.tw/test4-4.html" target="_blank" rel="noopener">心測中心數學科考試內容</a></li>
         <li><a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener">心測中心國中教育會考網站</a></li>

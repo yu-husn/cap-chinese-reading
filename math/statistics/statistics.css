@@ -1,0 +1,92 @@
+:root {
+  --stat-easy: #507d68;
+  --stat-medium: #a08444;
+  --stat-hard: #9a604f;
+}
+
+.math-stat-range { color: #dae9e0; margin-top: 6px; }
+.math-stat-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; }
+.math-stat-nav a { display: inline-flex; align-items: center; min-height: 40px; }
+.math-stat-content { display: grid; gap: 18px; }
+.math-stat-section {
+  min-width: 0;
+  padding: clamp(12px, 2.3vw, 23px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  scroll-margin-top: 10px;
+}
+.math-stat-section h2 { color: var(--dark); font-size: clamp(1.15rem, 2.4vw, 1.4rem); }
+.math-stat-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 14px; }
+.math-stat-overall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 9px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--dark);
+  font-variant-numeric: tabular-nums;
+}
+.math-stat-overall span { font-size: .88rem; }
+.math-stat-overall strong { color: var(--green); font-size: 1.35rem; }
+.math-stat-method { margin-block: 5px 11px; color: var(--muted); font-size: .92rem; }
+.math-stat-filters { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; }
+.math-stat-filters label { display: grid; gap: 3px; min-width: min(8rem, 100%); font-weight: 650; }
+.math-stat-filters select {
+  min-height: 44px;
+  padding: 5px 9px;
+  color: inherit;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.math-stat-section table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.math-stat-section th, .math-stat-section td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.math-stat-section thead, .math-stat-section tfoot { background: var(--tint); color: var(--dark); }
+.math-stat-section tbody th { font-weight: 550; }
+.math-stat-section .number { text-align: right; }
+.math-stat-section .grade-label { display: block; color: var(--muted); font-size: .79rem; }
+.math-stat-row-link { display: inline-flex; align-items: center; min-height: 32px; }
+.math-stat-rate { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) 4.3rem; gap: 7px; }
+.math-stat-rate > span:last-child { white-space: nowrap; }
+.math-stat-track { display: flex; min-width: 0; height: .78rem; background: var(--tint); border-radius: 4px; overflow: hidden; }
+.math-stat-track span { height: 100%; }
+.math-stat-rate .math-stat-track span { background: var(--stat-easy); }
+.math-stat-chart { margin: 0 0 12px; }
+.math-stat-chart figcaption { color: var(--dark); font-weight: 650; }
+.math-stat-chart .math-stat-method { margin: 2px 0; }
+#pass-chart { display: block; inline-size: 100%; block-size: 280px; }
+.math-stat-track .easy, .math-stat-legend .easy { background: var(--stat-easy); }
+.math-stat-track .medium, .math-stat-legend .medium { background: var(--stat-medium); }
+.math-stat-track .hard, .math-stat-legend .hard { background: var(--stat-hard); }
+.math-stat-legend { display: flex; flex-wrap: wrap; gap: 5px 15px; padding: 0; margin: 5px 0 12px; list-style: none; font-size: .85rem; }
+.math-stat-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.math-stat-legend span { inline-size: .75rem; block-size: .75rem; border-radius: 2px; flex: none; }
+.math-stat-band { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 5px; min-height: 32px; align-content: center; align-items: baseline; }
+.math-stat-band span { color: var(--muted); font-size: .85em; white-space: nowrap; }
+.difficulty-bar-cell { min-width: 14%; width: 24%; }
+.math-stat-scroll { overflow-x: auto; }
+.math-stat-scroll table { min-width: 32rem; }
+.math-stat-scroll :is(th, td) { white-space: nowrap; }
+.math-stat-footer { display: flex; flex-wrap: wrap; gap: 3px 16px; justify-content: space-between; }
+
+@media (max-width: 640px) {
+  .math-stat-section th, .math-stat-section td { padding: 5px 6px; }
+  .math-stat-section table { font-size: .85rem; }
+  .math-stat-row-link, .math-stat-band { min-height: 38px; }
+  .difficulty-bar-cell { display: none; }
+  .math-stat-band { display: inline-grid; gap: 0; line-height: 1.33; }
+  .math-stat-rate { grid-template-columns: minmax(0, 1fr) auto; }
+  #pass-chart { block-size: 235px; }
+}
+
+@media (max-width: 380px) {
+  #units-table { table-layout: fixed; }
+  #units-table th:first-child { width: 40%; }
+  #units-table :is(th, td) { padding-inline: 4px; }
+}

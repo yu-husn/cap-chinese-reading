@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="103–115 年國中教育會考數學科統計，提供歷年通過率、22 個單元題數、難易分布及非選擇題級分。">
+  <title>歷屆會考數學統計｜鈺珣的會考數學</title>
+  <link rel="canonical" href="https://cap-chinese-reading.appreciate1004.workers.dev/math/statistics/">
+  <link rel="stylesheet" href="../../study.css">
+  <link rel="stylesheet" href="./statistics.css">
+  <script type="module" src="./statistics.mjs"></script>
+</head>
+<body>
+  <a class="study-skip" href="#main">跳到統計</a>
+  <header class="study-header">
+    <div class="study-wrap">
+      <a href="../">← 返回會考數學題庫</a>
+      <h1>歷屆會考數學統計</h1>
+      <p class="math-stat-range" id="math-stat-range"></p>
+      <nav class="math-stat-nav" aria-label="統計項目">
+        <a href="#pass-rates">歷年通過率</a>
+        <a href="#units">單元題數</a>
+        <a href="#difficulty">難易分布</a>
+        <a href="#written">非選擇題級分</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="study-wrap" tabindex="-1">
+    <p id="math-stat-status" role="status">正在載入統計資料。</p>
+    <div id="math-stat-content" class="math-stat-content" hidden>
+      <section id="pass-rates" class="math-stat-section" aria-labelledby="pass-title">
+        <div class="math-stat-heading">
+          <h2 id="pass-title">歷年選擇題通過率</h2>
+          <div class="math-stat-overall">
+            <span id="pass-overall-label">全部選擇題平均通過率</span>
+            <strong id="pass-overall" aria-labelledby="pass-overall-label"></strong>
+          </div>
+        </div>
+        <p class="math-stat-method">通過率是有效考生答對該題的百分比。年度平均與全期平均都按各題等權計算。</p>
+        <div class="math-stat-filters">
+          <label for="pass-year">折線圖年度
+            <select id="pass-year"><option value="all">歷屆年度平均</option></select>
+          </label>
+        </div>
+        <figure class="math-stat-chart" aria-labelledby="pass-chart-title">
+          <figcaption id="pass-chart-title"></figcaption>
+          <p id="pass-scroll-hint" class="math-stat-method" hidden>圖表可左右捲動。</p>
+          <div class="math-stat-scroll" id="pass-chart-scroll" role="region" aria-label="通過率折線圖" tabindex="0">
+            <canvas id="pass-chart" role="img" aria-labelledby="pass-chart-title" aria-description="逐筆百分比可在下方表格查看。"></canvas>
+          </div>
+        </figure>
+        <table id="pass-table" aria-labelledby="pass-title">
+          <thead>
+            <tr><th scope="col">年度</th><th scope="col" class="number">選擇題數</th><th scope="col" class="number">平均通過率</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="units" class="math-stat-section" aria-labelledby="units-title">
+        <h2 id="units-title">22 個單元的出題統計</h2>
+        <p class="math-stat-method">依題庫的主要單元計數，每題計一次。總題數含非選擇題，平均通過率取有通過率的選擇題。</p>
+        <div class="math-stat-filters">
+          <label for="stat-grade">年級
+            <select id="stat-grade"><option value="all">所有年級</option></select>
+          </label>
+          <label for="stat-year">會考年度
+            <select id="stat-year"><option value="all">所有年度</option></select>
+          </label>
+        </div>
+        <p id="unit-summary" class="math-stat-method" role="status"></p>
+        <table id="units-table" aria-labelledby="units-title">
+          <thead>
+            <tr><th scope="col">主要單元</th><th scope="col" class="number">總題數</th><th scope="col" class="number">選擇題數</th><th scope="col" class="number">平均通過率</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="difficulty" class="math-stat-section" aria-labelledby="difficulty-title">
+        <h2 id="difficulty-title">歷年選擇題難易分布</h2>
+        <p class="math-stat-method">本網站依各題通過率分組，每年度的比例以該年有通過率的選擇題數為分母。</p>
+        <ul class="math-stat-legend" aria-label="通過率分組門檻">
+          <li><span class="easy" aria-hidden="true"></span>較易 ≥ 70%</li>
+          <li><span class="medium" aria-hidden="true"></span>中等 ≥ 50% 且 &lt; 70%</li>
+          <li><span class="hard" aria-hidden="true"></span>較難 &lt; 50%</li>
+        </ul>
+        <table id="difficulty-table" aria-labelledby="difficulty-title">
+          <thead>
+            <tr><th scope="col">年度</th><th scope="col" class="number">較易</th><th scope="col" class="number">中等</th><th scope="col" class="number">較難</th><th scope="col" class="difficulty-bar-cell">比例圖</th></tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </section>
+
+      <section id="written" class="math-stat-section" aria-labelledby="written-title">
+        <h2 id="written-title">非選擇題平均得分與級分分布</h2>
+        <p class="math-stat-method">108–115 年列出逐題平均得分（滿分 3 分）及級分比例。103–107 年的逐題級分數據待補，以「—」呈現。</p>
+        <div class="math-stat-scroll" role="region" aria-label="非選擇題分數表，可水平捲動" tabindex="0">
+          <table id="written-table" aria-labelledby="written-title">
+            <thead>
+              <tr><th scope="col">年度與題號</th><th scope="col" class="number">平均得分</th><th scope="col" class="number">0 級分</th><th scope="col" class="number">1 級分</th><th scope="col" class="number">2 級分</th><th scope="col" class="number">3 級分</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <noscript>啟用 JavaScript 後即可查看統計。</noscript>
+  </main>
+
+  <footer>
+    <div class="study-wrap math-stat-footer">
+      <p>臺中市長億高中簡鈺珣作品</p>
+      <a href="https://cap.rcpet.edu.tw/examination.html">心測中心國中教育會考網站</a>
+    </div>
+  </footer>
+</body>
+</html>
