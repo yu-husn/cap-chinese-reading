@@ -18,7 +18,6 @@ const dom = {
 };
 const escapeCodes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const bookLevels = ['七上', '七下', '八上', '八下', '九上', '九下'];
-const publishers = ['大滿貫', '橘子', '麻辣', '勝經'];
 const labels = { choice: '選擇題', written: '非選擇題' };
 const media = matchMedia('(max-width: 53rem)');
 
@@ -141,13 +140,31 @@ function answerMarkup(question, source) {
   </details>`;
 }
 
-function bookMarkup(unit) {
-  if (!unit?.refs?.length) return '';
-  return `<details>
-    <summary>四本複習講義對照</summary>
+function distractorMarkup(question, source) {
+  const options = Object.entries(question.distractors ?? {});
+  if (!options.length) return '';
+  const highest = Math.max(...options.map(([, option]) => option.ratePct));
+  const assessment = `${source.analysis.url}#page=${question.analysisPage}`;
+  const items = options.map(([letter, { concept, explanation, work, check, ratePct }]) => {
+    const strongest = ratePct === highest;
+    return `<li${strongest ? ' class="is-strongest"' : ''}>
+      <div class="math-distractor-heading">
+        <h3>選項 ${escape(letter)}</h3>
+        ${strongest ? '<span class="math-distractor-badge">最強誘答</span>' : ''}
+        <strong class="math-distractor-rate">${ratePct.toFixed(2)}%</strong>
+      </div>
+      <p><strong>知識點</strong>　${escape(concept)}</p>
+      ${explanation ? `<p><strong>可能錯誤步驟</strong>　${escape(explanation)}</p>` : '<p class="study-source">目前無法由題面判定可能的錯誤步驟。</p>'}
+      ${work ? `<p class="math-distractor-work"><strong>算式</strong>　${escape(work)}</p>` : ''}
+      ${check ? `<p><strong>檢核</strong>　${escape(check)}</p>` : ''}
+    </li>`;
+  }).join('');
+  return `<details class="math-distractors">
+    <summary>錯答設計</summary>
     <div class="math-panel">
-      <dl class="math-book-list">${unit.refs.map((ref, index) => li(publishers[index], ref)).join('')}</dl>
-      <p class="study-source">翰林 115 年版、康軒 116 升高中版。頁碼為單元起頁。</p>
+      <p class="study-source">全國選答率以 ${source.responseSampleSize.toLocaleString('zh-TW')} 份有效作答計算。各選項所列錯法為依題意重現的可能步驟。</p>
+      <ul class="math-distractor-list">${items}</ul>
+      <p class="study-source">${externalLink(assessment, '心測中心全國選答率原表')}</p>
     </div>
   </details>`;
 }
@@ -171,7 +188,7 @@ function questionMarkup(question, unit, source, previous, next) {
     </section>
     ${answerMarkup(question, source)}
     ${analysisMarkup(question, source)}
-    ${bookMarkup(unit)}
+    ${distractorMarkup(question, source)}
     <nav class="math-card-nav" aria-label="上一題或下一題">
       ${button('← 上一題', previous)}${button('下一題 →', next)}
     </nav>

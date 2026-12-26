@@ -86,10 +86,18 @@
 .math-card summary { color: var(--green); cursor: pointer; font-weight: 650; }
 .math-panel { margin-top: 5px; padding: 9px 11px; border-radius: 5px; background: var(--tint); }
 .math-panel p + p { margin-top: 5px; }
-.math-analysis dl, .math-book-list { margin: 5px 0 0; font-size: .92rem; }
-.math-analysis dl > div, .math-book-list > div { display: grid; grid-template-columns: minmax(5rem, .32fr) minmax(0, 1fr); gap: 3px 10px; padding: 3px 0; }
-.math-analysis dt, .math-book-list dt { color: var(--green); font-weight: 700; }
-.math-analysis dd, .math-book-list dd { margin: 0; overflow-wrap: anywhere; }
+.math-analysis dl { margin: 5px 0 0; font-size: .92rem; }
+.math-analysis dl > div { display: grid; grid-template-columns: minmax(5rem, .32fr) minmax(0, 1fr); gap: 3px 10px; padding: 3px 0; }
+.math-analysis dt { color: var(--green); font-weight: 700; }
+.math-analysis dd { margin: 0; overflow-wrap: anywhere; }
+.math-distractor-list { display: grid; gap: 7px; list-style: none; padding: 0; margin: 7px 0; }
+.math-distractor-list li { min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--white); font-size: .91rem; overflow-wrap: anywhere; }
+.math-distractor-list .is-strongest { border-color: #d9af8c; background: #ffecd9; }
+.math-distractor-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; margin-bottom: 4px; }
+.math-distractor-heading h3 { margin: 0; }
+.math-distractor-badge { font-size: .82rem; font-weight: 700; color: #713a17; }
+.math-distractor-rate { margin-inline-start: auto; color: var(--dark); font-variant-numeric: tabular-nums; }
+.math-distractor-work { padding-inline-start: 8px; border-inline-start: 2px solid var(--line); white-space: pre-line; font-variant-numeric: tabular-nums; }
 .math-scores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 8px 0 0; font-size: .88rem; }
 .math-scores > div { padding: 5px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); text-align: center; }
 .math-scores dd { margin: 0; color: var(--green); font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -110,6 +118,6 @@
 }
 @media (max-width: 27rem) {
   .math-filters select { padding-inline: 4px; font-size: .83rem; }
-  .math-analysis dl > div, .math-book-list > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .math-analysis dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .math-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
