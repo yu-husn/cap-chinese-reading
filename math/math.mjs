@@ -22,6 +22,7 @@ const dom = {
 const escapeCodes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const bookLevels = ['七上', '七下', '八上', '八下', '九上', '九下'];
 const labels = { choice: '選擇題', written: '非選擇題' };
+const defaultYear = 'all';
 const media = matchMedia('(max-width: 53rem)');
 
 function escape(value) {
@@ -243,7 +244,7 @@ function setup(data) {
     if (!mode) return;
     const url = new URL(location.href);
     for (const [key, value] of Object.entries(state)) {
-      if (!value || (key === 'year' && value === years[0] && !state.q)) url.searchParams.delete(key);
+      if (!value || (key === 'year' && value === defaultYear && !state.q)) url.searchParams.delete(key);
       else url.searchParams.set(key, value);
     }
     if (url.href !== location.href) history[mode](null, '', url);
@@ -305,7 +306,7 @@ function setup(data) {
       if (item.top < box.top || item.bottom > box.bottom) dom.index.scrollTop += item.top - box.top - 3;
     }
     dom.status.textContent = `共 ${matched.length} 題`;
-    dom.reset.hidden = !state.grade && !state.unit && !state.kind && !state.rate && !state.keyword && state.year === years[0];
+    dom.reset.hidden = !state.grade && !state.unit && !state.kind && !state.rate && !state.keyword && state.year === defaultYear;
 
     const cardSignature = current ? [matched[index - 1], current, matched[index + 1]]
       .map(item => item ? questionKey(item) : '').join(',') : `empty:${state.unit}`;
@@ -322,7 +323,7 @@ function setup(data) {
   }
 
   function reset() {
-    state = {year: years[0], grade: '', kind: '', unit: 0, rate: '', keyword: '', q: ''};
+    state = {year: defaultYear, grade: '', kind: '', unit: 0, rate: '', keyword: '', q: ''};
   }
 
   function readURL() {
@@ -340,7 +341,11 @@ function setup(data) {
     if (Object.keys(labels).includes(kind)) state.kind = kind;
     if (Object.keys(rateBands).includes(rate)) state.rate = rate;
     state.keyword = (params.get('keyword') ?? '').slice(0, 120);
-    if (q) state.q = `${q.year || state.year}-${q.kind === 'written' ? '非選' : ''}${q.number}`;
+    if (q) {
+      const reference = state.year === 'all' ? q : { ...q, year: q.year || state.year };
+      const item = data.questions.find(question => matchQuestion(question, reference));
+      if (item) state.q = questionKey(item);
+    }
     dom.search.value = state.keyword;
     render();
     if (location.hash === '#math-current') document.getElementById('math-current')?.focus();
