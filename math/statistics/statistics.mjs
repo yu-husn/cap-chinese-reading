@@ -13,10 +13,16 @@ const markupEscape = value => String(value).replace(/[&<>"']/g, character => ({
 const percentage = value => Number.isFinite(value) ? `${value.toFixed(2)}%` : missing;
 const mean = items => items.length ? items.reduce((sum, item) => sum + item.ratePct, 0) / items.length : null;
 const withRate = items => items.filter(item => item.kind === 'choice' && Number.isFinite(item.ratePct));
+const demandTypes = {
+  calculation: ['直接計算', '使用已知數值、算式或關係，依運算法則或公式求結果。'],
+  modeling: ['情境列式', '把題目情境中的數量關係或限制轉成算式、方程式、不等式或函數。'],
+  representation: ['讀圖轉換', '從圖表、數線、坐標或視圖取得作答資訊，或在不同表徵間轉換。'],
+  reasoning: ['推理證明', '由條件與數學性質推導、檢驗結論，或判斷構造是否成立。'],
+};
 
 function searchLink(values, label, className = 'math-stat-row-link') {
   const params = new URLSearchParams(values);
-  return `<a class="${className}" href="../?${markupEscape(params)}">${label}</a>`;
+  return `<a class="${className}" href="../?${markupEscape(params)}${values.q ? '#math-current' : ''}">${label}</a>`;
 }
 
 function rateBar(value) {
@@ -226,8 +232,104 @@ function setupUnitFilters(years, units, questions) {
   readFilters();
 }
 
+function setupDemandFilters(years, units, questions, demands) {
+  const yearField = find('#demand-year');
+  const gradeField = find('#demand-grade');
+  const unitField = find('#demand-unit');
+  const summary = find('#demand-summary tbody');
+  const detail = find('#demand-questions');
+  const unitById = new Map(units.map(unit => [unit.id, unit]));
+  const tagged = questions.map(question => {
+    const record = demands[`${question.year}-${question.number}`];
+    if (!Array.isArray(record) || !Object.hasOwn(demandTypes, record[0]) || !record[1]) {
+      throw new Error(`解題要求缺少 ${question.year}-${question.number}`);
+    }
+    const [type, note] = record;
+    return { ...question, type, note, grade: gradeForUnit(unitById.get(question.unit)) };
+  }).sort((a, b) => b.year - a.year || a.number - b.number);
+  const filters = [['demandYear', yearField], ['demandGrade', gradeField], ['demandUnit', unitField]];
+  [...years].reverse().forEach(year => yearField.add(new Option(`${year} 年`, year)));
+  Object.entries(gradeNames).forEach(([grade, label]) => gradeField.add(new Option(label, grade)));
+
+  function render() {
+    const params = new URLSearchParams(location.search);
+    const grade = params.get('demandGrade');
+    const year = Number(params.get('demandYear'));
+    const unitId = params.get('demandUnit');
+    const selection = params.get('demandType');
+    yearField.value = years.includes(year) ? String(year) : 'all';
+    gradeField.value = Object.hasOwn(gradeNames, grade) ? grade : 'all';
+    const availableUnits = gradeField.value === 'all' ? units : units.filter(unit => gradeForUnit(unit) === grade);
+    unitField.replaceChildren(new Option('所有單元', 'all'), ...availableUnits.map(unit => new Option(unit.name, unit.id)));
+    unitField.value = availableUnits.some(unit => String(unit.id) === unitId) ? unitId : 'all';
+
+    const matches = tagged.filter(item =>
+      (yearField.value === 'all' || item.year === year)
+      && (gradeField.value === 'all' || item.grade === grade)
+      && (unitField.value === 'all' || String(item.unit) === unitId));
+    const selected = matches.filter(item => item.type === selection);
+    summary.innerHTML = Object.entries(demandTypes).map(([type, [label]]) => {
+      const items = matches.filter(item => item.type === type);
+      const active = selection === type && items.length > 0;
+      return `<tr>
+        <th scope="row">${items.length ? `<button type="button" class="math-demand-toggle" data-demand="${type}" aria-expanded="${active}" aria-controls="demand-questions"><span aria-hidden="true">${active ? '▾' : '▸'}</span>${label}</button>` : label}</th>
+        <td class="number">${items.length}</td>
+        <td class="number">${items.length ? rateBar(mean(items)) : missing}</td>
+      </tr>`;
+    }).join('');
+    find('#demand-status').textContent = matches.length
+      ? `符合篩選的選擇題共 ${matches.length} 題。`
+      : '這組篩選條件沒有選擇題。';
+    detail.hidden = !selected.length;
+    if (!selected.length) return;
+
+    const [label, definition] = demandTypes[selection];
+    find('#demand-questions-title').textContent = `${label}｜${selected.length} 題`;
+    find('#demand-definition').textContent = definition;
+    find('#demand-table tbody').innerHTML = selected.map(item => {
+      const title = `${item.year} 年第 ${item.number} 題　${markupEscape(item.title)}`;
+      return `<tr>
+        <td>${searchLink({ q: `${item.year}-${item.number}` }, title)}
+          <span class="math-demand-note">${markupEscape(item.note)}</span></td>
+        <td class="number">${percentage(item.ratePct)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  for (const [key, field] of filters) {
+    field.addEventListener('change', () => {
+      const url = new URL(location.href);
+      if (field.value === 'all') url.searchParams.delete(key);
+      else url.searchParams.set(key, field.value);
+      const currentUnit = unitById.get(Number(unitField.value));
+      if (currentUnit && gradeField.value !== 'all' && gradeField.value !== gradeForUnit(currentUnit)) {
+        url.searchParams.delete('demandUnit');
+      }
+      history.pushState(null, '', url);
+      render();
+    });
+  }
+  summary.addEventListener('click', event => {
+    const button = event.target.closest('[data-demand]');
+    if (!button) return;
+    const type = button.dataset.demand;
+    const url = new URL(location.href);
+    if (button.getAttribute('aria-expanded') === 'true') url.searchParams.delete('demandType');
+    else url.searchParams.set('demandType', type);
+    history.replaceState(null, '', url);
+    render();
+    summary.querySelector(`[data-demand="${type}"]`)?.focus({ preventScroll: true });
+  });
+  window.addEventListener('popstate', render);
+  find('#demand-content').hidden = false;
+  render();
+}
+
 async function initialize() {
-  const response = await fetch('../data.json');
+  const [response, demandResponse] = await Promise.all([
+    fetch('../data.json'),
+    fetch('./demand-data.json').catch(() => null),
+  ]);
   if (!response.ok) throw new Error('無法取得會考數學資料');
   const {units, questions, years: sources} = await response.json();
   const years = Object.keys(sources).map(Number).sort((first, second) => first - second);
@@ -236,6 +338,13 @@ async function initialize() {
   find('#math-stat-range').textContent = `${years[0]}–${years.at(-1)} 年國中教育會考數學科`;
   setupPassRates(years, choicesByYear, choices);
   setupUnitFilters(years, units, questions);
+  try {
+    if (!demandResponse?.ok) throw new Error('無法讀取解題要求資料');
+    setupDemandFilters(years, units, choices, await demandResponse.json());
+  } catch (error) {
+    console.error(error);
+    find('#demand-status').textContent = '暫時無法讀取解題要求統計。';
+  }
   find('#difficulty-table tbody').innerHTML = years.map(year => difficultyRow(year, choicesByYear.get(year))).join('');
   find('#difficulty-table tfoot').innerHTML = difficultyRow('all', choices);
   showWritten(questions);

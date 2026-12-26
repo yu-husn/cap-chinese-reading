@@ -74,6 +74,24 @@
 .math-stat-scroll table { min-width: 32rem; }
 .math-stat-scroll :is(th, td) { white-space: nowrap; }
 .math-stat-footer { display: flex; flex-wrap: wrap; gap: 3px 16px; justify-content: space-between; }
+.math-demand-filters label, .math-demand-filters select { max-width: 100%; }
+.math-demand-toggle {
+  min-height: 38px;
+  padding: 3px 0;
+  color: var(--green);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.math-demand-toggle span { padding-right: .25em; }
+#demand-summary tr:has([aria-expanded="true"]) { background: var(--tint); }
+#demand-questions { margin-top: 16px; }
+#demand-questions-title { color: var(--dark); font-size: 1.04rem; }
+#demand-table td { vertical-align: top; }
+.math-demand-note { display: block; color: var(--muted); font-size: .87em; }
 
 @media (max-width: 640px) {
   .math-stat-section th, .math-stat-section td { padding: 5px 6px; }

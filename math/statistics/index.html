@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="103–115 年國中教育會考數學科統計，提供歷年通過率、22 個單元題數、難易分布及非選擇題級分。">
+  <meta name="description" content="103–115 年國中教育會考數學科統計，提供歷年通過率、解題要求、22 個單元題數、難易分布及非選擇題級分。">
   <title>歷屆會考數學統計｜鈺珣的會考數學</title>
   <link rel="canonical" href="https://cap-chinese-reading.appreciate1004.workers.dev/math/statistics/">
   <link rel="stylesheet" href="../../study.css">
@@ -19,6 +19,7 @@
       <p class="math-stat-range" id="math-stat-range"></p>
       <nav class="math-stat-nav" aria-label="統計項目">
         <a href="#pass-rates">歷年通過率</a>
+        <a href="#demands">解題要求</a>
         <a href="#units">單元題數</a>
         <a href="#difficulty">難易分布</a>
         <a href="#written">非選擇題級分</a>
@@ -56,6 +57,41 @@
           </thead>
           <tbody></tbody>
         </table>
+      </section>
+
+      <section id="demands" class="math-stat-section" aria-labelledby="demands-title">
+        <h2 id="demands-title">解題要求 × 通過率</h2>
+        <p class="math-stat-method">本站依選擇題作答時的關鍵步驟，每題歸入一類。平均通過率按各題等權計算。點選類型可查看逐題判準、通過率與原題。</p>
+        <p id="demand-status" class="math-stat-method" role="status"></p>
+        <div id="demand-content" hidden>
+          <div class="math-stat-filters math-demand-filters">
+            <label for="demand-year">會考年度
+              <select id="demand-year"><option value="all">所有年度</option></select>
+            </label>
+            <label for="demand-grade">年級
+              <select id="demand-grade"><option value="all">所有年級</option></select>
+            </label>
+            <label for="demand-unit">單元
+              <select id="demand-unit"><option value="all">所有單元</option></select>
+            </label>
+          </div>
+          <table id="demand-summary" aria-labelledby="demands-title">
+            <thead>
+              <tr><th scope="col">解題要求</th><th scope="col" class="number">題數</th><th scope="col" class="number">平均通過率</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div id="demand-questions" aria-labelledby="demand-questions-title" hidden>
+            <h3 id="demand-questions-title"></h3>
+            <p id="demand-definition" class="math-stat-method"></p>
+            <table id="demand-table">
+              <thead>
+                <tr><th scope="col">原題與歸類判準</th><th scope="col" class="number">通過率</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section id="units" class="math-stat-section" aria-labelledby="units-title">

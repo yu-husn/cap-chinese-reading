@@ -310,6 +310,7 @@ function setup(data) {
     if (q) state.q = `${q.year || state.year}-${q.kind === 'written' ? '非選' : ''}${q.number}`;
     dom.search.value = state.keyword;
     render();
+    if (location.hash === '#math-current') document.getElementById('math-current')?.focus();
   }
 
   dom.unitPanel.open = !media.matches;
