@@ -152,10 +152,11 @@ function writeUnitTable(units, questions, grade, year) {
   const shownUnits = grade === 'all' ? units : units.filter(unit => gradeForUnit(unit) === grade);
   const shownIds = new Set(shownUnits.map(unit => unit.id));
   const filtered = questions.filter(item => shownIds.has(item.unit) && (year === 'all' || item.year === Number(year)));
+  const rankedUnits = shownUnits.map(unit => ({unit, items: filtered.filter(item => item.unit === unit.id)}))
+    .sort((first, second) => second.items.length - first.items.length);
   find('#unit-summary').textContent = `${shownUnits.length} 個單元，共 ${filtered.length} 題`;
-  find('#units-table tbody').innerHTML = shownUnits.map(unit => {
+  find('#units-table tbody').innerHTML = rankedUnits.map(({unit, items}) => {
     const unitGrade = gradeForUnit(unit);
-    const items = filtered.filter(item => item.unit === unit.id);
     const unitChoices = items.filter(item => item.kind === 'choice');
     const label = markupEscape(unit.name);
     const unitLink = items.length ? searchLink({year, grade: unitGrade, unit: unit.id}, label) : label;

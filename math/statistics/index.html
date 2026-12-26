@@ -96,7 +96,7 @@
 
       <section id="units" class="math-stat-section" aria-labelledby="units-title">
         <h2 id="units-title">22 個單元的出題統計</h2>
-        <p class="math-stat-method">依題庫的主要單元計數，每題計一次。總題數含非選擇題，平均通過率取有通過率的選擇題。</p>
+        <p class="math-stat-method">依所選年級與年度的總題數由多到少排列，同題數依原單元順序。每題按主要單元計一次，總題數含非選擇題，平均通過率取有通過率的選擇題。</p>
         <div class="math-stat-filters">
           <label for="stat-grade">年級
             <select id="stat-grade"><option value="all">所有年級</option></select>
@@ -108,7 +108,7 @@
         <p id="unit-summary" class="math-stat-method" role="status"></p>
         <table id="units-table" aria-labelledby="units-title">
           <thead>
-            <tr><th scope="col">主要單元</th><th scope="col" class="number">總題數</th><th scope="col" class="number">選擇題數</th><th scope="col" class="number">平均通過率</th></tr>
+            <tr><th scope="col">主要單元</th><th scope="col" class="number" aria-sort="descending">總題數</th><th scope="col" class="number">選擇題數</th><th scope="col" class="number">平均通過率</th></tr>
           </thead>
           <tbody></tbody>
         </table>

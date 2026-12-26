@@ -16,12 +16,12 @@ const dom = {
   units: document.querySelector('#math-units'),
   status: document.querySelector('#math-status'),
   reset: document.querySelector('#math-reset'),
-  index: document.querySelector('#math-questions'),
   result: document.querySelector('#math-result'),
 };
 const escapeCodes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const bookLevels = ['七上', '七下', '八上', '八下', '九上', '九下'];
 const labels = { choice: '選擇題', written: '非選擇題' };
+const kindFilters = { choice: labels.choice, single: '單題', group: '題組', written: labels.written };
 const defaultYear = 'all';
 const media = matchMedia('(max-width: 53rem)');
 
@@ -76,7 +76,8 @@ function scoreMarkup(question) {
 
 function originalMarkup(question, source) {
   const pdf = source.booklet || source.archive;
-  const images = [...(question.sharedImages ?? []), ...(question.images ?? [])];
+  const sharedImages = question.sharedImages ?? [];
+  const images = [...sharedImages, ...(question.images ?? [])];
   if (!images.length) {
     const url = question.pdfPage ? `${pdf}#page=${question.pdfPage}` : pdf;
     return `<p>${externalLink(url, '查看官方原試題本')}</p>`;
@@ -84,9 +85,9 @@ function originalMarkup(question, source) {
   return images.map((entry, index) => {
     const { file, width, height, pdfPage, label } = entry;
     const imageSrc = `./${file}`;
-    const caption = label || `${questionLabel(question)}原題${index ? '（續）' : ''}`;
+    const caption = label || `${questionLabel(question)}原題${index > sharedImages.length ? '（續）' : ''}`;
     const pageLink = pdfPage ? `${pdf}#page=${pdfPage}` : pdf;
-    return `<figure>
+    return `<figure${index < sharedImages.length ? ' class="math-group-material"' : ''}>
       <figcaption class="math-original-links">
         <span>${escape(caption)}</span>
         ${externalLink(imageSrc, '放大原圖')}
@@ -180,10 +181,14 @@ function distractorMarkup(question, source) {
 
 function questionMarkup(question, unit, source, previous, next) {
   const title = question.title ? `　${escape(question.title)}` : '';
+  const subtype = question.group
+    ? `<span class="math-tag math-tag--group">題組｜第 ${question.group.join('～')} 題</span>`
+    : question.kind === 'choice' ? '<span class="math-tag">單題</span>' : '';
   const button = (label, item) => `<button class="study-button" type="button"${item ? ` data-question="${questionKey(item)}"` : ' disabled'}>${label}</button>`;
   return `<article class="math-card" aria-labelledby="math-current">
     <div class="math-card-heading">
       <div class="math-tags"><span class="math-tag">${labels[question.kind]}</span>
+        ${subtype}
         ${unit ? `<span class="math-tag">${gradeNames[gradeForUnit(unit)]}</span>` : ''}
         ${unit ? `<span class="math-tag">${escape(unit.name)}</span>` : ''}
       </div>
@@ -204,20 +209,6 @@ function questionMarkup(question, unit, source, previous, next) {
   </article>`;
 }
 
-function buildIndex(items, allYears) {
-  const groups = new Map();
-  for (const item of items) {
-    if (!groups.has(item.year)) groups.set(item.year, []);
-    groups.get(item.year).push(item);
-  }
-  return [...groups].map(([year, questions]) => `<div class="math-question-group">
-    ${allYears ? `<h3>${year} 年</h3>` : ''}
-    <div class="math-question-links">${questions.map(question =>
-      `<button type="button" data-question="${questionKey(question)}" aria-label="${questionLabel(question)}">${question.kind === 'written' ? '非選 ' : ''}${question.number}</button>`
-    ).join('')}</div>
-  </div>`).join('');
-}
-
 function setup(data) {
   const years = Object.keys(data.years).sort((a, b) => Number(b) - Number(a));
   const units = new Map(data.units.map(unit => [unit.id, unit]));
@@ -232,13 +223,12 @@ function setup(data) {
     ].join(' ')),
   }));
   let state;
-  let priorIndex = '';
   let priorCard = '';
 
   const filters = Object.entries({
     grade: [['', '全部年級'], ...Object.entries(gradeNames)],
     year: [['all', '所有年度'], ...years.map(year => [year, `${year} 年`])],
-    kind: [['', '全部題型'], ...Object.entries(labels)],
+    kind: [['', '全部題型'], ...Object.entries(kindFilters)],
     rate: [['', '不限'], ['easy', '較易 ≥70%'], ['medium', '中等 50%–<70%'], ['hard', '較難 <50%']],
   }).map(([key, options]) => {
     const menu = dom[key];
@@ -251,10 +241,14 @@ function setup(data) {
     };
   });
   const unitButton = (id, name) => `<button type="button" class="math-unit" data-unit="${id}" aria-label="${escape(name)}" aria-describedby="math-unit-count-${id}"><span>${escape(name)}</span><span class="math-unit-count" id="math-unit-count-${id}"></span></button>`;
+  const books = bookLevels.map((level, index) => ({level, book: index + 1}));
   dom.units.innerHTML = unitButton(0, '全部單元') +
-    bookLevels.map((level, index) => `<section class="math-unit-group" data-grade="${gradeForUnit({book: index + 1})}">
-      <h3>第 ${index + 1} 冊　${level}</h3>
-      ${data.units.filter(unit => unit.book === index + 1).map(({id, name}) => unitButton(id, name)).join('')}
+    Object.entries(gradeNames).map(([grade, label]) => `<section class="math-unit-grade" data-grade="${grade}" aria-labelledby="math-grade-heading-${grade}">
+      <h3 id="math-grade-heading-${grade}">${label}</h3>
+      ${books.filter(book => gradeForUnit(book) === grade).map(({book, level}) => `<section class="math-unit-book" aria-labelledby="math-book-heading-${book}">
+        <h4 id="math-book-heading-${book}">第 ${book} 冊 <span>${level}</span></h4>
+        ${data.units.filter(unit => unit.book === book).map(({id, name}) => unitButton(id, name)).join('')}
+      </section>`).join('')}
     </section>`).join('');
   const unitButtons = dom.units.querySelectorAll('[data-unit]');
 
@@ -288,9 +282,10 @@ function setup(data) {
     const keyword = normalizeStudySearch(state.keyword);
     const ref = questionReference(state.keyword);
     const scoped = entries.filter(({ question, searchText }) => {
+      const subtype = question.kind === 'choice' ? (question.group ? 'group' : 'single') : '';
       return (state.year === 'all' || question.year === Number(state.year))
         && (!state.grade || state.grade === gradeForUnit(units.get(question.unit)))
-        && (!state.kind || state.kind === question.kind)
+        && (!state.kind || state.kind === question.kind || state.kind === subtype)
         && (!state.rate || (Number.isFinite(question.ratePct) && rateBands[state.rate](question.ratePct)))
         && (!keyword || (ref ? matchQuestion(question, ref) : searchText.includes(keyword)));
     }).map(entry => entry.question);
@@ -310,21 +305,6 @@ function setup(data) {
     state.q = current ? questionKey(current) : '';
     writeURL(mode);
 
-    const indexSignature = `${state.year}:${matched.map(questionKey).join(',')}`;
-    if (indexSignature !== priorIndex) {
-      dom.index.innerHTML = buildIndex(matched, state.year === 'all');
-      priorIndex = indexSignature;
-    }
-    for (const button of dom.index.querySelectorAll('[data-question]')) {
-      if (button.dataset.question === state.q) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    }
-    const selected = dom.index.querySelector('[aria-current="true"]');
-    if (selected && dom.index.scrollHeight > dom.index.clientHeight) {
-      const item = selected.getBoundingClientRect();
-      const box = dom.index.getBoundingClientRect();
-      if (item.top < box.top || item.bottom > box.bottom) dom.index.scrollTop += item.top - box.top - 3;
-    }
     dom.status.textContent = `共 ${matched.length} 題`;
     dom.reset.hidden = !state.grade && !state.unit && !state.kind && !state.rate && !state.keyword && state.year === defaultYear;
 
@@ -339,7 +319,7 @@ function setup(data) {
         </div>`;
       priorCard = cardSignature;
     }
-    if (focusQuestion) (dom.result.querySelector('#math-current') || document.querySelector('#math-index-heading')).focus();
+    if (focusQuestion) (dom.result.querySelector('#math-current') || dom.result).focus();
   }
 
   function reset() {
@@ -358,7 +338,7 @@ function setup(data) {
     if (year === 'all' || years.includes(year)) state.year = year;
     if (Object.keys(gradeNames).includes(grade)) state.grade = grade;
     if (units.has(unit)) state.unit = unit;
-    if (Object.keys(labels).includes(kind)) state.kind = kind;
+    if (Object.keys(kindFilters).includes(kind)) state.kind = kind;
     if (Object.keys(rateBands).includes(rate)) state.rate = rate;
     state.keyword = (params.get('keyword') ?? '').slice(0, 120);
     if (q) {
@@ -460,7 +440,6 @@ function setup(data) {
     state.q = button.dataset.question;
     render('pushState', true);
   }
-  dom.index.addEventListener('click', navigateQuestion);
   dom.result.addEventListener('click', navigateQuestion);
   window.addEventListener('popstate', readURL);
   readURL();

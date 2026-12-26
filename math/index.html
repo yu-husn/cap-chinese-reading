@@ -51,6 +51,8 @@
           <div class="math-filter-options" role="group" aria-label="難易度選項"></div>
         </details>
       </div>
+      <button class="math-text-button" type="button" id="math-reset" hidden>清除篩選</button>
+      <p class="math-status" id="math-status" role="status">正在載入試題。</p>
     </section>
 
     <div class="math-layout">
@@ -65,19 +67,7 @@
         <nav id="math-units" aria-label="22 個數學單元"></nav>
       </dialog>
 
-      <div class="math-main">
-        <section class="math-index" aria-labelledby="math-index-heading">
-          <div class="math-index-heading">
-            <div>
-              <h2 id="math-index-heading" tabindex="-1">題目索引</h2>
-              <p id="math-status" role="status">正在載入試題。</p>
-            </div>
-            <button class="math-text-button" type="button" id="math-reset" hidden>清除篩選</button>
-          </div>
-          <nav id="math-questions" class="math-questions" aria-label="選擇題號"></nav>
-        </section>
-        <div id="math-result" class="math-result"></div>
-      </div>
+      <div id="math-result" class="math-result" tabindex="-1"></div>
     </div>
 
     <section class="math-sources" id="sources" aria-labelledby="sources-heading">
