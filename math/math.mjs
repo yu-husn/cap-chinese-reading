@@ -230,8 +230,21 @@ function setup(data) {
   let priorIndex = '';
   let priorCard = '';
 
-  dom.year.innerHTML = '<option value="all">所有年度</option>' +
-    years.map(year => `<option value="${year}">${year} 年</option>`).join('');
+  const filters = Object.entries({
+    grade: [['', '全部年級'], ...Object.entries(gradeNames)],
+    year: [['all', '所有年度'], ...years.map(year => [year, `${year} 年`])],
+    kind: [['', '全部題型'], ...Object.entries(labels)],
+    rate: [['', '不限'], ['easy', '較易 ≥70%'], ['medium', '中等 50%–<70%'], ['hard', '較難 <50%']],
+  }).map(([key, options]) => {
+    const menu = dom[key];
+    const list = menu.querySelector('.math-filter-options');
+    list.innerHTML = options.map(([value, label]) =>
+      `<button type="button" value="${escape(value)}">${escape(label)}</button>`).join('');
+    return {
+      key, menu, summary: menu.querySelector('summary'), value: menu.querySelector('.math-filter-value'),
+      labels: new Map(options), buttons: list.querySelectorAll('button'),
+    };
+  });
   const unitButton = (id, name) => `<button type="button" class="math-unit" data-unit="${id}" aria-label="${escape(name)}" aria-describedby="math-unit-count-${id}"><span>${escape(name)}</span><span class="math-unit-count" id="math-unit-count-${id}"></span></button>`;
   dom.units.innerHTML = unitButton(0, '全部單元') +
     bookLevels.map((level, index) => `<section class="math-unit-group" data-grade="${gradeForUnit({book: index + 1})}">
@@ -256,11 +269,13 @@ function setup(data) {
       state.unit = 0;
       mode = mode || 'replaceState';
     }
-    dom.year.value = state.year;
-    dom.grade.value = state.grade;
-    dom.kind.value = state.kind;
-    dom.rate.value = state.rate;
-    dom.rate.disabled = state.kind === 'written';
+    for (const filter of filters) {
+      const value = state[filter.key];
+      filter.value.textContent = filter.labels.get(value);
+      for (const button of filter.buttons) button.setAttribute('aria-pressed', String(button.value === value));
+    }
+    dom.rate.querySelector('summary').setAttribute('aria-disabled', String(state.kind === 'written'));
+    if (state.kind === 'written') dom.rate.open = false;
     for (const group of dom.units.querySelectorAll('[data-grade]')) {
       group.hidden = Boolean(state.grade && state.grade !== group.dataset.grade);
     }
@@ -390,13 +405,28 @@ function setup(data) {
     if (media.matches) closeUnitPanel();
     render('pushState', media.matches);
   });
-  for (const [name, select] of [['year', dom.year], ['grade', dom.grade], ['kind', dom.kind], ['rate', dom.rate]]) {
-    select.addEventListener('change', () => {
-      state[name] = select.value;
-      render('pushState');
+  for (const {key, menu, summary, buttons} of filters) {
+    summary.addEventListener('click', event => {
+      if (summary.getAttribute('aria-disabled') === 'true') event.preventDefault();
     });
-    select.disabled = false;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        state[key] = button.value;
+        menu.open = false;
+        render('pushState');
+        summary.focus({preventScroll: true});
+      });
+    }
+    menu.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      event.preventDefault();
+      menu.open = false;
+      summary.focus();
+    });
   }
+  document.addEventListener('click', event => {
+    for (const {menu} of filters) if (!menu.contains(event.target)) menu.open = false;
+  });
   dom.search.disabled = false;
   dom.submit.disabled = false;
   dom.form.addEventListener('submit', event => {

@@ -34,32 +34,22 @@
         <button class="study-button" type="submit" id="math-search-submit" disabled>搜尋</button>
       </form>
       <div class="math-fields">
-        <label class="study-field" for="math-grade">年級
-          <select id="math-grade" disabled>
-            <option value="">全部年級</option>
-            <option value="7">七年級</option>
-            <option value="8">八年級</option>
-            <option value="9">九年級</option>
-          </select>
-        </label>
-        <label class="study-field" for="math-year">會考年度
-          <select id="math-year" disabled><option value="all">所有年度</option></select>
-        </label>
-        <label class="study-field" for="math-kind">題型
-          <select id="math-kind" disabled>
-            <option value="">全部題型</option>
-            <option value="choice">選擇題</option>
-            <option value="written">非選擇題</option>
-          </select>
-        </label>
-        <label class="study-field" for="math-rate">難易度
-          <select id="math-rate" disabled>
-            <option value="">不限</option>
-            <option value="easy">較易 ≥70%</option>
-            <option value="medium">中等 50%–&lt;70%</option>
-            <option value="hard">較難 &lt;50%</option>
-          </select>
-        </label>
+        <details class="math-filter" id="math-grade">
+          <summary><span class="math-filter-label">年級</span><span class="math-filter-value">全部年級</span></summary>
+          <div class="math-filter-options" role="group" aria-label="年級選項"></div>
+        </details>
+        <details class="math-filter" id="math-year">
+          <summary><span class="math-filter-label">會考年度</span><span class="math-filter-value">所有年度</span></summary>
+          <div class="math-filter-options" role="group" aria-label="會考年度選項"></div>
+        </details>
+        <details class="math-filter" id="math-kind">
+          <summary><span class="math-filter-label">題型</span><span class="math-filter-value">全部題型</span></summary>
+          <div class="math-filter-options" role="group" aria-label="題型選項"></div>
+        </details>
+        <details class="math-filter" id="math-rate">
+          <summary><span class="math-filter-label">難易度</span><span class="math-filter-value">不限</span></summary>
+          <div class="math-filter-options" role="group" aria-label="難易度選項"></div>
+        </details>
       </div>
     </section>
 
