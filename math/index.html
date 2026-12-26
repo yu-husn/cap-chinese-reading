@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17382f">
+  <meta name="description" content="依年度、22 個單元、知識點與題號查找歷屆國中教育會考數學科考題，查看官方答案、通過率與試題分析。">
+  <link rel="canonical" href="https://cap-chinese-reading.appreciate1004.workers.dev/math/">
+  <title>歷屆會考數學科｜鈺珣的會考指南</title>
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="./math.css">
+  <script type="module" src="./math.mjs"></script>
+</head>
+<body>
+  <a class="study-skip" href="#math-search">跳到搜尋考題</a>
+  <header class="study-header math-header">
+    <div class="study-wrap">
+      <nav class="math-site-links" aria-label="網站導覽">
+        <a href="../">← 會考國文</a>
+        <a href="#sources">資料來源</a>
+      </nav>
+      <h1>歷屆會考數學科</h1>
+      <p>原題、官方試題分析與四本複習講義對照</p>
+    </div>
+  </header>
+
+  <main class="study-wrap" id="main">
+    <section class="math-filters" aria-label="查找考題">
+      <form class="math-search" id="math-search-form" role="search">
+        <label class="study-field" for="math-search">搜尋考題
+          <input id="math-search" name="keyword" type="search" maxlength="120" placeholder="例如 115-18、菱形、A-7-8" autocomplete="off" disabled>
+        </label>
+        <button class="study-button" type="submit" id="math-search-submit" disabled>搜尋</button>
+      </form>
+      <div class="math-fields">
+        <label class="study-field" for="math-year">會考年度
+          <select id="math-year" disabled><option value="">所有年度</option></select>
+        </label>
+        <label class="study-field" for="math-kind">題型
+          <select id="math-kind" disabled>
+            <option value="">全部題型</option>
+            <option value="choice">選擇題</option>
+            <option value="written">非選擇題</option>
+          </select>
+        </label>
+        <label class="study-field" for="math-rate">選擇題通過率
+          <select id="math-rate" disabled>
+            <option value="">不限</option>
+            <option value="easy">70% 以上</option>
+            <option value="medium">50% 至未滿 70%</option>
+            <option value="hard">未滿 50%</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <div class="math-layout">
+      <aside class="math-unit-index">
+        <details id="math-unit-panel" open>
+          <summary>單元分類</summary>
+          <nav id="math-units" aria-label="22 個數學單元"></nav>
+        </details>
+      </aside>
+
+      <div class="math-main">
+        <section class="math-index" aria-labelledby="math-index-heading">
+          <div class="math-index-heading">
+            <div>
+              <h2 id="math-index-heading" tabindex="-1">題目索引</h2>
+              <p id="math-status" role="status">正在載入試題。</p>
+            </div>
+            <button class="math-text-button" type="button" id="math-reset" hidden>清除篩選</button>
+          </div>
+          <nav id="math-questions" class="math-questions" aria-label="選擇題號"></nav>
+        </section>
+        <div id="math-result" class="math-result"></div>
+      </div>
+    </div>
+
+    <section class="math-sources" id="sources" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">資料來源</h2>
+      <p class="study-source">原題、答案及全體統計採心測中心資料。22 個單元與知識點供跨年度找題，依試題分析與原題歸整。評量目標與課綱編碼另列來源，依各年度資料呈現。</p>
+      <p class="study-source">選擇題顯示全體通過率。非選擇題顯示官方公布的平均得分及級分分布。</p>
+      <ul id="math-source-links" class="math-source-links">
+        <li><a href="https://cap.rcpet.edu.tw/test4-4.html" target="_blank" rel="noopener">心測中心數學科考試內容</a></li>
+        <li><a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener">心測中心國中教育會考網站</a></li>
+      </ul>
+    </section>
+    <noscript><p>請啟用 JavaScript 使用數學考題查詢。</p></noscript>
+  </main>
+  <footer><div class="study-wrap">臺中市長億高中簡鈺珣作品</div></footer>
+</body>
+</html>

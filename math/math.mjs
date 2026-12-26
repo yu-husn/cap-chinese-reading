@@ -1,0 +1,366 @@
+import { normalizeStudySearch } from '../study-search.mjs';
+
+const dom = {
+  year: document.querySelector('#math-year'),
+  kind: document.querySelector('#math-kind'),
+  rate: document.querySelector('#math-rate'),
+  search: document.querySelector('#math-search'),
+  form: document.querySelector('#math-search-form'),
+  submit: document.querySelector('#math-search-submit'),
+  unitPanel: document.querySelector('#math-unit-panel'),
+  units: document.querySelector('#math-units'),
+  status: document.querySelector('#math-status'),
+  reset: document.querySelector('#math-reset'),
+  index: document.querySelector('#math-questions'),
+  result: document.querySelector('#math-result'),
+};
+const escapeCodes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const rateBands = {
+  easy: value => value >= 70,
+  medium: value => value >= 50 && value < 70,
+  hard: value => value < 50,
+};
+const bookLevels = ['七上', '七下', '八上', '八下', '九上', '九下'];
+const publishers = ['大滿貫', '橘子', '麻辣', '勝經'];
+const labels = { choice: '選擇題', written: '非選擇題' };
+const media = matchMedia('(max-width: 53rem)');
+
+function escape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => escapeCodes[char]);
+}
+
+function externalLink(url, label) {
+  return `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(label)}</a>`;
+}
+
+function questionKey(question) {
+  return `${question.year}-${question.kind === 'written' ? '非選' : ''}${question.number}`;
+}
+
+function questionReference(value) {
+  const query = normalizeStudySearch(value);
+  const match = query.match(/^(?:(\d{3})(?:年|[-\/])?)?(?:(非選(?:擇題)?)(?:[-\/]?)?)?(?:第)?(\d{1,2})題?$/);
+  if (!match) return;
+  return { year: match[1], kind: match[2] ? 'written' : 'choice', number: Number(match[3]) };
+}
+
+function matchQuestion(question, reference) {
+  return question.number === reference.number
+    && question.kind === reference.kind
+    && (!reference.year || Number(reference.year) === question.year);
+}
+
+function questionLabel(question) {
+  return `${question.year} 年 ${question.kind === 'written' ? '非選第' : '第'} ${question.number} 題`;
+}
+
+function metric(question) {
+  if (Number.isFinite(question.ratePct)) {
+    return `全體通過率 <strong>${question.ratePct}%</strong>`;
+  }
+  if (Number.isFinite(question.mean)) {
+    return `全體平均得分 <strong>${question.mean}</strong>`;
+  }
+  return '';
+}
+
+function li(label, value) {
+  return `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`;
+}
+
+function scoreMarkup(question) {
+  if (question.distribution?.length !== 4) return '';
+  return `<dl class="math-scores">${question.distribution.map((percent, grade) =>
+    `<div><dt>${grade} 級分</dt><dd>${escape(percent)}%</dd></div>`).join('')}</dl>`;
+}
+
+function originalMarkup(question, source) {
+  const pdf = source.booklet || source.archive;
+  const images = [...(question.sharedImages ?? []), ...(question.images ?? [])];
+  if (!images.length) {
+    const url = question.pdfPage ? `${pdf}#page=${question.pdfPage}` : pdf;
+    return `<p>${externalLink(url, '查看官方原試題本')}</p>`;
+  }
+  return images.map((entry, index) => {
+    const { file, width, height, pdfPage, label } = entry;
+    const imageSrc = `./${file}`;
+    const caption = label || `${questionLabel(question)}原題${index ? '（續）' : ''}`;
+    const pageLink = pdfPage ? `${pdf}#page=${pdfPage}` : pdf;
+    return `<figure>
+      <figcaption class="math-original-links">
+        <span>${escape(caption)}</span>
+        ${externalLink(imageSrc, '放大原圖')}
+        ${externalLink(pageLink, pdfPage ? `試題本 PDF 第 ${pdfPage} 頁` : '查看官方原試題本')}
+      </figcaption>
+      <a href="${escape(imageSrc)}" target="_blank" rel="noopener" aria-label="${escape(`放大${caption}`)}">
+        <img src="${escape(imageSrc)}" width="${width}" height="${height}" alt="${escape(caption)}" decoding="async">
+      </a>
+    </figure>`;
+  }).join('');
+}
+
+function analysisMarkup(question, source) {
+  const assessment = question.analysis || source.analysis;
+  const rows = [
+    question.goal ? li(question.goalLabel || '評量目標', question.goal) : '',
+    question.codes?.length ? li(question.codeLabel || '學習內容', question.codes.join('、')) : '',
+    question.performance?.length ? li('學習表現', question.performance.join('、')) : '',
+  ].join('');
+  const link = assessment?.url
+    ? externalLink(`${assessment.url}${question.analysisPage ? `#page=${question.analysisPage}` : ''}`, assessment.label || '逐題試題分析原檔')
+    : '';
+  const locator = question.analysisPage
+    ? `（PDF 第 ${question.analysisPage} 頁）`
+    : question.sourceTable ? `（表 ${question.sourceTable}）` : '';
+  return `<section class="math-analysis" aria-labelledby="math-analysis-heading">
+    <h3 id="math-analysis-heading">${escape(question.goalSourceLabel || '心測中心試題分析')}</h3>
+    ${rows ? `<dl>${rows}</dl>` : '<p class="study-source">目前可核對的公開資料未列本題的評量目標與課綱編碼。</p>'}
+    ${question.analysisNote ? `<p class="study-source">${escape(question.analysisNote)}</p>` : ''}
+    ${link ? `<p class="study-source">${link}${locator}</p>` : ''}
+  </section>`;
+}
+
+function answerMarkup(question, source) {
+  if (question.kind === 'written') {
+    const sample = source.samples?.[question.number];
+    return `<details>
+      <summary>評分規準與作答示例</summary>
+      <div class="math-panel">
+        ${scoreMarkup(question)}
+        ${source.scoring ? `<p>${externalLink(source.scoring, '心測中心計分說明')}</p>` : ''}
+        ${sample ? `<p>${externalLink(sample, `第 ${question.number} 題｜公開作答示例`)}</p>` : ''}
+      </div>
+    </details>`;
+  }
+  return `<details>
+    <summary>官方答案</summary>
+    <div class="math-panel">
+      <p><strong>${question.answer ? `官方答案 ${escape(question.answer)}` : '本題答案待核對'}</strong></p>
+      <p class="math-source-links study-source">
+        ${source.answerKey ? externalLink(source.answerKey, '心測中心正式答案') : ''}
+        ${source.passRates ? externalLink(source.passRates, '各題通過率原檔') : ''}
+      </p>
+    </div>
+  </details>`;
+}
+
+function bookMarkup(unit) {
+  if (!unit?.refs?.length) return '';
+  return `<details>
+    <summary>四本複習講義對照</summary>
+    <div class="math-panel">
+      <dl class="math-book-list">${unit.refs.map((ref, index) => li(publishers[index], ref)).join('')}</dl>
+      <p class="study-source">翰林 115 年版、康軒 116 升高中版。頁碼為單元起頁。</p>
+    </div>
+  </details>`;
+}
+
+function questionMarkup(question, unit, source, previous, next) {
+  const title = question.title ? `　${escape(question.title)}` : '';
+  const button = (label, item) => `<button class="study-button" type="button"${item ? ` data-question="${questionKey(item)}"` : ' disabled'}>${label}</button>`;
+  return `<article class="math-card" aria-labelledby="math-current">
+    <div class="math-card-heading">
+      <div class="math-tags"><span class="math-tag">${labels[question.kind]}</span>
+        ${unit ? `<span class="math-tag">${escape(unit.name)}</span>` : ''}
+      </div>
+      <p class="math-stat">${metric(question)}</p>
+    </div>
+    <h2 id="math-current" tabindex="-1">${questionLabel(question)}${title}</h2>
+    ${question.knowledge?.length ? `<p class="math-knowledge"><strong>知識點</strong>　${escape(question.knowledge.join('、'))}</p>` : ''}
+    <section class="math-original" aria-labelledby="math-original-heading">
+      <h3 id="math-original-heading">原題</h3>
+      ${originalMarkup(question, source)}
+    </section>
+    ${answerMarkup(question, source)}
+    ${analysisMarkup(question, source)}
+    ${bookMarkup(unit)}
+    <nav class="math-card-nav" aria-label="上一題或下一題">
+      ${button('← 上一題', previous)}${button('下一題 →', next)}
+    </nav>
+  </article>`;
+}
+
+function buildIndex(items, allYears) {
+  const groups = new Map();
+  for (const item of items) {
+    if (!groups.has(item.year)) groups.set(item.year, []);
+    groups.get(item.year).push(item);
+  }
+  return [...groups].map(([year, questions]) => `<div class="math-question-group">
+    ${allYears ? `<h3>${year} 年</h3>` : ''}
+    <div class="math-question-links">${questions.map(question =>
+      `<button type="button" data-question="${questionKey(question)}" aria-label="${questionLabel(question)}">${question.kind === 'written' ? '非選 ' : ''}${question.number}</button>`
+    ).join('')}</div>
+  </div>`).join('');
+}
+
+function setup(data) {
+  const years = Object.keys(data.years).sort((a, b) => Number(b) - Number(a));
+  const units = new Map(data.units.map(unit => [unit.id, unit]));
+  const questions = new Map(data.questions.map(question => [questionKey(question), question]));
+  const entries = [...questions.values()].map(question => ({
+    question,
+    searchText: normalizeStudySearch([
+      question.title, question.goal, ...(question.knowledge ?? []),
+      ...(question.codes ?? []), ...(question.performance ?? []),
+      ...[question.unit, ...(question.relatedUnits ?? [])].map(id => units.get(id)?.name ?? ''),
+      ...(units.get(question.unit)?.aliases ?? []),
+    ].join(' ')),
+  }));
+  let state;
+  let priorIndex = '';
+  let priorCard = '';
+
+  dom.year.innerHTML = '<option value="all">所有年度</option>' +
+    years.map(year => `<option value="${year}">${year} 年</option>`).join('');
+  dom.units.innerHTML = '<button type="button" class="math-unit" data-unit="0">全部單元</button>' +
+    bookLevels.map((level, index) => `<section class="math-unit-group">
+      <h3>第 ${index + 1} 冊　${level}</h3>
+      ${data.units.filter(unit => unit.book === index + 1).map(({id, name}) =>
+        `<button type="button" class="math-unit" data-unit="${id}">${escape(name)}</button>`).join('')}
+    </section>`).join('');
+
+  function writeURL(mode) {
+    if (!mode) return;
+    const url = new URL(location.href);
+    for (const [key, value] of Object.entries(state)) {
+      if (!value || (key === 'year' && value === years[0] && !state.q)) url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+    }
+    if (url.href !== location.href) history[mode](null, '', url);
+  }
+
+  function render(mode, focusQuestion = false) {
+    if (state.kind === 'written') state.rate = '';
+    dom.year.value = state.year;
+    dom.kind.value = state.kind;
+    dom.rate.value = state.rate;
+    dom.rate.disabled = state.kind === 'written';
+    for (const button of dom.units.querySelectorAll('[data-unit]')) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.unit) === state.unit));
+    }
+
+    const keyword = normalizeStudySearch(state.keyword);
+    const ref = questionReference(state.keyword);
+    const matched = entries.filter(({ question, searchText }) => {
+      return (state.year === 'all' || question.year === Number(state.year))
+        && (!state.unit || state.unit === question.unit || question.relatedUnits?.includes(state.unit))
+        && (!state.kind || state.kind === question.kind)
+        && (!state.rate || (Number.isFinite(question.ratePct) && rateBands[state.rate](question.ratePct)))
+        && (!keyword || (ref ? matchQuestion(question, ref) : searchText.includes(keyword)));
+    }).map(entry => entry.question);
+
+    const current = matched.find(question => questionKey(question) === state.q) ?? matched[0];
+    const index = matched.indexOf(current);
+    state.q = current ? questionKey(current) : '';
+    writeURL(mode);
+
+    const indexSignature = `${state.year}:${matched.map(questionKey).join(',')}`;
+    if (indexSignature !== priorIndex) {
+      dom.index.innerHTML = buildIndex(matched, state.year === 'all');
+      priorIndex = indexSignature;
+    }
+    for (const button of dom.index.querySelectorAll('[data-question]')) {
+      if (button.dataset.question === state.q) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    }
+    const selected = dom.index.querySelector('[aria-current="true"]');
+    if (selected && dom.index.scrollHeight > dom.index.clientHeight) {
+      const item = selected.getBoundingClientRect();
+      const box = dom.index.getBoundingClientRect();
+      if (item.top < box.top || item.bottom > box.bottom) dom.index.scrollTop += item.top - box.top - 3;
+    }
+    dom.status.textContent = `共 ${matched.length} 題`;
+    dom.reset.hidden = !state.unit && !state.kind && !state.rate && !state.keyword && state.year === years[0];
+
+    const cardSignature = current ? [matched[index - 1], current, matched[index + 1]]
+      .map(item => item ? questionKey(item) : '').join(',') : 'empty';
+    if (cardSignature !== priorCard) {
+      dom.result.innerHTML = current
+        ? questionMarkup(current, units.get(current.unit), data.years[current.year], matched[index - 1], matched[index + 1])
+        : '<p class="math-card">找不到符合條件的題目。</p>';
+      priorCard = cardSignature;
+    }
+    if (focusQuestion) (dom.result.querySelector('#math-current') || document.querySelector('#math-index-heading')).focus();
+  }
+
+  function reset() {
+    state = {year: years[0], kind: '', unit: 0, rate: '', keyword: '', q: ''};
+  }
+
+  function readURL() {
+    reset();
+    const params = new URLSearchParams(location.search);
+    const q = questionReference(params.get('q'));
+    const unit = Number(params.get('unit'));
+    const kind = params.get('kind');
+    const rate = params.get('rate');
+    const year = params.get('year') || q?.year;
+    if (year === 'all' || years.includes(year)) state.year = year;
+    if (units.has(unit)) state.unit = unit;
+    if (Object.hasOwn(labels, kind)) state.kind = kind;
+    if (Object.hasOwn(rateBands, rate)) state.rate = rate;
+    state.keyword = (params.get('keyword') ?? '').slice(0, 120);
+    if (q) state.q = `${q.year || state.year}-${q.kind === 'written' ? '非選' : ''}${q.number}`;
+    dom.search.value = state.keyword;
+    render();
+  }
+
+  dom.unitPanel.open = !media.matches;
+  media.addEventListener('change', event => { dom.unitPanel.open = !event.matches; });
+  dom.units.addEventListener('click', event => {
+    const button = event.target.closest('[data-unit]');
+    if (!button) return;
+    state.unit = Number(button.dataset.unit);
+    render('pushState', media.matches);
+  });
+  for (const [name, select] of [['year', dom.year], ['kind', dom.kind], ['rate', dom.rate]]) {
+    select.addEventListener('change', () => {
+      state[name] = select.value;
+      render('pushState');
+    });
+    select.disabled = false;
+  }
+  dom.search.disabled = false;
+  dom.submit.disabled = false;
+  dom.form.addEventListener('submit', event => {
+    event.preventDefault();
+    const query = dom.search.value.trim();
+    const ref = questionReference(query);
+    const item = ref && (ref.year || state.year !== 'all') && [...questions.values()].find(question =>
+      matchQuestion(question, {...ref, year: ref.year || state.year}));
+    if (item) {
+      reset();
+      state.year = String(item.year);
+      state.q = questionKey(item);
+      dom.search.value = '';
+    } else state.keyword = query;
+    render('pushState', true);
+  });
+  dom.reset.addEventListener('click', () => {
+    reset();
+    dom.search.value = '';
+    render('pushState');
+    dom.search.focus();
+  });
+  function navigateQuestion(event) {
+    const button = event.target.closest('[data-question]');
+    if (!button) return;
+    state.q = button.dataset.question;
+    render('pushState', true);
+  }
+  dom.index.addEventListener('click', navigateQuestion);
+  dom.result.addEventListener('click', navigateQuestion);
+  window.addEventListener('popstate', readURL);
+  readURL();
+}
+
+try {
+  const response = await fetch(new URL('./data.json', import.meta.url));
+  if (!response.ok) throw new Error(`數學試題資料 ${response.status}`);
+  setup(await response.json());
+} catch (error) {
+  console.error(error);
+  dom.status.textContent = '暫時無法載入試題。';
+  dom.result.innerHTML = `<p class="math-card">可重新整理，或${externalLink('https://cap.rcpet.edu.tw/examination.html', '查看心測中心官方試題')}。</p>`;
+}
