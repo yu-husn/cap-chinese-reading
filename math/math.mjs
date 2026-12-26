@@ -147,15 +147,20 @@ function answerMarkup(question, source) {
 function distractorMarkup(question, source) {
   const options = Object.entries(question.distractors ?? {});
   if (!options.length) return '';
-  const highest = Math.max(...options.map(([, option]) => option.ratePct));
-  const assessment = `${source.analysis.url}#page=${question.analysisPage}`;
+  const reported = options.filter(([, option]) => Number.isFinite(option.ratePct));
+  const highest = Math.max(...reported.map(([, option]) => option.ratePct));
+  const sampleSize = question.responseSampleSize ?? source.responseSampleSize;
+  const reportUrl = source.analysis?.url;
+  const assessment = reportUrl && question.analysisPage ? `${reportUrl}#page=${question.analysisPage}` : reportUrl;
+  const sourceNote = assessment ? externalLink(assessment, '心測中心全國選答率原表')
+    : sampleSize ? `心測中心《${question.year} 年數學科試題分析》（網站編製者提供）` : '';
   const items = options.map(([letter, { concept, explanation, work, check, ratePct }]) => {
     const strongest = ratePct === highest;
     return `<li${strongest ? ' class="is-strongest"' : ''}>
       <div class="math-distractor-heading">
         <h3>選項 ${escape(letter)}</h3>
         ${strongest ? '<span class="math-distractor-badge">最強誘答</span>' : ''}
-        <strong class="math-distractor-rate">${ratePct.toFixed(2)}%</strong>
+        ${Number.isFinite(ratePct) ? `<strong class="math-distractor-rate">${ratePct.toFixed(2)}%</strong>` : ''}
       </div>
       <p><strong>知識點</strong>　${escape(concept)}</p>
       ${explanation ? `<p><strong>可能錯誤步驟</strong>　${escape(explanation)}</p>` : '<p class="study-source">目前無法由題面判定可能的錯誤步驟。</p>'}
@@ -166,9 +171,9 @@ function distractorMarkup(question, source) {
   return `<details class="math-distractors">
     <summary>錯答設計</summary>
     <div class="math-panel">
-      <p class="study-source">全國選答率以 ${source.responseSampleSize.toLocaleString('zh-TW')} 份有效作答計算。各選項所列錯法為依題意重現的可能步驟。</p>
+      <p class="study-source">${sampleSize ? `全國選答率以 ${sampleSize.toLocaleString('zh-TW')} 份有效作答計算。` : '本年度未查得各選項的全國選答率。'}各選項所列錯法為依題意重現的可能步驟。</p>
       <ul class="math-distractor-list">${items}</ul>
-      <p class="study-source">${externalLink(assessment, '心測中心全國選答率原表')}</p>
+      ${sourceNote ? `<p class="study-source">${sourceNote}</p>` : ''}
     </div>
   </details>`;
 }
