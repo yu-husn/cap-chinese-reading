@@ -145,6 +145,22 @@ function answerMarkup(question, source) {
   </details>`;
 }
 
+function solutionMarkup(question, source) {
+  if (!question.solution) return '';
+  const { steps, result, alternate } = question.solution;
+  const answer = question.answer ? `答案 ${escape(question.answer)}` : '答案';
+  const stepList = items => `<ol class="math-solution-steps">${items.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`;
+  return `<details class="math-solution">
+    <summary>詳解</summary>
+    <div class="math-panel">
+      ${stepList(steps)}
+      <p><strong>${answer}</strong>　${escape(result)}</p>
+      ${alternate?.length ? `<h3>另一種解法</h3>${stepList(alternate)}` : ''}
+      ${source.solutionSources?.length ? `<p class="study-source">參考資料　${source.solutionSources.map(escape).join('、')}</p>` : ''}
+    </div>
+  </details>`;
+}
+
 function distractorMarkup(question, source) {
   const options = Object.entries(question.distractors ?? {});
   if (!options.length) return '';
@@ -201,6 +217,7 @@ function questionMarkup(question, unit, source, previous, next) {
       ${originalMarkup(question, source)}
     </section>
     ${answerMarkup(question, source)}
+    ${solutionMarkup(question, source)}
     ${analysisMarkup(question, source)}
     ${distractorMarkup(question, source)}
     <nav class="math-card-nav" aria-label="上一題或下一題">
