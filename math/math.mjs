@@ -75,49 +75,34 @@ function scoreMarkup(question) {
 }
 
 function originalMarkup(question, source) {
-  const pdf = source.booklet || source.archive;
   const sharedImages = question.sharedImages ?? [];
   const images = [...sharedImages, ...(question.images ?? [])];
   if (!images.length) {
+    const pdf = source.booklet || source.archive;
     const url = question.pdfPage ? `${pdf}#page=${question.pdfPage}` : pdf;
     return `<p>${externalLink(url, '查看官方原試題本')}</p>`;
   }
   return images.map((entry, index) => {
-    const { file, width, height, pdfPage, label } = entry;
+    const { file, width, height, label } = entry;
     const imageSrc = `./${file}`;
     const caption = label || `${questionLabel(question)}原題${index > sharedImages.length ? '（續）' : ''}`;
-    const pageLink = pdfPage ? `${pdf}#page=${pdfPage}` : pdf;
     return `<figure${index < sharedImages.length ? ' class="math-group-material"' : ''}>
-      <figcaption class="math-original-links">
-        <span>${escape(caption)}</span>
-        ${externalLink(imageSrc, '放大原圖')}
-        ${externalLink(pageLink, pdfPage ? `試題本 PDF 第 ${pdfPage} 頁` : '查看官方原試題本')}
-      </figcaption>
-      <a href="${escape(imageSrc)}" target="_blank" rel="noopener" aria-label="${escape(`放大${caption}`)}">
-        <img src="${escape(imageSrc)}" width="${width}" height="${height}" alt="${escape(caption)}" decoding="async">
-      </a>
+      <figcaption>${escape(caption)}</figcaption>
+      <img src="${escape(imageSrc)}" width="${width}" height="${height}" alt="${escape(caption)}" decoding="async">
     </figure>`;
   }).join('');
 }
 
-function analysisMarkup(question, source) {
-  const assessment = question.analysis || source.analysis;
+function analysisMarkup(question) {
   const rows = [
     question.goal ? li(question.goalLabel || '評量目標', question.goal) : '',
     question.codes?.length ? li(question.codeLabel || '學習內容', question.codes.join('、')) : '',
     question.performance?.length ? li('學習表現', question.performance.join('、')) : '',
   ].join('');
-  const link = assessment?.url
-    ? externalLink(`${assessment.url}${question.analysisPage ? `#page=${question.analysisPage}` : ''}`, assessment.label || '逐題試題分析原檔')
-    : '';
-  const locator = question.analysisPage
-    ? `（PDF 第 ${question.analysisPage} 頁）`
-    : question.sourceTable ? `（表 ${question.sourceTable}）` : '';
   return `<section class="math-analysis" aria-labelledby="math-analysis-heading">
     <h3 id="math-analysis-heading">${escape(question.goalSourceLabel || '心測中心試題分析')}</h3>
     ${rows ? `<dl>${rows}</dl>` : '<p class="study-source">目前可核對的公開資料未列本題的評量目標與課綱編碼。</p>'}
     ${question.analysisNote ? `<p class="study-source">${escape(question.analysisNote)}</p>` : ''}
-    ${link ? `<p class="study-source">${link}${locator}</p>` : ''}
   </section>`;
 }
 
@@ -218,7 +203,7 @@ function questionMarkup(question, unit, source, previous, next) {
     </section>
     ${answerMarkup(question, source)}
     ${solutionMarkup(question, source)}
-    ${analysisMarkup(question, source)}
+    ${analysisMarkup(question)}
     ${distractorMarkup(question, source)}
     <nav class="math-card-nav" aria-label="上一題或下一題">
       ${button('← 上一題', previous)}${button('下一題 →', next)}

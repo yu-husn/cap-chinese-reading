@@ -17,6 +17,23 @@
   scroll-margin-top: 10px;
 }
 .math-stat-section h2 { color: var(--dark); font-size: clamp(1.15rem, 2.4vw, 1.4rem); }
+.math-prep-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.math-prep-grid section { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.math-prep-grid h3 { color: var(--green); font-size: 1.03rem; }
+.math-prep-grid p { margin-top: 4px; font-size: .92rem; }
+.math-prep-links { margin: 8px 0 4px; padding: 0; list-style: none; }
+.math-prep-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  min-height: 40px;
+  padding: 7px 5px;
+  border-top: 1px solid var(--line);
+  font-size: .9rem;
+}
+.math-prep-link:hover { background: var(--tint); }
+.math-prep-link small { flex: none; color: var(--muted); font-size: .81rem; font-variant-numeric: tabular-nums; text-align: right; }
 .math-stat-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 14px; }
 .math-stat-overall {
   display: flex;
@@ -92,6 +109,10 @@
 #demand-questions-title { color: var(--dark); font-size: 1.04rem; }
 #demand-table td { vertical-align: top; }
 .math-demand-note { display: block; color: var(--muted); font-size: .87em; }
+
+@media (max-width: 860px) {
+  .math-prep-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 640px) {
   .math-stat-section th, .math-stat-section td { padding: 5px 6px; }

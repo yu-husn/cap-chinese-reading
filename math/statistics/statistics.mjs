@@ -19,10 +19,38 @@ const demandTypes = {
   representation: ['讀圖轉換', '從圖表、數線、坐標或視圖取得作答資訊，或在不同表徵間轉換。'],
   reasoning: ['推理證明', '由條件與數學性質推導、檢驗結論，或判斷構造是否成立。'],
 };
+const preparationExamples = {
+  calculation: '115-1',
+  modeling: '115-23',
+  reasoning: '115-21',
+};
 
 function searchLink(values, label, className = 'math-stat-row-link') {
   const params = new URLSearchParams(values);
   return `<a class="${className}" href="../?${markupEscape(params)}${values.q ? '#math-current' : ''}">${label}</a>`;
+}
+
+function rankUnits(units, questions) {
+  return units.map(unit => ({unit, items: questions.filter(item => item.unit === unit.id)}))
+    .sort((first, second) => second.items.length - first.items.length);
+}
+
+function preparationLink(item, label, detail, filters = {}) {
+  const q = `${item.year}-${item.kind === 'written' ? '非選' : ''}${item.number}`;
+  const text = `<span>${markupEscape(label)}</span>${detail ? `<small>${markupEscape(detail)}</small>` : ''}`;
+  return `<li>${searchLink({ ...filters, q }, text, 'math-prep-link')}</li>`;
+}
+
+function showPreparation(units, questions) {
+  find('#prep-units').innerHTML = rankUnits(units, questions).filter(({items}) => items.length)
+    .slice(0, 4).map(({unit, items}) => {
+      const first = withRate(items).find(item => rateBands.easy(item.ratePct)) ?? items[0];
+      return preparationLink(first, unit.name, `${items.length} 題`, { year: 'all', unit: unit.id });
+    }).join('');
+  const written = questions.filter(item => item.kind === 'written')
+    .sort((first, second) => second.year - first.year || first.number - second.number);
+  find('#prep-written').innerHTML = written.filter(item => item.year === written[0].year)
+    .map(item => preparationLink(item, `${item.year} 年非選第 ${item.number} 題`, '', { kind: 'written' })).join('');
 }
 
 function rateBar(value) {
@@ -152,8 +180,7 @@ function writeUnitTable(units, questions, grade, year) {
   const shownUnits = grade === 'all' ? units : units.filter(unit => gradeForUnit(unit) === grade);
   const shownIds = new Set(shownUnits.map(unit => unit.id));
   const filtered = questions.filter(item => shownIds.has(item.unit) && (year === 'all' || item.year === Number(year)));
-  const rankedUnits = shownUnits.map(unit => ({unit, items: filtered.filter(item => item.unit === unit.id)}))
-    .sort((first, second) => second.items.length - first.items.length);
+  const rankedUnits = rankUnits(shownUnits, filtered);
   find('#unit-summary').textContent = `${shownUnits.length} 個單元，共 ${filtered.length} 題`;
   find('#units-table tbody').innerHTML = rankedUnits.map(({unit, items}) => {
     const unitGrade = gradeForUnit(unit);
@@ -248,6 +275,13 @@ function setupDemandFilters(years, units, questions, demands) {
     const [type, note] = record;
     return { ...question, type, note, grade: gradeForUnit(unitById.get(question.unit)) };
   }).sort((a, b) => b.year - a.year || a.number - b.number);
+  find('#prep-demands').innerHTML = Object.entries(preparationExamples).map(([type, reference]) => {
+    const items = tagged.filter(item => item.type === type);
+    const sample = items.find(item => `${item.year}-${item.number}` === reference) ?? items[0];
+    if (!sample) return '';
+    const [label] = demandTypes[type];
+    return preparationLink(sample, `${label}｜${sample.year} 年第 ${sample.number} 題`, `歷屆平均 ${percentage(mean(items))}`);
+  }).join('');
   const filters = [['demandYear', yearField], ['demandGrade', gradeField], ['demandUnit', unitField]];
   [...years].reverse().forEach(year => yearField.add(new Option(`${year} 年`, year)));
   Object.entries(gradeNames).forEach(([grade, label]) => gradeField.add(new Option(label, grade)));
@@ -337,6 +371,7 @@ async function initialize() {
   const choices = withRate(questions).sort((first, second) => first.year - second.year || first.number - second.number);
   const choicesByYear = new Map(years.map(year => [year, choices.filter(item => item.year === year)]));
   find('#math-stat-range').textContent = `${years[0]}–${years.at(-1)} 年國中教育會考數學科`;
+  showPreparation(units, questions);
   setupPassRates(years, choicesByYear, choices);
   setupUnitFilters(years, units, questions);
   try {
